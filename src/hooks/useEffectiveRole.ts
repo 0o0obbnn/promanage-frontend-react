@@ -1,14 +1,14 @@
 import { useAuthStore } from '@/stores/useAuthStore'
-import { UserRole } from '@/types/global'
+import { getPrimaryRole } from '@/lib/role-adapter'
+import type { UserRole } from '@/schemas/auth'
 
 /**
- * Retrieve the authenticated role used by daily navigation and dashboard dispatch.
- * Preview state is reserved for explicit admin tools and must not change normal work.
+ * The authenticated user's primary role, normalized.
+ * Used for navigation, dashboard dispatch, and permission checks.
+ *
+ * Replaces the old pattern: `roleCode.startsWith('ROLE_') ? roleCode.substring(5) : roleCode`
  */
-export const useEffectiveRole = (): UserRole => {
+export const useEffectiveRole = (): UserRole | null => {
   const userInfo = useAuthStore((state) => state.userInfo)
-
-  const code = userInfo?.roles?.[0]?.roleCode || ''
-  const roleName = code.startsWith('ROLE_') ? code.substring(5) : code
-  return roleName as UserRole
+  return getPrimaryRole(userInfo)
 }

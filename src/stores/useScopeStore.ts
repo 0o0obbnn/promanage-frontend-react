@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { useAuthStore } from './useAuthStore'
-import type { UserRole } from '@/types/global'
+import type { UserRole } from '@/schemas/auth'
 import type { AuditEntry } from '@/types/chassis'
 
 interface ScopeState {
