@@ -1,16 +1,18 @@
 import React, { useState, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useMutation } from '@tanstack/react-query'
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2 } from 'lucide-react'
-import * as authApi from '@/api/modules/auth'
+import { login as loginApi } from '@/api/modules/auth'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useSafeInput } from '@/hooks/useSafeInput'
 import { SsoChipRow } from './components/SsoChipRow'
+import type { LoginRequest } from '@/types/global'
 
 export const Login = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { setAuth } = useAuthStore()
+  const setAuth = useAuthStore((s) => s.setAuth)
   const { sanitize } = useSafeInput()
 
   const [email, setEmail] = useState('')
@@ -18,8 +20,16 @@ export const Login = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [emailErr, setEmailErr] = useState('')
   const [passwordErr, setPasswordErr] = useState('')
-  const [apiErr, setApiErr] = useState('')
-  const [loading, setLoading] = useState(false)
+
+  const loginMutation = useMutation({
+    mutationKey: ['auth', 'login'],
+    mutationFn: (data: LoginRequest) => loginApi(data),
+    onSuccess: (response) => {
+      setAuth(response.token, response.userInfo)
+      navigate('/dashboard')
+    },
+    meta: { silent: false },
+  })
 
   const handleSso = (provider: string) => {
     window.location.href = `/api/auth/oauth/${provider}`
@@ -47,30 +57,21 @@ export const Login = () => {
     return valid
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!validate()) return
-
-    setLoading(true)
-    setApiErr('')
-
-    try {
-      const response = await authApi.login({
-        email: sanitize(email),
-        password,
-      })
-      setAuth(response.token, response.userInfo)
-      navigate('/dashboard')
-    } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : 'auth.loginFailed'
-      setApiErr(errorMsg || 'auth.loginFailed')
-    } finally {
-      setLoading(false)
-    }
+    loginMutation.mutate({
+      email: sanitize(email),
+      password,
+    })
   }
 
   const clearEmailErr = useCallback(() => { if (emailErr) setEmailErr('') }, [emailErr])
   const clearPasswordErr = useCallback(() => { if (passwordErr) setPasswordErr('') }, [passwordErr])
+
+  const apiErr = loginMutation.isError
+    ? (loginMutation.error?.message || 'auth.loginFailed')
+    : ''
 
   return (
     <main className="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-8 sm:p-10 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)]">
@@ -166,10 +167,10 @@ export const Login = () => {
         {/* Submit */}
         <button
           type="submit"
-          disabled={loading}
+          disabled={loginMutation.isPending}
           className="w-full h-12 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg border-none cursor-pointer transition-[background,box-shadow] duration-200 shadow-[0_0_0_0_rgba(99,102,241,0)] hover:shadow-[0_0_24px_rgba(99,102,241,0.2)]"
         >
-          {loading ? (
+          {loginMutation.isPending ? (
             <Loader2 size={16} className="animate-spin" />
           ) : (
             <>

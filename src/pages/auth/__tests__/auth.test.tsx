@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Login } from '../Login';
 import { Register } from '../Register';
 import { ForgotPassword } from '../ForgotPassword';
@@ -34,13 +35,23 @@ vi.mock('@/api/modules/auth', () => ({
   requestPasswordReset: vi.fn(),
 }));
 
+const testQueryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+})
+
+const withQueryClient = (ui: React.ReactElement) => (
+  <QueryClientProvider client={testQueryClient}>{ui}</QueryClientProvider>
+)
+
 describe('Auth Module Views', () => {
   describe('Login Component', () => {
     it('Login component should validate form input and show error', async () => {
       render(
-        <MemoryRouter>
-          <Login />
-        </MemoryRouter>
+        withQueryClient(
+          <MemoryRouter>
+            <Login />
+          </MemoryRouter>
+        )
       );
 
       const submitBtn = screen.getByRole('button', { name: /接入工作区/i });
@@ -71,9 +82,11 @@ describe('Auth Module Views', () => {
       vi.mocked(authApi.login).mockResolvedValue(mockLoginResponse);
 
       render(
-        <MemoryRouter>
-          <Login />
-        </MemoryRouter>
+        withQueryClient(
+          <MemoryRouter>
+            <Login />
+          </MemoryRouter>
+        )
       );
 
       fireEvent.change(screen.getByPlaceholderText(/工作邮箱/i), { target: { value: 'admin@promanage.com' } });
