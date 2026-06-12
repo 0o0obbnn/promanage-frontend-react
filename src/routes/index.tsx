@@ -10,6 +10,8 @@ import { DefaultLayout } from '../layouts/DefaultLayout'
 import { Dashboard } from '@/pages/dashboard'
 import { ProjectList } from '@/pages/project/index'
 import { ProjectDetail } from '@/pages/project/detail'
+import { ProjectChangeList } from '@/pages/change/index'
+import { ProjectChangeDetail } from '@/pages/change/detail'
 
 const NotFoundPlaceholder = () => <div>404 Not Found</div>
 
@@ -47,6 +49,14 @@ export const router = createBrowserRouter([
       {
         path: 'projects/:id',
         element: <ProjectDetail />,
+      },
+      {
+        path: 'changes',
+        element: <ProjectChangeList />,
+      },
+      {
+        path: 'changes/:id',
+        element: <ProjectChangeDetail />,
       },
       {
         path: '',
