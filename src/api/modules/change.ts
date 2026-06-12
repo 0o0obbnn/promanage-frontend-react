@@ -64,6 +64,13 @@ export const changeApi = {
   },
 
   /**
+   * 取消变更请求
+   */
+  cancel(id: number): Promise<ChangeRequest> {
+    return post<ChangeRequest>(`/api/v1/change-requests/${id}/cancel`)
+  },
+
+  /**
    * 获取变更影响分析
    */
   impactAnalysis(id: number): Promise<unknown> {
