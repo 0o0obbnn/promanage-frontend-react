@@ -1,0 +1,203 @@
+import { create } from 'zustand'
+import type { Result } from '@/types/result'
+import { ok, err } from '@/types/result'
+import type { LoginResponse, UserInfo } from '@/types/global'
+import * as authApi from '@/api/modules/auth'
+import { getToken, setToken, getRefreshToken, setRefreshToken, clearAuth } from '@/utils/auth'
+import { SecureStorage } from '@/utils/storage'
+
+type PermissionLoadState = 'idle' | 'loading' | 'loaded' | 'failed'
+const PERMISSION_FETCH_ATTEMPTS = 2
+
+interface AuthState {
+  userInfo: UserInfo | null
+  token: string
+  refreshToken: string
+  permissions: string[]
+  permissionLoadState: PermissionLoadState
+  permissionLoadError: string | null
+
+  // Getters/Selectors
+  isLoggedIn: () => boolean
+  userName: () => string
+  userRole: () => string
+  userRoles: () => unknown[]
+
+  // Actions
+  hasPermission: (permission: string) => boolean
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<Result<LoginResponse, string>>
+  logout: () => Promise<Result<void, string>>
+  fetchUserInfo: () => Promise<Result<UserInfo, string>>
+  fetchUserPermissions: () => Promise<Result<string[], string>>
+  ensurePermissionsLoaded: () => Promise<Result<string[], string>>
+  restoreFromLocalStorage: () => void
+  setAuth: (token: string, userInfo: UserInfo) => void
+}
+
+const hasMessage = (value: unknown): value is { message: string } => {
+  return typeof value === 'object'
+    && value !== null
+    && 'message' in value
+    && typeof value.message === 'string'
+}
+
+const getErrorMessage = (error: unknown, fallback: string) => {
+  if (error instanceof Error && error.message) return error.message
+  if (typeof error === 'string' && error) return error
+  if (hasMessage(error) && error.message) return error.message
+  return fallback
+}
+
+export const useAuthStore = create<AuthState>((set, get) => {
+  const clearLocalState = () => {
+    set({
+      token: '',
+      refreshToken: '',
+      userInfo: null,
+      permissions: [],
+      permissionLoadState: 'idle',
+      permissionLoadError: null
+    })
+  }
+
+  const fetchUserPermissions = async (): Promise<Result<string[], string>> => {
+    set({ permissionLoadState: 'loading', permissionLoadError: null })
+    let lastError = '获取用户权限失败'
+
+    for (let attempt = 1; attempt <= PERMISSION_FETCH_ATTEMPTS; attempt++) {
+      try {
+        const perms = await authApi.getUserPermissions()
+        set({ permissions: perms, permissionLoadState: 'loaded', permissionLoadError: null })
+        return ok(perms)
+      } catch (error: unknown) {
+        lastError = getErrorMessage(error, '获取用户权限失败')
+        console.error(`Fetch user permissions failed (${attempt}/${PERMISSION_FETCH_ATTEMPTS}):`, error)
+      }
+    }
+
+    set({ permissions: [], permissionLoadState: 'failed', permissionLoadError: lastError })
+    return err(lastError)
+  }
+
+  return {
+    userInfo: null,
+    token: '',
+    refreshToken: '',
+    permissions: [],
+    permissionLoadState: 'idle',
+    permissionLoadError: null,
+
+    isLoggedIn: () => !!get().token,
+    userName: () => {
+      const user = get().userInfo
+      return user?.realName || user?.username || ''
+    },
+    userRole: () => {
+      const user = get().userInfo
+      const code = user?.roles?.[0]?.roleCode || ''
+      return code.startsWith('ROLE_') ? code.substring(5) : code
+    },
+    userRoles: () => {
+      const user = get().userInfo
+      return user?.roles || []
+    },
+
+    hasPermission: (permission) => {
+      return get().permissions.includes(permission)
+    },
+
+    login: async (email, password, rememberMe = false) => {
+      try {
+        const response = await authApi.login({
+          email,
+          password,
+          rememberMe
+        })
+
+        set({
+          token: response.token,
+          refreshToken: response.refreshToken,
+          userInfo: response.userInfo
+        })
+
+        setToken(response.token)
+        setRefreshToken(response.refreshToken)
+        SecureStorage.setItem('userInfo', JSON.stringify(response.userInfo))
+
+        const permissionResult = await fetchUserPermissions()
+        if (!permissionResult.success) {
+          clearLocalState()
+          clearAuth()
+          return err(permissionResult.error)
+        }
+
+        return ok(response)
+      } catch (error: unknown) {
+        console.error('Login failed:', error)
+        return err(getErrorMessage(error, '登录失败'))
+      }
+    },
+
+    logout: async () => {
+      try {
+        await authApi.logout()
+      } catch (error) {
+        console.error('Logout error:', error)
+      } finally {
+        clearLocalState()
+        clearAuth()
+      }
+      return ok(undefined)
+    },
+
+    fetchUserInfo: async () => {
+      try {
+        const user = await authApi.getCurrentUser()
+        set({ userInfo: user })
+        SecureStorage.setItem('userInfo', JSON.stringify(user))
+        const permissionResult = await fetchUserPermissions()
+        if (!permissionResult.success) {
+          return err(permissionResult.error)
+        }
+        return ok(user)
+      } catch (error: unknown) {
+        console.error('Fetch user info failed:', error)
+        return err(getErrorMessage(error, '获取用户信息失败'))
+      }
+    },
+
+    fetchUserPermissions,
+
+    ensurePermissionsLoaded: async () => {
+      if (get().permissionLoadState === 'loaded') {
+        return ok(get().permissions)
+      }
+      return fetchUserPermissions()
+    },
+
+    restoreFromLocalStorage: () => {
+      const storedToken = getToken()
+      const storedRefreshToken = getRefreshToken()
+      const storedUserInfo = SecureStorage.getItem('userInfo')
+
+      if (storedToken) {
+        set({ token: storedToken })
+      }
+      if (storedRefreshToken) {
+        set({ refreshToken: storedRefreshToken })
+      }
+      if (storedUserInfo) {
+        try {
+          set({ userInfo: JSON.parse(storedUserInfo) })
+        } catch (error) {
+          console.error('Parse user info failed:', error)
+        }
+      }
+    },
+    setAuth: (token, userInfo) => {
+      set({ token, userInfo })
+      setToken(token)
+      SecureStorage.setItem('userInfo', JSON.stringify(userInfo))
+    }
+  }
+})

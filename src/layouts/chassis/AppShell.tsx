@@ -1,0 +1,100 @@
+import React, { useState, useEffect } from 'react'
+import type { ThemeMode, SidebarState } from '@/types/chassis'
+import { useThemeStore } from '@/stores/useThemeStore'
+import { useEffectiveRole } from '@/hooks/useEffectiveRole'
+import TopBar from './TopBar'
+import RoleSidebar from './RoleSidebar'
+import ProjectContextStrip from '@/components/chassis/ProjectContextStrip'
+import { CommandPalette } from '@/components/common/CommandPalette'
+
+interface AppShellProps {
+  theme?: ThemeMode
+  sidebar?: SidebarState
+  showProjectStrip?: boolean
+  enableCommandPalette?: boolean
+  topbarActions?: React.ReactNode
+  children?: React.ReactNode
+}
+
+export const AppShell = ({
+  theme = 'auto',
+  sidebar = 'expanded',
+  showProjectStrip = false,
+  enableCommandPalette = true,
+  topbarActions,
+  children
+}: AppShellProps) => {
+  const effectiveRole = useEffectiveRole()
+
+  const applyRoleTheme = useThemeStore((state) => state.applyRoleTheme)
+  const initTheme = useThemeStore((state) => state.initTheme)
+
+  const [sidebarState, setSidebarState] = useState<SidebarState>(sidebar)
+  const [isCmdkOpen, setIsCmdkOpen] = useState(false)
+
+  // Determine resolved theme
+  const resolvedTheme: 'dark' | 'light' = theme !== 'auto'
+    ? (theme as 'dark' | 'light')
+    : (effectiveRole.startsWith('EXTERNAL_') ? 'light' : 'dark')
+
+  // Initialize theme on mount
+  useEffect(() => {
+    initTheme()
+  }, [initTheme])
+
+  // Watch and apply themes / roles dataset
+  useEffect(() => {
+    const el = document.documentElement
+    el.dataset.role = effectiveRole.toLowerCase().replace(/_/g, '-')
+    
+    // Toggle dark class
+    el.classList.toggle('dark', resolvedTheme === 'dark')
+    el.classList.toggle('light', resolvedTheme === 'light')
+    el.setAttribute('data-theme', resolvedTheme)
+    
+    applyRoleTheme(effectiveRole)
+  }, [effectiveRole, resolvedTheme, applyRoleTheme])
+
+  // Key listener for collapsing sidebar (Cmd+B / Ctrl+B)
+  useEffect(() => {
+    const handleKeydown = (e: KeyboardEvent) => {
+      const isMod = e.metaKey || e.ctrlKey
+      if (isMod && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        setSidebarState((prev) => (prev === 'collapsed' ? 'expanded' : 'collapsed'))
+      }
+    }
+    document.addEventListener('keydown', handleKeydown)
+    return () => {
+      document.removeEventListener('keydown', handleKeydown)
+    }
+  }, [])
+
+  return (
+    <div className="flex flex-col min-h-screen bg-zinc-950 text-zinc-100 font-sans">
+      <TopBar
+        role={effectiveRole}
+        showSearch={true}
+        enableCmdk={enableCommandPalette}
+        onCmdkOpen={() => setIsCmdkOpen(true)}
+        actions={topbarActions}
+      />
+
+      <div className="flex flex-1 overflow-hidden">
+        <RoleSidebar
+          role={effectiveRole}
+          state={sidebarState}
+          onToggle={setSidebarState}
+        />
+
+        <main className="flex-1 p-6 overflow-y-auto flex flex-col bg-zinc-900/10">
+          {showProjectStrip && <ProjectContextStrip mode="compact" />}
+          {children}
+        </main>
+      </div>
+
+      <CommandPalette open={isCmdkOpen} onOpenChange={setIsCmdkOpen} />
+    </div>
+  )
+}
+export default AppShell

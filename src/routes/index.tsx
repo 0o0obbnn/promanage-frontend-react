@@ -1,0 +1,52 @@
+/* eslint-disable react-refresh/only-export-components */
+import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { ProtectedRoute, PublicRoute } from './guards'
+import { AuthLayout } from '../layouts/AuthLayout'
+import { Login } from '../pages/auth/Login'
+import { Register } from '../pages/auth/Register'
+import { ForgotPassword } from '../pages/auth/ForgotPassword'
+
+import { DefaultLayout } from '../layouts/DefaultLayout'
+import { Dashboard } from '@/pages/dashboard'
+
+const NotFoundPlaceholder = () => <div>404 Not Found</div>
+
+export const router = createBrowserRouter([
+  {
+    path: '/auth',
+    element: <AuthLayout />,
+    children: [
+      {
+        path: 'login',
+        element: <PublicRoute><Login /></PublicRoute>,
+      },
+      {
+        path: 'register',
+        element: <PublicRoute><Register /></PublicRoute>,
+      },
+      {
+        path: 'forgot-password',
+        element: <PublicRoute><ForgotPassword /></PublicRoute>,
+      },
+    ],
+  },
+  {
+    path: '/',
+    element: <ProtectedRoute><DefaultLayout /></ProtectedRoute>,
+    children: [
+      {
+        path: 'dashboard',
+        element: <Dashboard />,
+      },
+      {
+        path: '',
+        element: <Navigate to="/dashboard" replace />,
+      },
+    ],
+  },
+  {
+    path: '*',
+    element: <NotFoundPlaceholder />,
+  },
+])
+

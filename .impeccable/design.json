@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-06-11T00:00:00Z",
+  "title": "Design System: ProManage",
+  "extensions": {
+    "colorMeta": {
+      "body-bg": {
+        "role": "neutral",
+        "displayName": "Near-Black Base",
+        "canonical": "#09090b",
+        "tonalRamp": ["#000000", "#09090b", "#111113", "#18181b", "#1f1f23", "#27272a", "#3f3f46", "#52525b"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "canonical": "#18181b",
+        "tonalRamp": ["#09090b", "#111113", "#18181b", "#1f1f23", "#27272a", "#3f3f46", "#52525b", "#71717a"]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Raised Surface",
+        "canonical": "#1f1f23",
+        "tonalRamp": ["#111113", "#18181b", "#1f1f23", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa"]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Near-White Ink",
+        "canonical": "#f4f4f5",
+        "tonalRamp": ["#a1a1aa", "#b4b4bc", "#c8c8ce", "#d4d4d8", "#e4e4e7", "#eeeef0", "#f4f4f5", "#fafafa"]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Silver Ink",
+        "canonical": "#a1a1aa",
+        "tonalRamp": ["#52525b", "#636369", "#71717a", "#82828a", "#91919a", "#a1a1aa", "#b4b4bc", "#c8c8ce"]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Indigo Focus",
+        "canonical": "#6366f1",
+        "tonalRamp": ["#312e81", "#3730a3", "#4338ca", "#4f46e5", "#6366f1", "#818cf8", "#a5b4fc", "#c7d2fe"]
+      },
+      "status-ok": {
+        "role": "status",
+        "displayName": "Emerald Confirmation",
+        "canonical": "#10b981",
+        "tonalRamp": ["#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#34d399", "#6ee7b7", "#a7f3d0"]
+      },
+      "status-warn": {
+        "role": "status",
+        "displayName": "Amber Warning",
+        "canonical": "#f59e0b",
+        "tonalRamp": ["#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fcd34d", "#fde68a"]
+      },
+      "status-danger": {
+        "role": "status",
+        "displayName": "Rose Danger",
+        "canonical": "#f43f5e",
+        "tonalRamp": ["#881337", "#9f1239", "#be123c", "#e11d48", "#f43f5e", "#fb7185", "#fda4af", "#fecdd3"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display / Terminal",
+        "purpose": "品牌标识、面板标题、工作台名称。全大写 + 宽字距，传达系统级权威感。"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "卡片标题、章节标题。句子大小写。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "正文、描述、帮助文本。行宽不超过 65 字符。"
+      },
+      "label": {
+        "displayName": "Terminal Label",
+        "purpose": "系统状态标签、数据指标名称。等宽 + 全大写 + 极宽字距。ProManage 的核心视觉元素。"
+      },
+      "mono": {
+        "displayName": "Mono / Data",
+        "purpose": "日志条目、时间戳、命令行输入、代码片段。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "glow-emerald",
+        "value": "0 0 8px rgba(16,185,129,0.5)",
+        "purpose": "在线/健康状态指示器的同色系光晕"
+      },
+      {
+        "name": "glow-indigo",
+        "value": "0 0 10px rgba(99,102,241,0.25)",
+        "purpose": "聚焦环光晕、主按钮悬停光晕"
+      },
+      {
+        "name": "glow-rose",
+        "value": "0 0 8px rgba(239,68,68,0.5)",
+        "purpose": "高危风险状态指示器光晕"
+      },
+      {
+        "name": "glow-amber",
+        "value": "0 0 8px rgba(245,158,11,0.5)",
+        "purpose": "警告状态指示器光晕"
+      },
+      {
+        "name": "panel-depth",
+        "value": "0 30px 70px -30px rgba(0,0,0,0.8)",
+        "purpose": "认证页面登录面板的深度阴影"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "输入框底线展开、按钮过渡等主要动效曲线"
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "悬停状态快速反馈"
+      },
+      {
+        "name": "duration-normal",
+        "value": "300ms",
+        "purpose": "标准过渡时长"
+      },
+      {
+        "name": "duration-slow",
+        "value": "500ms",
+        "purpose": "数据加载动画、图表绘制"
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "页面级主操作按钮。Indigo 背景、白色文字、紧凑圆角。",
+      "html": "<button class=\"ds-btn-primary\">Approve</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 8px 16px; background: #6366f1; color: #ffffff; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; font-family: 'Inter', system-ui, sans-serif; cursor: pointer; transition: background 150ms, box-shadow 150ms; } .ds-btn-primary:hover { background: #818cf8; box-shadow: 0 0 10px rgba(99,102,241,0.25); } .ds-btn-primary:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; } .ds-btn-primary:active { transform: scale(0.98); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "次要操作按钮。透明背景、银灰文字，用于工具栏和行内操作。",
+      "html": "<button class=\"ds-btn-ghost\">View Details</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 8px 12px; background: transparent; color: #a1a1aa; border: none; border-radius: 6px; font-size: 13px; font-weight: 500; font-family: 'Inter', system-ui, sans-serif; cursor: pointer; transition: background 150ms, color 150ms; } .ds-btn-ghost:hover { background: #18181b; color: #f4f4f5; } .ds-btn-ghost:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }"
+    },
+    {
+      "name": "Small Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "行内紧凑操作按钮。用于审批行、列表项内的一键操作。",
+      "html": "<button class=\"ds-btn-sm-action\">Approve</button>",
+      "css": ".ds-btn-sm-action { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; padding: 4px 10px; background: #6366f1; color: #ffffff; border: none; border-radius: 6px; font-size: 10px; font-weight: 600; font-family: 'Inter', system-ui, sans-serif; cursor: pointer; transition: background 150ms; } .ds-btn-sm-action:hover { background: #818cf8; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "标准文本输入框。深黑背景、微妙边框、圆角 12px。聚焦时边框变亮。",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Search projects...\" />",
+      "css": ".ds-input { width: 100%; height: 40px; padding: 8px 12px; background: #09090b; color: #f4f4f5; border: 1px solid #27272a; border-radius: 12px; font-size: 14px; font-family: 'Inter', system-ui, sans-serif; outline: none; transition: border-color 150ms; } .ds-input::placeholder { color: #71717a; } .ds-input:focus { border-color: #3f3f46; box-shadow: 0 0 0 2px rgba(99,102,241,0.3); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "仪表盘内容卡片。暗面背景、微妙边框、圆角 16px。无投影，通过色调差异表达层级。",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-header\"><span class=\"ds-card-label\">PROJECT HEALTH</span><span class=\"ds-card-value\">94%</span></div><div class=\"ds-card-body\">Stable performance across all active sprints.</div></div>",
+      "css": ".ds-card { background: #18181b; border: 1px solid rgba(39,39,42,0.8); border-radius: 16px; padding: 20px; transition: border-color 300ms; } .ds-card:hover { border-color: rgba(63,63,70,0.8); } .ds-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; } .ds-card-label { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #71717a; } .ds-card-value { font-size: 20px; font-weight: 600; color: #f4f4f5; } .ds-card-body { font-size: 13px; color: #a1a1aa; line-height: 1.6; }"
+    },
+    {
+      "name": "Risk Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "带风险色条的卡片变体。左侧 4px 全高色条标记风险等级。",
+      "html": "<div class=\"ds-risk-card ds-risk-critical\"><span class=\"ds-risk-label\">Critical Risk</span><h4 class=\"ds-risk-title\">Project Xenon</h4></div>",
+      "css": ".ds-risk-card { position: relative; background: #18181b; border: 1px solid rgba(39,39,42,0.8); border-radius: 16px; padding: 20px; overflow: hidden; } .ds-risk-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; } .ds-risk-critical::before { background: #f43f5e; } .ds-risk-moderate::before { background: #f59e0b; } .ds-risk-stable::before { background: #10b981; } .ds-risk-label { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; } .ds-risk-critical .ds-risk-label { color: #fb7185; } .ds-risk-title { font-size: 16px; font-weight: 600; color: #f4f4f5; margin-top: 4px; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "紧凑型状态标签。暗面背景、银灰文字、等宽小字号。",
+      "html": "<span class=\"ds-badge ds-badge-success\">Encrypted</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; background: #18181b; color: #a1a1aa; border-radius: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; } .ds-badge-success { color: #10b981; } .ds-badge-warning { color: #f59e0b; } .ds-badge-danger { color: #f43f5e; }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "全局顶部导航栏。深黑背景、56px 高度、底部微妙边框。",
+      "html": "<header class=\"ds-topbar\"><span class=\"ds-topbar-brand\">PROMANAGE</span><div class=\"ds-topbar-actions\"><button class=\"ds-topbar-search\">⌘/ Search</button></div></header>",
+      "css": ".ds-topbar { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: #09090b; border-bottom: 1px solid rgba(39,39,42,0.8); } .ds-topbar-brand { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #f4f4f5; text-transform: uppercase; } .ds-topbar-actions { display: flex; align-items: center; gap: 8px; } .ds-topbar-search { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #18181b; border: 1px solid #27272a; border-radius: 6px; color: #71717a; font-size: 12px; cursor: pointer; transition: border-color 150ms; } .ds-topbar-search:hover { border-color: #3f3f46; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "左侧可折叠导航栏。深黑背景，导航项紧凑排列。",
+      "html": "<nav class=\"ds-sidebar\"><a class=\"ds-nav-item ds-nav-active\">Dashboard</a><a class=\"ds-nav-item\">Projects</a><a class=\"ds-nav-item\">Tasks</a></nav>",
+      "css": ".ds-sidebar { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: #09090b; border-right: 1px solid rgba(39,39,42,0.8); width: 220px; } .ds-nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: #a1a1aa; font-size: 13px; font-weight: 500; text-decoration: none; border-radius: 6px; cursor: pointer; transition: background 150ms, color 150ms; } .ds-nav-item:hover { background: #18181b; color: #f4f4f5; } .ds-nav-active { color: #f4f4f5; background: #18181b; }"
+    },
+    {
+      "name": "Online Status Dot",
+      "kind": "custom",
+      "refersTo": "badge",
+      "description": "在线/运行状态指示点。翠绿圆点带同色系光晕和脉冲动画。",
+      "html": "<span class=\"ds-status-dot\"></span>",
+      "css": ".ds-status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.5); animation: ds-pulse 2s ease-in-out infinite; } @keyframes ds-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } } @media (prefers-reduced-motion: reduce) { .ds-status-dot { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Command Center Console",
+    "overview": "ProManage 的设计系统将每个屏幕视为一个独立的控制台面板。信息密度是首要目标，操作路径是最短的直线。界面不解释自己——它展示数据、呈现状态、等待指令。像一个军事级的指挥中心：每个指示灯都有意义，每条线都有目的，没有一块屏幕是"装饰"。\n\n该系统明确拒绝以下风格：Jira/Atlassian 的蓝色渐变企业模板感、SAP 式的密集成堆导航和企业灰、通用 SaaS 模板的千篇一律卡片网格，以及霓虹/赛博朋克的发光特效。ProManage 的视觉语言是安静的权威——不靠装饰吸引注意，靠信息密度和交互精度赢得信任。",
+    "keyCharacteristics": [
+      "暗色基调为默认，深黑背景承载高密度信息流",
+      "靛蓝作为唯一强调色，极度克制地使用（≤10% 屏幕面积）",
+      "等宽字体用于系统状态、标签和数据指标，传达"终端在运行"的氛围",
+      "平坦分层通过色调深浅和微妙边框区分，不依赖阴影",
+      "所有交互状态清晰可辨：聚焦、激活、禁用一目了然"
+    ],
+    "rules": [
+      {
+        "name": "The 10% Rule",
+        "body": "Indigo 强调色的使用面积不超过任何给定屏幕的 10%。如果一个屏幕看起来"很蓝"，说明过度使用了。",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Pure-White Rule",
+        "body": "文字颜色永远是 #f4f4f5 而非 #ffffff。纯白在深黑背景上会产生光晕和视觉疲劳。",
+        "section": "colors"
+      },
+      {
+        "name": "The Glow Rule",
+        "body": "状态指示器使用同色系 box-shadow 光晕。光晕是唯一被允许的装饰性效果，且仅用于传达"正在运行"的系统状态。",
+        "section": "colors"
+      },
+      {
+        "name": "The Terminal Label Rule",
+        "body": "所有系统级状态标签和数据指标名称使用 Label 层级（等宽、600 字重、10px、全大写、0.1em 字距）。",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Orphan Rule",
+        "body": "长文本使用 text-wrap: pretty 减少孤字。标题使用 text-wrap: balance 保持行宽均匀。",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "所有表面默认平坦。不存在"卡片浮起"的概念。层级差异通过色调阶梯表达。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Glow-as-Status Rule",
+        "body": "box-shadow 光晕仅用于表达运行状态。不用于装饰，不用于悬停反馈，不用于表达层级。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "使用 Zinc 暗色阶梯（#09090b → #18181b → #1f1f23）表达层级",
+      "将 Indigo 强调色限制在 ≤10% 的屏幕面积",
+      "为所有系统标签和数据指标使用等宽字体 + 全大写 + 0.1em 字距",
+      "为状态指示器使用同色系光晕（box-shadow）",
+      "使用风险色条（4px 左侧全高色条）标记风险等级",
+      "确保暗色主题下文本对比度 ≥ 4.5:1",
+      "为所有按钮和交互元素提供清晰的聚焦状态（Indigo 聚焦环）"
+    ],
+    "donts": [
+      "使用 Jira/Atlassian 风格的蓝色渐变、圆角卡片堆叠或模板化仪表盘布局",
+      "使用 SAP/传统企业软件风格的密集成堆导航、大量表格或企业灰",
+      "使用通用 SaaS 模板的千篇一律卡片网格、渐变 Hero 区或通用仪表盘布局",
+      "使用霓虹/赛博朋克风格的发光特效、紫蓝渐变或暗底霓虹色",
+      "使用 box-shadow 投影来表达"浮起"或层级",
+      "使用纯白 (#ffffff) 作为文字颜色",
+      "在卡片上使用装饰性渐变或背景图案",
+      "使用大于 4px 的左侧或右侧色条作为"装饰性边框"",
+      "使用 background-clip: text 渐变文字",
+      "在每个区域标题上方放置小号全角大写追踪文字（eyebrow/kicker）"
+    ]
+  }
+}
