@@ -1,0 +1,493 @@
+import React, { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  FileText,
+  Search,
+  User,
+  Plus,
+  Upload,
+  LayoutGrid,
+  List,
+  Download,
+  Trash2,
+  ExternalLink
+} from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import {
+  useDocumentList,
+  useDocumentStats,
+  useDeleteDocument
+} from '@/hooks/useDocument'
+import { useProjects } from '@/hooks/useProject'
+import { DocumentStatusBadge } from './components/DocumentStatusBadge'
+import { DocumentTypeIcon } from './components/DocumentTypeIcon'
+import { DocumentFormModal } from './components/DocumentFormModal'
+import { DocumentUploadModal } from './components/DocumentUploadModal'
+import type { FileType, DocumentStatus } from '@/types/document'
+import { format } from 'date-fns'
+
+export const DocumentCenter = () => {
+  const navigate = useNavigate()
+
+  // Filter & UI states
+  const [selectedStatus, setSelectedStatus] = useState<DocumentStatus | 'ALL'>('ALL')
+  const [selectedType, setSelectedType] = useState<FileType | 'ALL'>('ALL')
+  const [selectedProjectId, setSelectedProjectId] = useState<number | 'ALL'>('ALL')
+  const [searchKeyword, setSearchKeyword] = useState('')
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  
+  // Modals state
+  const [formOpen, setFormOpen] = useState(false)
+  const [uploadOpen, setUploadOpen] = useState(false)
+
+  // API Queries
+  const queryParams = {
+    page: 1,
+    pageSize: 100, // Load enough documents for client sorting/rendering
+    status: selectedStatus === 'ALL' ? undefined : selectedStatus,
+    fileType: selectedType === 'ALL' ? undefined : selectedType,
+    projectId: selectedProjectId === 'ALL' ? undefined : selectedProjectId,
+    keyword: searchKeyword.trim() || undefined,
+  }
+
+  const { data: documentPage, isLoading: isListLoading } = useDocumentList(queryParams)
+  const { data: stats } = useDocumentStats(selectedProjectId === 'ALL' ? undefined : selectedProjectId)
+  const { data: projectsData } = useProjects()
+  const deleteMutation = useDeleteDocument()
+
+  const projects = useMemo(() => projectsData?.list || [], [projectsData])
+
+  const handleDocumentClick = (id: number) => {
+    navigate(`/documents/${id}`)
+  }
+
+  const handleDelete = async (e: React.MouseEvent, id: number, projId?: number) => {
+    e.stopPropagation()
+    if (window.confirm('您确定要删除这篇文档吗？删除后将无法恢复。')) {
+      await deleteMutation.mutateAsync({ id, projectId: projId })
+    }
+  }
+
+  const formatDateTime = (dateStr: string) => {
+    if (!dateStr) return '-'
+    try {
+      return format(new Date(dateStr), 'yyyy-MM-dd HH:mm')
+    } catch {
+      return dateStr
+    }
+  }
+
+  const formatBytes = (bytes: number, decimals = 2) => {
+    if (bytes === 0) return '0 Bytes'
+    const k = 1024
+    const dm = decimals < 0 ? 0 : decimals
+    const sizes = ['Bytes', 'KB', 'MB', 'GB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i]
+  }
+
+  const pdfCount = useMemo(() => {
+    if (!stats?.fileTypeDistribution) return 0
+    const pdfItem = stats.fileTypeDistribution.find((d) => d.type === 'PDF')
+    return pdfItem ? pdfItem.count : 0
+  }, [stats])
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-zinc-100 flex items-center gap-2.5">
+            <FileText size={24} className="text-indigo-400" />
+            文档中心
+          </h1>
+          <p className="text-xs text-zinc-455 mt-1">项目知识库，支持 Markdown 在线编辑及本地二进制文件版本管理</p>
+        </div>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
+          <span className="text-xs font-semibold text-zinc-400">总文档数量</span>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className="text-3xl font-bold font-mono tracking-tight text-zinc-100">{stats?.totalCount ?? 0}</span>
+            <span className="text-[10px] text-zinc-500">篇文件</span>
+          </div>
+        </div>
+
+        <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
+          <span className="text-xs font-semibold text-zinc-400">知识库总体积</span>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className="text-3xl font-bold font-mono tracking-tight text-indigo-400">
+              {formatBytes(stats?.totalSize ?? 0).split(' ')[0]}
+            </span>
+            <span className="text-[10px] text-zinc-500">
+              {formatBytes(stats?.totalSize ?? 0).split(' ')[1] || 'KB'}
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
+          <span className="text-xs font-semibold text-zinc-400">PDF 文档数量</span>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className="text-3xl font-bold font-mono tracking-tight text-cyan-400">{pdfCount}</span>
+            <span className="text-[10px] text-zinc-500">份 PDF</span>
+          </div>
+        </div>
+
+        <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
+          <span className="text-xs font-semibold text-zinc-400">最近上传更新</span>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className="text-3xl font-bold font-mono tracking-tight text-emerald-400">
+              {stats?.recentUploads?.length ?? 0}
+            </span>
+            <span className="text-[10px] text-zinc-500">篇新增</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-zinc-900/20 border border-zinc-850 p-4 rounded-xl">
+        <div className="flex flex-wrap items-center gap-4 flex-1">
+          {/* Keyword Search */}
+          <div className="relative w-full md:w-60">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+            <Input
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+              placeholder="搜索文档名称/标签/说明..."
+              className="pl-9 bg-zinc-900 border-zinc-850 focus-visible:ring-indigo-500"
+            />
+          </div>
+
+          {/* Project filter */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-zinc-500">项目</span>
+            <select
+              value={selectedProjectId}
+              onChange={(e) => {
+                const val = e.target.value
+                setSelectedProjectId(val === 'ALL' ? 'ALL' : Number(val))
+              }}
+              className="rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            >
+              <option value="ALL">全部项目</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Type filter */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-zinc-500">类型</span>
+            <select
+              value={selectedType}
+              onChange={(e) => {
+                const val = e.target.value
+                if (val === 'ALL' || val === 'PDF' || val === 'WORD' || val === 'EXCEL' || val === 'PPT' || val === 'IMAGE' || val === 'VIDEO' || val === 'AUDIO' || val === 'ZIP' || val === 'OTHER') {
+                  setSelectedType(val)
+                }
+              }}
+              className="rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            >
+              <option value="ALL">全部类型</option>
+              <option value="PDF">PDF 文档</option>
+              <option value="WORD">Word 文档</option>
+              <option value="EXCEL">Excel 表格</option>
+              <option value="PPT">PPT 演示</option>
+              <option value="IMAGE">图片文件</option>
+              <option value="VIDEO">视频媒体</option>
+              <option value="AUDIO">音频媒体</option>
+              <option value="ZIP">压缩包</option>
+              <option value="OTHER">其他</option>
+            </select>
+          </div>
+
+          {/* Status filter */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-zinc-500">状态</span>
+            <select
+              value={selectedStatus}
+              onChange={(e) => {
+                const val = e.target.value
+                if (val === 'ALL' || val === 'DRAFT' || val === 'UNDER_REVIEW' || val === 'PUBLISHED' || val === 'ARCHIVED' || val === 'APPROVED' || val === 'DEPRECATED') {
+                  setSelectedStatus(val)
+                }
+              }}
+              className="rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            >
+              <option value="ALL">全部状态</option>
+              <option value="DRAFT">草稿</option>
+              <option value="UNDER_REVIEW">评审中</option>
+              <option value="APPROVED">已通过</option>
+              <option value="PUBLISHED">已发布</option>
+              <option value="ARCHIVED">已归档</option>
+              <option value="DEPRECATED">已弃用</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Buttons & View Switch */}
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="border border-zinc-800 rounded-md p-0.5 flex bg-zinc-900/50">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setViewMode('grid')}
+              className={`h-7 w-7 rounded-sm p-0 ${
+                viewMode === 'grid' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-500 hover:text-zinc-300'
+              }`}
+              title="网格视图"
+            >
+              <LayoutGrid size={15} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setViewMode('list')}
+              className={`h-7 w-7 rounded-sm p-0 ${
+                viewMode === 'list' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-500 hover:text-zinc-300'
+              }`}
+              title="列表视图"
+            >
+              <List size={15} />
+            </Button>
+          </div>
+
+          <Button
+            id="btn-upload-doc"
+            variant="outline"
+            onClick={() => setUploadOpen(true)}
+            className="border-zinc-800 bg-transparent text-zinc-300 hover:bg-zinc-900 hover:text-white gap-1.5"
+          >
+            <Upload size={14} />
+            上传文件
+          </Button>
+
+          <Button
+            id="btn-new-doc"
+            onClick={() => setFormOpen(true)}
+            className="bg-indigo-650 hover:bg-indigo-700 text-white gap-1.5"
+          >
+            <Plus size={16} />
+            新建 MD 文档
+          </Button>
+        </div>
+      </div>
+
+      {/* Content Area */}
+      {isListLoading ? (
+        <div className="flex justify-center items-center py-20">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-550" />
+        </div>
+      ) : !documentPage || documentPage.list.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 bg-zinc-900/10 border border-dashed border-zinc-800 rounded-xl">
+          <FileText size={48} className="text-zinc-650 mb-4 animate-pulse" />
+          <h3 className="text-sm font-semibold text-zinc-350 mb-1">暂无项目文档</h3>
+          <p className="text-xs text-zinc-500 mb-6 max-w-sm text-center leading-relaxed">
+            没有找到与过滤条件相匹配的文档，点击下方按钮开始创建。
+          </p>
+          <div className="flex gap-4">
+            <Button
+              onClick={() => setUploadOpen(true)}
+              className="bg-zinc-850 border border-zinc-750 text-zinc-350 hover:bg-zinc-800 transition-colors"
+            >
+              上传文件
+            </Button>
+            <Button
+              onClick={() => setFormOpen(true)}
+              className="bg-indigo-650 hover:bg-indigo-700 text-white transition-colors"
+            >
+              新建 MD 文档
+            </Button>
+          </div>
+        </div>
+      ) : viewMode === 'grid' ? (
+        /* GRID VIEW */
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {documentPage.list.map((doc) => (
+            <div
+              key={doc.id}
+              onClick={() => handleDocumentClick(doc.id)}
+              className="group relative flex flex-col justify-between p-5 bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 hover:border-zinc-700/80 rounded-xl cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30 overflow-hidden"
+              style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
+            >
+              {/* Visual hover link */}
+              <span className="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-y-1 group-hover:translate-y-0 text-indigo-400">
+                <ExternalLink size={13} />
+              </span>
+
+              <div>
+                <div className="flex justify-between items-start gap-2 mb-3">
+                  <div className="p-2 bg-zinc-800/50 rounded-lg">
+                    <DocumentTypeIcon type={doc.fileType} />
+                  </div>
+                  <DocumentStatusBadge status={doc.status} className="shrink-0" />
+                </div>
+
+                <h3 className="text-sm font-semibold text-zinc-200 group-hover:text-white transition-colors line-clamp-1 mb-1.5">
+                  {doc.name}
+                </h3>
+                <p className="text-xs text-zinc-450 line-clamp-2 leading-relaxed mb-4 min-h-[32px] font-sans">
+                  {doc.description || '暂无描述说明'}
+                </p>
+
+                {/* Tags */}
+                {doc.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mb-4 max-h-[20px] overflow-hidden">
+                    {doc.tags.slice(0, 3).map((tag, idx) => (
+                      <span key={idx} className="text-[9px] bg-zinc-800/30 text-zinc-400 px-1.5 py-0.5 rounded border border-zinc-850 font-sans">
+                        {tag}
+                      </span>
+                    ))}
+                    {doc.tags.length > 3 && (
+                      <span className="text-[9px] text-zinc-550 px-1">+{doc.tags.length - 3}</span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between">
+                <div className="min-w-0 pr-2">
+                  <p className="text-[9px] text-zinc-500 font-mono">
+                    大小: {formatBytes(doc.size)} | V{doc.version}
+                  </p>
+                  <p className="text-[9px] text-zinc-550 font-mono mt-0.5">
+                    {formatDateTime(doc.updatedAt)}
+                  </p>
+                </div>
+                
+                <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                  <div className="w-5 h-5 rounded-full bg-zinc-850 border border-zinc-750 flex items-center justify-center text-[10px] text-zinc-400 font-bold overflow-hidden shrink-0">
+                    {doc.author.avatar ? (
+                      <img src={doc.author.avatar} alt={doc.author.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <User size={10} />
+                    )}
+                  </div>
+                  <span className="text-[10px] text-zinc-450 truncate max-w-[80px]" title={doc.author.name}>
+                    {doc.author.name}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        /* LIST VIEW */
+        <div className="border border-zinc-800/80 rounded-xl bg-zinc-900/10 backdrop-blur-md overflow-hidden" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-zinc-850 bg-zinc-900/60 text-xs font-semibold text-zinc-400 select-none">
+                  <th className="py-3 px-4 w-12"></th>
+                  <th className="py-3 px-4">文档名称</th>
+                  <th className="py-3 px-4 w-32">状态</th>
+                  <th className="py-3 px-4 w-28 font-mono">文件大小</th>
+                  <th className="py-3 px-4 w-24 font-mono">当前版本</th>
+                  <th className="py-3 px-4 w-32">更新人</th>
+                  <th className="py-3 px-4 w-40 font-mono">更新时间</th>
+                  <th className="py-3 px-4 w-24 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-850 text-sm text-zinc-300">
+                {documentPage.list.map((doc) => (
+                  <tr
+                    key={doc.id}
+                    onClick={() => handleDocumentClick(doc.id)}
+                    className="hover:bg-zinc-900/40 cursor-pointer group transition-colors"
+                  >
+                    <td className="py-3 px-4 text-center">
+                      <DocumentTypeIcon type={doc.fileType} className="h-5 w-5 mx-auto" />
+                    </td>
+                    <td className="py-3 px-4 font-medium text-zinc-200 group-hover:text-white transition-colors">
+                      <div className="flex flex-col">
+                        <span>{doc.name}</span>
+                        {doc.tags.length > 0 && (
+                          <div className="flex gap-1.5 mt-1">
+                            {doc.tags.slice(0, 3).map((tag, idx) => (
+                              <span key={idx} className="text-[8px] bg-zinc-900 text-zinc-500 px-1 py-0.2 rounded border border-zinc-800">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <DocumentStatusBadge status={doc.status} />
+                    </td>
+                    <td className="py-3 px-4 font-mono text-xs text-zinc-400">
+                      {formatBytes(doc.size)}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-xs text-zinc-400">
+                      V{doc.version}
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-4 h-4 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-[8px] text-zinc-400 font-bold overflow-hidden shrink-0">
+                          {doc.author.avatar ? (
+                            <img src={doc.author.avatar} alt={doc.author.name} className="w-full h-full object-cover" />
+                          ) : (
+                            <User size={8} />
+                          )}
+                        </div>
+                        <span className="text-xs text-zinc-450 truncate max-w-[80px]" title={doc.author.name}>
+                          {doc.author.name}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 font-mono text-xs text-zinc-400">
+                      {formatDateTime(doc.updatedAt)}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <div className="flex items-center justify-end space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {doc.url && (
+                          <a
+                            href={doc.url}
+                            download
+                            onClick={(e) => e.stopPropagation()}
+                            className="p-1 hover:bg-zinc-800 rounded text-zinc-400 hover:text-zinc-200 transition-colors"
+                            title="下载文件"
+                          >
+                            <Download size={14} />
+                          </a>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => handleDelete(e, doc.id, doc.projectId)}
+                          className="h-6 w-6 p-0 hover:bg-zinc-800 text-zinc-400 hover:text-pink-400 transition-colors"
+                          title="删除文档"
+                        >
+                          <Trash2 size={14} />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Forms & Modals */}
+      <DocumentFormModal
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        projectId={selectedProjectId === 'ALL' ? undefined : selectedProjectId}
+      />
+      
+      <DocumentUploadModal
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        projectId={selectedProjectId === 'ALL' ? undefined : selectedProjectId}
+      />
+    </div>
+  )
+}
+
+export default DocumentCenter

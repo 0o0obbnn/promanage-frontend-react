@@ -3,31 +3,29 @@
  */
 
 /**
- * 文件类型枚举
+ * 文件类型类型
  */
-export enum FileType {
-  PDF = 'PDF',
-  WORD = 'WORD',
-  EXCEL = 'EXCEL',
-  PPT = 'PPT',
-  IMAGE = 'IMAGE',
-  VIDEO = 'VIDEO',
-  AUDIO = 'AUDIO',
-  ZIP = 'ZIP',
-  OTHER = 'OTHER'
-}
+export type FileType =
+  | 'PDF'
+  | 'WORD'
+  | 'EXCEL'
+  | 'PPT'
+  | 'IMAGE'
+  | 'VIDEO'
+  | 'AUDIO'
+  | 'ZIP'
+  | 'OTHER'
 
 /**
- * 文档状态枚举
+ * 文档状态类型
  */
-export enum DocumentStatus {
-  DRAFT = 'DRAFT',
-  UNDER_REVIEW = 'UNDER_REVIEW',
-  PUBLISHED = 'PUBLISHED',
-  ARCHIVED = 'ARCHIVED',
-  APPROVED = 'APPROVED',
-  DEPRECATED = 'DEPRECATED'
-}
+export type DocumentStatus =
+  | 'DRAFT'
+  | 'UNDER_REVIEW'
+  | 'PUBLISHED'
+  | 'ARCHIVED'
+  | 'APPROVED'
+  | 'DEPRECATED'
 
 /**
  * 文档接口

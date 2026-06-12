@@ -45,9 +45,9 @@ function normalizeDocumentVersions(payload: unknown): DocumentVersion[] {
     return []
   }
 
-  const records = data.records
-  if (Array.isArray(records)) {
-    return records.filter(isDocumentVersion)
+  const list = data.records || data.data || data.list
+  if (Array.isArray(list)) {
+    return list.filter(isDocumentVersion)
   }
 
   return []
@@ -240,15 +240,33 @@ export function copyDocument(id: number, data: { projectId?: number; folderId?: 
   return post<Document>(`/api/v1/documents/${id}/copy`, data)
 }
 
-/**
- * 对比文档的两个版本内容
- */
-export function diffDocumentVersions(id: number, fromVersionId: number, toVersionId: number) {
-  return get<{
-    documentId: number
-    fromVersion: DocumentVersion
-    toVersion: DocumentVersion
-    fromContent: string
-    toContent: string
-  }>(`/api/v1/documents/${id}/versions/diff`, { params: { fromVersionId, toVersionId } })
+interface VersionDiffApiResponse {
+  documentId?: number
+  document_id?: number
+  fromVersion?: DocumentVersion
+  from_version?: DocumentVersion
+  toVersion?: DocumentVersion
+  to_version?: DocumentVersion
+  fromContent?: string
+  from_content?: string
+  toContent?: string
+  to_content?: string
+  changes?: unknown[]
+  summary?: unknown
+  data?: VersionDiffApiResponse
+}
+
+export function diffDocumentVersions(id: number, from: string, to: string) {
+  return get<VersionDiffApiResponse>(`/api/v1/documents/${id}/versions/diff`, { params: { from, to } }).then(res => {
+    const data = res?.data || res || {}
+    return {
+      documentId: Number(data.documentId || data.document_id || id),
+      fromVersion: data.fromVersion || data.from_version,
+      toVersion: data.toVersion || data.to_version,
+      fromContent: String(data.from_content || data.fromContent || ''),
+      toContent: String(data.to_content || data.toContent || ''),
+      changes: data.changes || [],
+      summary: data.summary
+    }
+  })
 }
