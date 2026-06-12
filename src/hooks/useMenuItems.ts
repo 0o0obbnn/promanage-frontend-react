@@ -4,7 +4,7 @@ import { SYSTEM_MENU_CONFIG } from '@/config/menuConfig'
 import type { NavItem } from '@/types/chassis'
 
 export function useMenuItems() {
-  const hasPermission = useAuthStore((state) => state.hasPermission)
+  const permissions = useAuthStore((state) => state.permissions)
 
   const filteredMenuItems = useMemo<NavItem[]>(() => {
     return SYSTEM_MENU_CONFIG.filter((item) => {
@@ -13,11 +13,12 @@ export function useMenuItems() {
         return true
       }
       // Must possess every required permission string to see the item
-      return item.permissions.every((perm) => hasPermission(perm))
+      return item.permissions.every((perm) => permissions.includes(perm))
     })
-  }, [hasPermission])
+  }, [permissions])
 
   return {
     filteredMenuItems,
   }
 }
+

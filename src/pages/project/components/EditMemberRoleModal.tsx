@@ -1,0 +1,136 @@
+import React, { useState, useEffect } from 'react'
+import { toast } from 'sonner'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import type { ProjectMember } from '@/types/project'
+import { getRoleList, type RoleSummary } from '@/api/modules/system'
+
+interface EditMemberRoleModalProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  projectId: number
+  member: ProjectMember | null
+  onUpdateRole: (userId: number, roleId: number) => Promise<unknown>
+}
+
+export const EditMemberRoleModal: React.FC<EditMemberRoleModalProps> = ({
+  open,
+  onOpenChange,
+  projectId: _projectId,
+  member,
+  onUpdateRole
+}) => {
+  const [loading, setLoading] = useState(false)
+  const [rolesLoading, setRolesLoading] = useState(false)
+  const [roles, setRoles] = useState<RoleSummary[]>([])
+  const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null)
+
+  useEffect(() => {
+    const fetchRoles = async () => {
+      setRolesLoading(true)
+      try {
+        const roleRes = await getRoleList()
+        setRoles(roleRes || [])
+      } catch {
+        toast.error('加载系统角色列表失败')
+      } finally {
+        setRolesLoading(false)
+      }
+    }
+
+    if (open) {
+      fetchRoles()
+      setSelectedRoleId(member?.roleId || null)
+    }
+  }, [open, member])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!member) return
+    if (!selectedRoleId) {
+      toast.error('请选择角色')
+      return
+    }
+
+    setLoading(true)
+    try {
+      await onUpdateRole(member.userId, selectedRoleId)
+      toast.success('成员角色更新成功')
+      onOpenChange(false)
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : '更新成员角色失败')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md bg-zinc-950 border border-zinc-800 text-zinc-100">
+        <DialogHeader>
+          <DialogTitle className="text-zinc-100">修改成员角色</DialogTitle>
+        </DialogHeader>
+
+        {member && (
+          <form onSubmit={handleSubmit} className="space-y-4 py-2">
+            <div className="flex flex-col gap-1.5 p-3.5 bg-zinc-900 border border-zinc-850 rounded-lg">
+              <span className="text-[10px] font-mono text-zinc-500 uppercase select-none">当前成员</span>
+              <span className="text-sm font-semibold text-zinc-200">
+                {member.realName || member.username}
+              </span>
+              <span className="text-xs font-mono text-zinc-400">
+                {member.email || '没有提供邮箱'}
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-role-select" className="text-zinc-300">项目角色</Label>
+              {rolesLoading ? (
+                <p className="text-xs text-zinc-500">正在加载角色列表...</p>
+              ) : (
+                <select
+                  id="edit-role-select"
+                  value={selectedRoleId || ''}
+                  onChange={(e) => setSelectedRoleId(Number(e.target.value))}
+                  className="w-full rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  {roles.map((role) => (
+                    <option key={role.id} value={role.id}>
+                      {role.roleName} ({role.roleCode.replace(/^ROLE_/, '')})
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <DialogFooter className="pt-4 border-t border-zinc-900 gap-2 sm:gap-0">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="border-zinc-800 hover:bg-zinc-900 text-zinc-300"
+              >
+                取消
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white"
+              >
+                {loading ? '保存中...' : '保存修改'}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+export default EditMemberRoleModal

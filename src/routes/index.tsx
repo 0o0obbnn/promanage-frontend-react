@@ -8,6 +8,8 @@ import { ForgotPassword } from '../pages/auth/ForgotPassword'
 
 import { DefaultLayout } from '../layouts/DefaultLayout'
 import { Dashboard } from '@/pages/dashboard'
+import { ProjectList } from '@/pages/project/index'
+import { ProjectDetail } from '@/pages/project/detail'
 
 const NotFoundPlaceholder = () => <div>404 Not Found</div>
 
@@ -37,6 +39,14 @@ export const router = createBrowserRouter([
       {
         path: 'dashboard',
         element: <Dashboard />,
+      },
+      {
+        path: 'projects',
+        element: <ProjectList />,
+      },
+      {
+        path: 'projects/:id',
+        element: <ProjectDetail />,
       },
       {
         path: '',

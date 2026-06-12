@@ -9,7 +9,8 @@ import type {
   CreateProjectRequest,
   UpdateProjectRequest,
   ProjectMember,
-  ProjectStatistics
+  ProjectStatistics,
+  ProjectPortfolioResult
 } from '@/types/project'
 import type { PageResult } from '@/types/global'
 
@@ -115,7 +116,7 @@ export function checkProjectCode(code: string) {
  * 获取项目组合 (Executive Portfolio)
  */
 export function getProjectPortfolio() {
-  return get<unknown>('/api/v1/projects', { params: { view: 'portfolio' } })
+  return get<ProjectPortfolioResult>('/api/v1/projects', { params: { view: 'portfolio' } })
 }
 
 export const projectApi = {

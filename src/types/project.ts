@@ -46,19 +46,6 @@ export enum ProjectType {
   OTHER = 'OTHER'
 }
 
-/**
- * 项目成员角色枚举
- */
-export enum ProjectRole {
-  /** 项目所有者 */
-  OWNER = 'OWNER',
-  /** 项目管理员 */
-  ADMIN = 'ADMIN',
-  /** 项目成员 */
-  MEMBER = 'MEMBER',
-  /** 访客 */
-  GUEST = 'GUEST'
-}
 
 /**
  * 项目基本信息
@@ -154,8 +141,6 @@ export interface ProjectMember {
   roleName: string
   /** 角色编码 */
   roleCode?: string
-  /** 项目角色 */
-  projectRole: ProjectRole
   /** 加入时间 */
   joinedAt: string
   /** 成员状态 */
@@ -306,4 +291,32 @@ export interface AddProjectMemberRequest {
 export interface UpdateProjectMemberRequest {
   /** 角色ID */
   roleId: number
+}
+
+/**
+ * 项目组合视角中的项目条目
+ */
+export interface PortfolioProjectItem {
+  id: number
+  name: string
+  healthScore: number
+  riskFlag: boolean
+  progressPct: number
+  budgetUsedPct: number
+}
+
+/**
+ * 项目组合分组
+ */
+export interface PortfolioGroup {
+  portfolioId: number
+  name: string
+  projects: PortfolioProjectItem[]
+}
+
+/**
+ * 项目组合API响应结果
+ */
+export interface ProjectPortfolioResult {
+  groups: PortfolioGroup[]
 }
