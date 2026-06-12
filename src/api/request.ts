@@ -1,58 +1,31 @@
 /**
- * Axios HTTP 客户端配置
+ * Axios HTTP client — clean version.
+ *
+ * This file is a pure transport layer:
+ *   - Adds Authorization header
+ *   - Handles 401 with a single-concurrency refreshPromise (no subscribe/notify list)
+ *   - Throws typed ApiError on every failure (never shows toasts)
+ *   - Never deduplicates (TanStack Query handles that by queryKey)
+ *
+ * Error presentation lives in lib/query-client.ts (QueryCache.onError).
  */
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosError } from 'axios'
-import { showError } from '@/services/notification'
+import { ApiError } from '@/lib/errors'
 import type { ApiResponse } from '@/types/global'
-import * as authApi from './modules/auth'
-import { tokenRefreshManager } from '@/utils/tokenRefreshManager'
-import { requestDeduplication } from '@/utils/requestDeduplication'
 import { SecureStorage } from '@/utils/storage'
-import { getRefreshToken, removeToken, removeRefreshToken, USER_INFO_KEY } from '@/utils/auth'
+import {
+  getToken,
+  getRefreshToken,
+  setToken,
+  setRefreshToken,
+  removeToken,
+  removeRefreshToken,
+  USER_INFO_KEY,
+} from '@/utils/auth'
 
-/**
- * 错误报告函数
- */
-function reportError(error: unknown, context: string) {
-  // 在开发环境下输出详细错误信息
-  if (import.meta.env.DEV) {
-    console.error(`[API Error] ${context}:`, error)
-  }
-}
-
-/**
- * 格式化错误消息
- */
-function formatErrorMessage(error: unknown): string {
-  if (error && typeof error === 'object') {
-    const err = error as Record<string, unknown>
-    if ('response' in err && err.response && typeof err.response === 'object') {
-      const resp = err.response as Record<string, unknown>
-      if ('data' in resp && resp.data && typeof resp.data === 'object') {
-        const data = resp.data as Record<string, unknown>
-        if ('message' in data && typeof data.message === 'string') {
-          return data.message
-        }
-      }
-    }
-  }
-  
-  if (error instanceof Error) {
-    return error.message
-  }
-  
-  return '请求失败'
-}
-
-// 创建 Axios 实例
 function normalizeApiBaseUrl(rawBaseUrl?: string): string {
   const trimmed = (rawBaseUrl || '').trim()
-  if (!trimmed) {
-    return ''
-  }
-
-  // Normalize to host-root style so module endpoints can keep `/api/v1/*` consistently.
-  return trimmed.replace(/\/+$/, '').replace(/\/api\/v1$/, '')
+  return trimmed ? trimmed.replace(/\/+$/, '').replace(/\/api\/v1$/, '') : ''
 }
 
 const service: AxiosInstance = axios.create({
@@ -61,188 +34,103 @@ const service: AxiosInstance = axios.create({
   withCredentials: true,
   xsrfCookieName: 'XSRF-TOKEN',
   xsrfHeaderName: 'X-XSRF-TOKEN',
-  headers: {
-    'Content-Type': 'application/json'
-  }
+  headers: { 'Content-Type': 'application/json' },
 })
 
-// 请求拦截器
-service.interceptors.request.use(
-  (config) => {
-    // 添加 token
-    const token = SecureStorage.getItem('token', false)
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
+// ── Token Refresh (single mechanism — no subscribe/notify list) ──
+let refreshPromise: Promise<string> | null = null
 
-    // 请求去重（只对GET请求去重）
-    if (config.method?.toLowerCase() === 'get') {
-      const controller = requestDeduplication.addPendingRequest(config)
-      config.signal = controller.signal
-    }
-    
-    // 在开发环境下记录请求
-    if (import.meta.env.DEV) {
-      console.log('[API Request]', config.method?.toUpperCase(), config.url, config.data)
-    }
+async function doRefresh(): Promise<string> {
+  const rt = getRefreshToken()
+  if (!rt) throw new ApiError('No refresh token', 401)
 
-    return config
-  },
-  (error: AxiosError) => {
-    reportError(error, 'Request Interceptor')
-    return Promise.reject(error)
+  const resp = await axios.post<{ token: string; refreshToken: string }>(
+    `${service.defaults.baseURL}/api/v1/auth/refresh`,
+    { refreshToken: rt },
+    { withCredentials: true, timeout: 10000 },
+  )
+  const { token, refreshToken } = resp.data
+  setToken(token)
+  setRefreshToken(refreshToken)
+  return token
+}
+
+// ── Request Interceptor ──
+service.interceptors.request.use((config) => {
+  const token = getToken()
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
   }
-)
+  return config
+})
 
-// 响应拦截器
+// ── Response Interceptor ──
 service.interceptors.response.use(
   (response) => {
-    // 移除待处理请求
-    if (response.config.method?.toLowerCase() === 'get') {
-      requestDeduplication.removePendingRequest(response.config)
-    }
-
     const { code, message: msg, data } = response.data as ApiResponse
-
     if (code === 200) {
-      // 在开发环境下记录成功响应
-      if (import.meta.env.DEV) {
-        console.log('[API Success]', response.config.method?.toUpperCase(), response.config.url, data)
-      }
       return data
-    } else {
-      const errorMessage = msg || '请求失败'
-      showError(errorMessage)
-      reportError(new Error(errorMessage), `API Response Error: ${response.config.url}`)
-      return Promise.reject(new Error(errorMessage))
     }
+    // Business error from backend (non-200 code) → typed ApiError
+    throw new ApiError(msg || '请求失败', code, String(code))
   },
   async (error: AxiosError) => {
     const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean }
 
-    // 移除待处理请求
-    if (originalRequest && originalRequest.method?.toLowerCase() === 'get') {
-      requestDeduplication.removePendingRequest(originalRequest)
-    }
-
-    // 忽略取消的请求
+    // Ignore cancelled requests
     if (axios.isCancel(error)) {
       return Promise.reject(error)
     }
 
-    // 记录错误
-    reportError(error, `API Response Error: ${originalRequest?.url || 'Unknown URL'}`)
-
-    if (error.response) {
-      const { status } = error.response
-      const data = error.response.data as ApiResponse
-      const errorMessage = data?.message || formatErrorMessage(error)
-
-      // 处理 401 未授权错误
-      if (status === 401 && !originalRequest._retry) {
-        originalRequest._retry = true
-
-        try {
-          let token: string
-
-          // 如果正在刷新，订阅刷新结果
-          if (tokenRefreshManager.isRefreshingToken()) {
-            token = await tokenRefreshManager.subscribe()
-          } else {
-            // 开始刷新
-            const refreshToken = getRefreshToken()
-            if (!refreshToken) {
-              throw new Error('No refresh token')
-            }
-
-            token = await tokenRefreshManager.refresh(() => authApi.refreshToken(refreshToken))
-          }
-
-          // 更新请求头
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${token}`
-          }
-
-          // 重试原始请求
-          return service(originalRequest)
-        } catch (refreshError) {
-          // 刷新失败，清除 token 并跳转到登录页
-          const currentPath = window.location.pathname
-          const isWhiteListed = ['/auth/login', '/auth/register', '/auth/forgot-password', '/403', '/404'].includes(currentPath)
-          if (!isWhiteListed) {
-            showError('登录已过期，请重新登录')
-          }
-          removeToken()
-          removeRefreshToken()
-          SecureStorage.removeItem(USER_INFO_KEY)
-          if (!isWhiteListed) {
-            window.location.href = '/auth/login'
-          }
-          reportError(refreshError, 'Token Refresh Failed')
-          return Promise.reject(refreshError)
+    // 401 → attempt single-concurrency refresh
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true
+      try {
+        if (!refreshPromise) {
+          refreshPromise = doRefresh().finally(() => {
+            refreshPromise = null
+          })
         }
-      } else if (status === 401) {
-        // 刷新 token 后仍然 401，说明 refresh token 也过期了
-        const currentPath = window.location.pathname
-        const isWhiteListed = ['/auth/login', '/auth/register', '/auth/forgot-password', '/403', '/404'].includes(currentPath)
-        if (!isWhiteListed) {
-          showError('登录已过期，请重新登录')
+        const newToken = await refreshPromise
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${newToken}`
         }
+        return service(originalRequest)
+      } catch {
+        // Refresh failed → clear auth, redirect
         removeToken()
         removeRefreshToken()
-        if (!isWhiteListed) {
+        SecureStorage.removeItem(USER_INFO_KEY)
+        const path = window.location.pathname
+        const whiteList = ['/auth/login', '/auth/register', '/auth/forgot-password']
+        if (!whiteList.includes(path)) {
           window.location.href = '/auth/login'
         }
-      } else {
-        // 处理其他错误
-        switch (status) {
-          case 403:
-            showError('权限不足')
-            break
-          case 404:
-            showError('请求资源不存在')
-            break
-          case 500:
-            showError('服务器错误')
-            break
-          default:
-            showError(errorMessage)
-        }
+        throw new ApiError('登录已过期，请重新登录', 401)
       }
-    } else if (error.request) {
-      showError('网络错误，请检查网络连接')
-    } else {
-      showError('请求配置错误')
     }
 
-    return Promise.reject(error)
-  }
+    // Non-401 or retried-401 → normalize to ApiError
+    const status = error.response?.status
+    const respData = error.response?.data as ApiResponse | undefined
+    const message = respData?.message || error.message || '网络错误'
+    throw new ApiError(message, status ?? 0)
+  },
 )
 
-/**
- * GET 请求
- */
+// ── Typed helpers ──
 export function get<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T> {
   return service.get(url, config)
 }
 
-/**
- * POST 请求
- */
 export function post<T = unknown>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
   return service.post(url, data, config)
 }
 
-/**
- * PUT 请求
- */
 export function put<T = unknown>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
   return service.put(url, data, config)
 }
 
-/**
- * DELETE 请求
- */
 export function del<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T> {
   return service.delete(url, config)
 }
