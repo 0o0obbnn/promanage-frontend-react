@@ -29,10 +29,6 @@ const ExtVendorWorkbench = React.lazy(() =>
 const AdminWorkbench = React.lazy(() =>
   import('./workbenches/AdminWorkbench').then((m) => ({ default: m.AdminWorkbench }))
 )
-const ViewerWorkbench = React.lazy(() =>
-  import('./workbenches/ViewerWorkbench').then((m) => ({ default: m.ViewerWorkbench }))
-)
-
 export const Dashboard = () => {
   const role = useEffectiveRole()
 
@@ -42,8 +38,6 @@ export const Dashboard = () => {
         return <PMWorkbench />
       case UserRole.DEVELOPER:
         return <DevWorkbench />
-      case UserRole.VIEWER:
-        return <ViewerWorkbench />
       case UserRole.QA:
         return <QAWorkbench />
       case UserRole.EXECUTIVE:

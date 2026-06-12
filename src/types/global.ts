@@ -4,7 +4,11 @@
 
 /**
  * 用户角色枚举
- * @see docs/05-design/specs/2026-05-22-multi-role-product-uiux-plan.md §3.1
+ *
+ * Only roles with a real UI surface + permission mapping.
+ * Deleted: VIEWER (ghost role), TESTER (duplicate of QA).
+ * For Zod-validated version, see schemas/auth.ts.
+ * For role normalization (backend roleCode → this set), see lib/role-adapter.ts.
  */
 export enum UserRole {
   SUPER_ADMIN = 'SUPER_ADMIN',
@@ -16,9 +20,6 @@ export enum UserRole {
   EXTERNAL_VENDOR = 'EXTERNAL_VENDOR',
   EXTERNAL_AUDITOR = 'EXTERNAL_AUDITOR',
   EXTERNAL_CUSTOMER = 'EXTERNAL_CUSTOMER',
-  VIEWER = 'VIEWER',
-  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
-  TESTER = 'QA',
 }
 
 /**

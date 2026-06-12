@@ -113,13 +113,6 @@ describe('Dashboard Workbench Dispatcher', () => {
     expect(screen.queryByText('Product Manager Workbench')).not.toBeInTheDocument()
   })
 
-  it('should render ViewerWorkbench when role is VIEWER', async () => {
-    mockUserInfo(UserRole.VIEWER)
-    render(<Dashboard />)
-    expect(await screen.findByText('Read Only Workbench')).toBeInTheDocument()
-    expect(screen.queryByText('Developer Workbench')).not.toBeInTheDocument()
-  })
-
   it('should ignore previewRole in the daily dashboard dispatcher', async () => {
     mockUserInfo(UserRole.DEVELOPER)
     render(<Dashboard />)

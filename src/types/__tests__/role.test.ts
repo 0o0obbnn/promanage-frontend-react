@@ -45,22 +45,16 @@ describe('UserRole 枚举', () => {
       expect(UserRole.EXTERNAL_CUSTOMER).toBe('EXTERNAL_CUSTOMER')
     })
 
-    it('VIEWER 值正确', () => {
-      expect(UserRole.VIEWER).toBe('VIEWER')
-    })
-  })
-
-  describe('TESTER alias 指向 QA §6.1', () => {
-    it('TESTER 值等于 QA（alias 关系）', () => {
-      expect(UserRole.TESTER).toBe(UserRole.QA)
-    })
-
-    it('TESTER 值为 QA 字符串', () => {
-      expect(UserRole.TESTER).toBe('QA')
-    })
   })
 
   describe('废弃角色已移除 §6.1', () => {
+    it('VIEWER 不存在于枚举中（ghost role deleted）', () => {
+      expect(UserRole.VIEWER).toBeUndefined()
+    })
+
+    it('TESTER 不存在于枚举中（duplicate of QA deleted）', () => {
+      expect(UserRole.TESTER).toBeUndefined()
+    })
     it('UI_DESIGNER 不存在于枚举中', () => {
       expect(UserRole.UI_DESIGNER).toBeUndefined()
     })
@@ -98,10 +92,10 @@ describe('UserRole 枚举', () => {
       expect(uniqueValues.size).toBe(externalRoles.length)
     })
 
-    it('总角色数为 10（TypeScript enum 不计入 alias 重复值）', () => {
+    it('总角色数为 9（VIEWER/TESTER 已删除）', () => {
       const allRoles = Object.values(UserRole)
       const uniqueValues = new Set(allRoles)
-      expect(uniqueValues.size).toBe(10)
+      expect(uniqueValues.size).toBe(9)
     })
   })
 })

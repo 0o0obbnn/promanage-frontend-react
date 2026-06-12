@@ -113,7 +113,7 @@ describe('chassis 类型', () => {
         shortcut: 'g p',
         icon: 'AppstoreOutlined',
         perform: () => {},
-        visible: (role) => role !== UserRole.VIEWER,
+        visible: (role) => role !== UserRole.EXTERNAL_CUSTOMER,
       }
       expect(action.shortcut).toBe('g p')
       expect(action.visible!(UserRole.DEVELOPER)).toBe(true)
