@@ -1,10 +1,12 @@
 import { create } from 'zustand'
 import type { Result } from '@/types/result'
 import { ok, err } from '@/types/result'
-import type { LoginResponse, UserInfo } from '@/types/global'
+import type { LoginResponse } from '@/types/global'
+import type { UserInfo } from '@/schemas/auth'
 import * as authApi from '@/api/modules/auth'
 import { getToken, setToken, getRefreshToken, setRefreshToken, clearAuth } from '@/utils/auth'
 import { SecureStorage } from '@/utils/storage'
+import { normalizeRoleCode } from '@/lib/role-adapter'
 
 type PermissionLoadState = 'idle' | 'loading' | 'loaded' | 'failed'
 const PERMISSION_FETCH_ATTEMPTS = 2
@@ -95,7 +97,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     userRole: () => {
       const user = get().userInfo
       const code = user?.roles?.[0]?.roleCode || ''
-      return code.startsWith('ROLE_') ? code.substring(5) : code
+      return normalizeRoleCode(code)
     },
     userRoles: () => {
       const user = get().userInfo
