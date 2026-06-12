@@ -1,43 +1,39 @@
 /**
  * 变更管理相关类型定义
+ * 注：使用字符串字面量联合类型（HANDOFF.md §5.3）
  */
 
-/** 变更请求状态 */
-export enum ChangeStatus {
-  DRAFT = 'DRAFT',
-  SUBMITTED = 'SUBMITTED',
-  UNDER_REVIEW = 'UNDER_REVIEW',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-  IMPLEMENTED = 'IMPLEMENTED',
-  CLOSED = 'CLOSED',
-  CANCELLED = 'CANCELLED'
-}
+/** 变更请求状态
+ * 状态机: DRAFT→SUBMITTED→UNDER_REVIEW→(APPROVED→IMPLEMENTING→IMPLEMENTED)/REJECTED→CLOSED
+ * 旁路: CANCELLED
+ */
+export type ChangeStatus =
+  | 'DRAFT'
+  | 'SUBMITTED'
+  | 'UNDER_REVIEW'
+  | 'APPROVED'
+  | 'IMPLEMENTING'
+  | 'IMPLEMENTED'
+  | 'REJECTED'
+  | 'CLOSED'
+  | 'CANCELLED'
 
 /** 变更类型 */
-export enum ChangeType {
-  FEATURE = 'FEATURE',
-  BUGFIX = 'BUGFIX',
-  OPTIMIZATION = 'OPTIMIZATION',
-  REFACTOR = 'REFACTOR',
-  CONFIG = 'CONFIG',
-  OTHER = 'OTHER'
-}
+export type ChangeType = 'FEATURE' | 'BUGFIX' | 'OPTIMIZATION' | 'REFACTOR' | 'CONFIG' | 'OTHER'
 
 /** 变更优先级 */
-export enum ChangePriority {
-  LOW = 'LOW',
-  MEDIUM = 'MEDIUM',
-  HIGH = 'HIGH',
-  CRITICAL = 'CRITICAL'
-}
+export type ChangePriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
 
-/** 变更影响范围 */
+/** 审批状态 */
+export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+/** 变更影响分析 */
 export interface ChangeImpact {
-  modules: string[]
-  risks: string[]
-  rollbackPlan: string
-  testStrategy: string
+  /** BE: impact_analysis text (single description) */
+  impactAnalysis: string
+  /** FE-only fields (no BE column, first iteration flag) */
+  rollbackPlan?: string
+  testStrategy?: string
 }
 
 /** 变更审批记录 */
@@ -47,8 +43,9 @@ export interface ChangeApproval {
   approverId: number
   approverName: string
   approverAvatar?: string
-  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  status: ApprovalStatus
   comment?: string
+  approvedAt?: string
   createdAt: string
   updatedAt: string
 }
@@ -61,14 +58,27 @@ export interface ChangeRequest {
   type: ChangeType
   status: ChangeStatus
   priority: ChangePriority
+  /** BE: reason text */
+  reason?: string
   requesterId: number
   requesterName: string
   requesterAvatar?: string
+  /** BE: reviewer_id */
+  reviewerId?: number
+  reviewerName?: string
+  /** BE: approved_by */
+  approvedBy?: number
   projectId: number
   projectName: string
+  /** BE: rejection_reason */
+  rejectionReason?: string
+  rejectedAt?: string
+  /** BE: estimated_effort_hours */
+  estimatedEffortHours?: number
+  /** BE: actual_effort_hours */
+  actualEffortHours?: number
   impact: ChangeImpact
   approvals: ChangeApproval[]
-  scheduledAt?: string
   completedAt?: string
   createdAt: string
   updatedAt: string
@@ -94,11 +104,10 @@ export interface CreateChangeRequest {
   type: ChangeType
   priority: ChangePriority
   projectId: number
-  impactModules: string[]
-  risks: string[]
-  rollbackPlan: string
-  testStrategy: string
-  scheduledAt?: string
+  reason?: string
+  impactAnalysis: string
+  rollbackPlan?: string
+  testStrategy?: string
 }
 
 /** 审批变更请求 */
@@ -110,10 +119,13 @@ export interface ApproveChangeRequest {
 /** 变更统计 */
 export interface ChangeStatistics {
   total: number
-  pending: number
-  reviewing: number
+  draft: number
+  submitted: number
+  underReview: number
   approved: number
   implementing: number
-  completed: number
+  implemented: number
   rejected: number
+  closed: number
+  cancelled: number
 }
