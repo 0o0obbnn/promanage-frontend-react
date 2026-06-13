@@ -6,10 +6,17 @@ import { getToken } from '@/utils/auth'
 
 interface DocxPreviewProps {
   url: string
+  zoom: number
+  paperMode: boolean
   onTextSelect?: (text: string) => void
 }
 
-export const DocxPreview: React.FC<DocxPreviewProps> = ({ url, onTextSelect }) => {
+export const DocxPreview: React.FC<DocxPreviewProps> = ({
+  url,
+  zoom,
+  paperMode,
+  onTextSelect
+}) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -63,64 +70,62 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({ url, onTextSelect }) =
   }
 
   return (
-    <div className="relative border border-zinc-850 rounded-lg overflow-hidden bg-zinc-950/20">
+    <div className={`relative overflow-hidden w-full h-[600px] flex justify-center overflow-y-auto transition-colors duration-300 ${
+      paperMode ? 'bg-zinc-150' : 'bg-zinc-950'
+    }`}>
       <style>{`
-        .docx-preview-container {
-          background-color: #09090b !important;
-          color: #d4d4d8 !important;
+        .docx-paper-wrapper {
+          transition: transform 0.2s ease-out, background-color 0.3s;
+          transform-origin: top center;
         }
-        /* Override docx-preview default page styling */
-        .docx-preview-container .docx-preview-content,
-        .docx-preview-container section.docx {
-          background-color: #18181b !important;
-          color: #d4d4d8 !important;
-          box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7) !important;
-          border: 1px solid #27272a !important;
-          margin: 0 auto 1.5rem auto !important;
-          padding: 2.5rem !important;
+        /* Custom styled docx sheets */
+        .docx-paper-wrapper section.docx {
+          background-color: ${paperMode ? '#ffffff' : '#18181b'} !important;
+          color: ${paperMode ? '#18181b' : '#e4e4e7'} !important;
+          box-shadow: 0 20px 40px -15px rgba(0, 0, 0, ${paperMode ? '0.15' : '0.6'}) !important;
+          border: 1px solid ${paperMode ? '#e4e4e7' : '#27272a'} !important;
+          margin: 2rem auto !important;
+          padding: 3.5rem !important;
           max-width: 800px !important;
+          min-height: 1000px !important;
         }
-        .docx-preview-container p,
-        .docx-preview-container span,
-        .docx-preview-container h1,
-        .docx-preview-container h2,
-        .docx-preview-container h3,
-        .docx-preview-container h4,
-        .docx-preview-container h5,
-        .docx-preview-container h6 {
-          color: #e4e4e7 !important;
+        .docx-paper-wrapper p,
+        .docx-paper-wrapper span,
+        .docx-paper-wrapper h1,
+        .docx-paper-wrapper h2,
+        .docx-paper-wrapper h3,
+        .docx-paper-wrapper h4,
+        .docx-paper-wrapper h5,
+        .docx-paper-wrapper h6 {
+          color: ${paperMode ? '#111827' : '#f4f4f5'} !important;
         }
-        /* Override docx tables */
-        .docx-preview-container table {
+        .docx-paper-wrapper table {
           border-collapse: collapse !important;
-          border-color: #27272a !important;
-          background-color: rgba(9, 9, 11, 0.4) !important;
+          border-color: ${paperMode ? '#d1d5db' : '#27272a'} !important;
+          background-color: ${paperMode ? 'rgba(243, 244, 246, 0.5)' : 'rgba(9, 9, 11, 0.4)'} !important;
           width: 100% !important;
-          margin: 1rem 0 !important;
+          margin: 1.5rem 0 !important;
         }
-        .docx-preview-container td,
-        .docx-preview-container th {
-          border: 1px solid #27272a !important;
-          padding: 10px 14px !important;
-          color: #d4d4d8 !important;
-          background-color: transparent !important;
+        .docx-paper-wrapper td,
+        .docx-paper-wrapper th {
+          border: 1px solid ${paperMode ? '#e5e7eb' : '#27272a'} !important;
+          padding: 12px 16px !important;
+          color: ${paperMode ? '#374151' : '#d4d4d8'} !important;
         }
-        /* Selection styling */
-        .docx-preview-container ::selection {
+        .docx-paper-wrapper ::selection {
           background-color: rgba(99, 102, 241, 0.3) !important;
-          color: #ffffff !important;
         }
       `}</style>
 
       {loading && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-900/80 z-10 py-20">
           <Loader2 className="h-8 w-8 animate-spin text-indigo-500 mb-2" />
-          <p className="text-xs text-zinc-400">正在生成在线预览，请稍候…</p>
+          <p className="text-xs text-zinc-400">正在解析 Word 文档，请稍候…</p>
         </div>
       )}
 
       {error && (
-        <div className="flex flex-col items-center justify-center p-12 text-center text-zinc-400">
+        <div className="flex flex-col items-center justify-center p-12 text-center text-zinc-400 z-10">
           <AlertCircle className="h-10 w-10 text-red-500 mb-3" />
           <p className="text-sm font-medium text-zinc-200">{error}</p>
         </div>
@@ -129,8 +134,13 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({ url, onTextSelect }) =
       <div
         ref={containerRef}
         onMouseUp={handleMouseUp}
-        className="docx-preview-container overflow-auto max-h-[600px] p-6 text-zinc-300 bg-zinc-950"
-        style={{ minHeight: '300px' }}
+        className="docx-paper-wrapper w-full p-4"
+        style={{
+          transform: `scale(${zoom / 100})`,
+          transformOrigin: 'top center',
+          width: '100%',
+          minHeight: '100%'
+        }}
       />
     </div>
   )
