@@ -409,8 +409,8 @@ export const DocumentDetail = () => {
 
           {/* Annotation & Discussion Sidebar (Google Docs style) */}
           <div
-            className="bg-white border border-slate-200/60 rounded-xl overflow-hidden shadow-sm"
-            style={{ minHeight: '420px' }}
+            className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl overflow-hidden"
+            style={{ minHeight: '420px', boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
           >
             <AnnotationSidebar
               comments={comments}

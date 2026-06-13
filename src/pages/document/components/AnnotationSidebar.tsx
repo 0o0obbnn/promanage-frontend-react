@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { MessageSquare, Lightbulb, Check, RotateCcw, X, ChevronDown, ChevronUp, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -35,20 +35,20 @@ interface AnnotationSidebarProps {
 const AnnotationStatusBadge: React.FC<{ status: DocumentComment['status'] }> = ({ status }) => {
   if (status === 'ACCEPTED') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 border border-emerald-200">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
         已采纳
       </span>
     )
   }
   if (status === 'REJECTED') {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-200">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">
         已驳回
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 border border-amber-200">
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
       待处理
     </span>
   )
@@ -59,14 +59,14 @@ const AnnotationDiff: React.FC<{ originalText: string; suggestedText: string }> 
   originalText,
   suggestedText,
 }) => (
-  <div className="mt-2 rounded-md border border-slate-200 bg-slate-50 text-xs font-mono overflow-hidden">
-    <div className="flex items-start gap-1 px-3 py-2 bg-red-50 border-b border-red-100">
-      <span className="text-red-500 font-bold mt-0.5 shrink-0">−</span>
-      <span className="text-red-700 leading-relaxed line-through break-all">{originalText}</span>
+  <div className="mt-2 rounded-md border border-zinc-800 bg-zinc-950/40 text-xs font-mono overflow-hidden">
+    <div className="flex items-start gap-1 px-3 py-2 bg-red-950/20 border-b border-zinc-800/40">
+      <span className="text-red-400 font-bold mt-0.5 shrink-0">−</span>
+      <span className="text-red-400 leading-relaxed line-through break-all">{originalText}</span>
     </div>
-    <div className="flex items-start gap-1 px-3 py-2 bg-emerald-50">
-      <span className="text-emerald-600 font-bold mt-0.5 shrink-0">+</span>
-      <span className="text-emerald-700 leading-relaxed break-all">{suggestedText}</span>
+    <div className="flex items-start gap-1 px-3 py-2 bg-emerald-950/20">
+      <span className="text-emerald-400 font-bold mt-0.5 shrink-0">+</span>
+      <span className="text-emerald-400 leading-relaxed break-all">{suggestedText}</span>
     </div>
   </div>
 )
@@ -121,29 +121,28 @@ const AnnotationCard: React.FC<{
   return (
     <div
       className={cn(
-        'group relative rounded-xl border bg-white shadow-sm transition-all duration-200',
+        'group relative rounded-xl border transition-all duration-200 hover:shadow-lg hover:shadow-black/25',
         isAnnotation && isAccepted
-          ? 'border-emerald-200 bg-emerald-50/30'
+          ? 'border-emerald-500/20 bg-emerald-500/5 hover:border-emerald-500/30'
           : isAnnotation
-          ? 'border-amber-200 bg-amber-50/30'
-          : 'border-slate-200',
-        'hover:shadow-md'
+          ? 'border-amber-500/20 bg-amber-500/5 hover:border-amber-500/30'
+          : 'border-zinc-800 bg-zinc-900/10 hover:border-zinc-750'
       )}
     >
       {/* Card header */}
       <div className="flex items-start justify-between gap-2 px-3 pt-3 pb-2">
         <div className="flex items-center gap-2 min-w-0">
           {/* Avatar */}
-          <div className="h-7 w-7 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-xs font-semibold shrink-0 overflow-hidden">
+          <div className="h-7 w-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xs font-semibold shrink-0 overflow-hidden">
             {authorAvatar ? (
               <img src={authorAvatar} alt={authorName} className="h-full w-full object-cover" />
             ) : (
-              <User className="h-3.5 w-3.5" />
+              <User className="h-3.5 w-3.5 text-zinc-350" />
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-slate-800 truncate">{authorName}</p>
-            <p className="text-[10px] text-slate-400">
+            <p className="text-xs font-semibold text-zinc-200 truncate">{authorName}</p>
+            <p className="text-[10px] text-zinc-500 font-mono">
               {comment.createdAt
                 ? format(new Date(comment.createdAt), 'MM/dd HH:mm', { locale: zhCN })
                 : ''}
@@ -154,7 +153,7 @@ const AnnotationCard: React.FC<{
           {isAnnotation && <AnnotationStatusBadge status={comment.status} />}
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="p-0.5 text-slate-400 hover:text-slate-600 transition-colors"
+            className="p-0.5 text-zinc-400 hover:text-zinc-200 transition-colors"
           >
             {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </button>
@@ -166,7 +165,7 @@ const AnnotationCard: React.FC<{
         <div className="px-3 pb-3">
           {/* Comment text */}
           {comment.content && (
-            <p className="text-sm text-slate-700 leading-relaxed mb-2">{comment.content}</p>
+            <p className="text-sm text-zinc-300 leading-relaxed mb-2 whitespace-pre-wrap">{comment.content}</p>
           )}
 
           {/* Diff block for SUGGESTION */}
@@ -176,7 +175,7 @@ const AnnotationCard: React.FC<{
 
           {/* Anchor label */}
           {comment.annotationAnchor && (
-            <p className="mt-1.5 text-[10px] text-slate-400 font-mono">
+            <p className="mt-1.5 text-[10px] text-zinc-500 font-mono">
               📍 {comment.annotationAnchor}
             </p>
           )}
@@ -201,7 +200,7 @@ const AnnotationCard: React.FC<{
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-6 px-2 text-xs text-amber-600 border-amber-300 hover:bg-amber-50 gap-1"
+                    className="h-6 px-2 text-xs text-amber-400 border-amber-500/30 bg-transparent hover:bg-amber-500/10 hover:text-amber-300 gap-1"
                     onClick={handleUndo}
                     disabled={isLoading}
                   >
@@ -215,7 +214,7 @@ const AnnotationCard: React.FC<{
             {/* Delete button for owner or admin */}
             {(isOwner || canModify) && (
               <button
-                className="ml-auto p-1 text-slate-300 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+                className="ml-auto p-1.5 text-zinc-500 hover:text-red-400 hover:bg-zinc-800/40 rounded transition-all opacity-0 group-hover:opacity-100"
                 onClick={handleDelete}
                 disabled={isLoading}
                 title="删除"
@@ -267,43 +266,43 @@ const AddAnnotationForm: React.FC<{
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-2.5">
-      <p className="text-xs font-semibold text-amber-700 flex items-center gap-1">
+    <form onSubmit={handleSubmit} className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-3">
+      <p className="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
         <Lightbulb className="h-3.5 w-3.5" />
         新增批注建议
       </p>
       {initialAnchor && (
-        <div className="text-[10px] text-zinc-500 font-mono bg-amber-100/50 px-2 py-1 rounded border border-amber-200/50">
+        <div className="text-[10px] text-zinc-400 font-mono bg-zinc-950/40 px-2 py-1 rounded border border-zinc-800/40">
           定位点: {initialAnchor}
         </div>
       )}
       <div className="space-y-1">
-        <label className="text-[11px] text-slate-500">原始文本（文档中被标注的内容）</label>
+        <label className="text-[11px] text-zinc-400 font-medium">原始文本（文档中被标注的内容）</label>
         <Input
           value={originalText}
           onChange={(e) => setOriginalText(e.target.value)}
           placeholder="输入文档中要修改的原始文字…"
-          className="h-8 text-sm border-amber-200 focus-visible:ring-amber-400"
+          className="h-8 text-sm bg-zinc-950/40 border-zinc-800 text-zinc-200 placeholder:text-zinc-555 focus-visible:ring-amber-500/30 focus-visible:border-amber-500"
           required
         />
       </div>
       <div className="space-y-1">
-        <label className="text-[11px] text-slate-500">建议修改为</label>
+        <label className="text-[11px] text-zinc-400 font-medium">建议修改为</label>
         <Input
           value={suggestedText}
           onChange={(e) => setSuggestedText(e.target.value)}
-          placeholder="输入建议 of 替换内容…"
-          className="h-8 text-sm border-amber-200 focus-visible:ring-amber-400"
+          placeholder="输入建议替换内容…"
+          className="h-8 text-sm bg-zinc-950/40 border-zinc-800 text-zinc-200 placeholder:text-zinc-555 focus-visible:ring-amber-500/30 focus-visible:border-amber-500"
           required
         />
       </div>
       <div className="space-y-1">
-        <label className="text-[11px] text-slate-500">备注说明（可选）</label>
+        <label className="text-[11px] text-zinc-400 font-medium">备注说明（可选）</label>
         <textarea
           value={note}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNote(e.target.value)}
           placeholder="说明修改原因或背景…"
-          className="flex min-h-[60px] w-full rounded-md border border-amber-200 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 disabled:cursor-not-allowed disabled:opacity-50 min-h-16 text-sm resize-none"
+          className="flex min-h-[60px] w-full rounded-md border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-sm placeholder:text-zinc-555 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/30 disabled:cursor-not-allowed disabled:opacity-50 min-h-16 text-sm resize-none text-zinc-200"
           rows={2}
         />
       </div>
@@ -312,13 +311,19 @@ const AddAnnotationForm: React.FC<{
         <AnnotationDiff originalText={originalText} suggestedText={suggestedText} />
       )}
       <div className="flex gap-2 justify-end pt-1">
-        <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40"
+          onClick={onCancel}
+        >
           取消
         </Button>
         <Button
           type="submit"
           size="sm"
-          className="h-7 text-xs bg-amber-500 hover:bg-amber-600 text-white"
+          className="h-7 text-xs bg-amber-600 hover:bg-amber-700 text-white"
           disabled={isSubmitting || !originalText.trim() || !suggestedText.trim()}
         >
           {isSubmitting ? '提交中…' : '提交批注'}
@@ -380,16 +385,16 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-transparent">
       {/* Tab bar */}
-      <div className="flex border-b border-slate-200 shrink-0">
+      <div className="flex border-b border-zinc-800 shrink-0">
         <button
           onClick={() => setActiveTab('annotation')}
           className={cn(
             'flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-all',
             activeTab === 'annotation'
-              ? 'text-amber-600 border-b-2 border-amber-500 bg-amber-50/30'
-              : 'text-slate-500 hover:text-slate-700'
+              ? 'text-amber-400 border-b-2 border-amber-500 bg-amber-500/5'
+              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/10'
           )}
         >
           <Lightbulb className="h-3.5 w-3.5" />
@@ -405,8 +410,8 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
           className={cn(
             'flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-all',
             activeTab === 'comment'
-              ? 'text-indigo-600 border-b-2 border-indigo-500 bg-indigo-50/30'
-              : 'text-slate-500 hover:text-slate-700'
+              ? 'text-indigo-400 border-b-2 border-indigo-500 bg-indigo-500/5'
+              : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/10'
           )}
         >
           <MessageSquare className="h-3.5 w-3.5" />
@@ -423,15 +428,15 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
       {activeTab === 'annotation' && (
         <div className="flex flex-col h-full overflow-hidden">
           {/* Stats bar */}
-          <div className="flex items-center justify-between px-3 py-2 bg-slate-50 border-b border-slate-100 shrink-0">
-            <div className="flex gap-3 text-[11px] text-slate-500">
-              <span className="text-amber-600 font-medium">{pendingCount} 待处理</span>
-              <span className="text-emerald-600 font-medium">{acceptedCount} 已采纳</span>
+          <div className="flex items-center justify-between px-3 py-2 bg-zinc-900/20 border-b border-zinc-800 shrink-0">
+            <div className="flex gap-3 text-[11px] text-zinc-400">
+              <span className="text-amber-400 font-medium">{pendingCount} 待处理</span>
+              <span className="text-emerald-400 font-medium">{acceptedCount} 已采纳</span>
             </div>
             <Button
               size="sm"
               variant="outline"
-              className="h-6 px-2 text-[11px] border-amber-300 text-amber-600 hover:bg-amber-50"
+              className="h-6 px-2 text-[11px] border-amber-500/30 text-amber-400 bg-transparent hover:bg-amber-500/10 hover:border-amber-500/50"
               onClick={() => setShowAnnotationForm((v) => !v)}
             >
               <Lightbulb className="h-3 w-3 mr-1" />
@@ -461,9 +466,9 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
           <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
             {annotations.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Lightbulb className="h-8 w-8 text-amber-200 mb-2" />
-                <p className="text-sm text-slate-400">暂无批注建议</p>
-                <p className="text-xs text-slate-300 mt-1">点击"新增批注"提出修改建议</p>
+                <Lightbulb className="h-8 w-8 text-zinc-700 mb-2" />
+                <p className="text-sm text-zinc-400">暂无批注建议</p>
+                <p className="text-xs text-zinc-500 mt-1">点击"新增批注"提出修改建议</p>
               </div>
             ) : (
               annotations.map((annotation) => (
@@ -489,9 +494,9 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
           <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
             {normalComments.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <MessageSquare className="h-8 w-8 text-slate-200 mb-2" />
-                <p className="text-sm text-slate-400">暂无讨论</p>
-                <p className="text-xs text-slate-300 mt-1">在下方发表您的看法</p>
+                <MessageSquare className="h-8 w-8 text-zinc-700 mb-2" />
+                <p className="text-sm text-zinc-400">暂无讨论</p>
+                <p className="text-xs text-zinc-500 mt-1">在下方发表您的看法</p>
               </div>
             ) : (
               normalComments.map((comment) => (
@@ -509,12 +514,12 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
           </div>
 
           {/* Comment input */}
-          <form onSubmit={handleCommentSubmit} className="px-3 pb-3 pt-2 border-t border-slate-100 shrink-0">
+          <form onSubmit={handleCommentSubmit} className="px-3 pb-3 pt-2 border-t border-zinc-800 shrink-0">
             <textarea
               value={commentText}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCommentText(e.target.value)}
               placeholder="发表看法…（Shift+Enter 换行）"
-              className="flex min-h-[80px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50 min-h-20 text-sm resize-none"
+              className="flex min-h-[80px] w-full rounded-md border border-zinc-800 bg-zinc-950/40 text-zinc-200 px-3 py-2 text-sm shadow-sm placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-50 min-h-20 text-sm resize-none"
               rows={3}
               onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
