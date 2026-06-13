@@ -36,6 +36,9 @@ import { DocumentDiffModal } from './components/DocumentDiffModal'
 import { AnnotationSidebar } from './components/AnnotationSidebar'
 import { DocxPreview } from './components/DocxPreview'
 import { XlsxPreview } from './components/XlsxPreview'
+import { PdfPreview } from './components/PdfPreview'
+import { MarkdownFilePreview } from './components/MarkdownFilePreview'
+import { ImagePreview } from './components/ImagePreview'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -272,11 +275,11 @@ export const DocumentDetail = () => {
                     setPreFilledAnchor(`Excel单元格 [${coordinate}]`)
                   }}
                 />
+              ) : doc.fileType === 'PDF' ? (
+                <PdfPreview url={doc.url} />
               ) : doc.fileType === 'IMAGE' ? (
-                <div className="flex justify-center p-4 bg-zinc-950/20 border border-zinc-850 rounded-lg">
-                  <img src={doc.url} alt={doc.name} className="max-h-[400px] object-contain rounded" />
-                </div>
-              ) : doc.contentType === 'markdown' ? (
+                <ImagePreview url={doc.url} name={doc.name} />
+              ) : doc.contentType === 'markdown' && !doc.url ? (
                 <div
                   className="prose prose-invert max-w-none font-sans"
                   data-color-mode="dark"
@@ -287,6 +290,14 @@ export const DocumentDetail = () => {
                     style={{ background: 'transparent', color: '#e4e4e7' }}
                   />
                 </div>
+              ) : (doc.contentType === 'markdown' || doc.name.toLowerCase().endsWith('.md')) ? (
+                <MarkdownFilePreview
+                  url={doc.url}
+                  onTextSelect={(selectedText) => {
+                    setPreFilledOriginalText(selectedText)
+                    setPreFilledAnchor('Markdown段落批注')
+                  }}
+                />
               ) : (
                 <div className="flex flex-col items-center justify-center p-12 bg-zinc-950/20 border border-zinc-850 rounded-lg text-center">
                   <DocumentTypeIcon type={doc.fileType} className="h-12 w-12 mb-3 text-zinc-500" />
