@@ -63,7 +63,55 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({ url, onTextSelect }) =
   }
 
   return (
-    <div className="relative border border-zinc-800 rounded-lg overflow-hidden bg-zinc-950/20">
+    <div className="relative border border-zinc-850 rounded-lg overflow-hidden bg-zinc-950/20">
+      <style>{`
+        .docx-preview-container {
+          background-color: #09090b !important;
+          color: #d4d4d8 !important;
+        }
+        /* Override docx-preview default page styling */
+        .docx-preview-container .docx-preview-content,
+        .docx-preview-container section.docx {
+          background-color: #18181b !important;
+          color: #d4d4d8 !important;
+          box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7) !important;
+          border: 1px solid #27272a !important;
+          margin: 0 auto 1.5rem auto !important;
+          padding: 2.5rem !important;
+          max-width: 800px !important;
+        }
+        .docx-preview-container p,
+        .docx-preview-container span,
+        .docx-preview-container h1,
+        .docx-preview-container h2,
+        .docx-preview-container h3,
+        .docx-preview-container h4,
+        .docx-preview-container h5,
+        .docx-preview-container h6 {
+          color: #e4e4e7 !important;
+        }
+        /* Override docx tables */
+        .docx-preview-container table {
+          border-collapse: collapse !important;
+          border-color: #27272a !important;
+          background-color: rgba(9, 9, 11, 0.4) !important;
+          width: 100% !important;
+          margin: 1rem 0 !important;
+        }
+        .docx-preview-container td,
+        .docx-preview-container th {
+          border: 1px solid #27272a !important;
+          padding: 10px 14px !important;
+          color: #d4d4d8 !important;
+          background-color: transparent !important;
+        }
+        /* Selection styling */
+        .docx-preview-container ::selection {
+          background-color: rgba(99, 102, 241, 0.3) !important;
+          color: #ffffff !important;
+        }
+      `}</style>
+
       {loading && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-900/80 z-10 py-20">
           <Loader2 className="h-8 w-8 animate-spin text-indigo-500 mb-2" />
@@ -81,7 +129,7 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({ url, onTextSelect }) =
       <div
         ref={containerRef}
         onMouseUp={handleMouseUp}
-        className="docx-preview-container overflow-auto max-h-[600px] p-6 text-zinc-800 bg-white"
+        className="docx-preview-container overflow-auto max-h-[600px] p-6 text-zinc-300 bg-zinc-950"
         style={{ minHeight: '300px' }}
       />
     </div>
