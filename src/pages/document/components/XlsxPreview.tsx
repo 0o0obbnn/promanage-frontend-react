@@ -7,16 +7,29 @@ import { getToken } from '@/utils/auth'
 
 interface XlsxPreviewProps {
   url: string
+  zoom: number
   onCellSelect?: (coordinate: string, value: string) => void
+  onModified?: (workbook: XLSX.WorkBook) => void
+  workbook?: XLSX.WorkBook | null
+  setWorkbook: React.Dispatch<React.SetStateAction<XLSX.WorkBook | null>>
 }
 
-export const XlsxPreview: React.FC<XlsxPreviewProps> = ({ url, onCellSelect }) => {
+export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
+  url,
+  zoom,
+  onCellSelect,
+  onModified,
+  workbook,
+  setWorkbook
+}) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [workbook, setWorkbook] = useState<XLSX.WorkBook | null>(null)
   const [sheetNames, setSheetNames] = useState<string[]>([])
   const [activeSheetName, setActiveSheetName] = useState<string>('')
   const [activeCell, setActiveCell] = useState<{ row: number; col: number } | null>(null)
+  const [editingCell, setEditingCell] = useState<{ row: number; col: number } | null>(null)
+  const [editValue, setEditValue] = useState('')
+  const [formulaBarVal, setFormulaBarVal] = useState('')
 
   useEffect(() => {
     if (!url) return
@@ -49,7 +62,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({ url, onCellSelect }) =
     }
 
     fetchAndParse()
-  }, [url])
+  }, [url, setWorkbook])
 
   if (loading) {
     return (
@@ -78,11 +91,9 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({ url, onCellSelect }) =
     )
   }
 
-  // Get range
   const ref = sheet['!ref'] || 'A1:A1'
   const range = XLSX.utils.decode_range(ref)
 
-  // Pre-calculate column labels (A, B, C... Z, AA, AB...)
   const getColLabel = (colIdx: number): string => {
     let temp = colIdx
     let label = ''
@@ -95,15 +106,77 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({ url, onCellSelect }) =
 
   const handleCellClick = (r: number, c: number) => {
     setActiveCell({ row: r, col: c })
+    setEditingCell(null)
+    const cellRef = getColLabel(c) + (r + 1)
+    const cell = sheet[cellRef]
+    const cellValue = cell ? String(cell.v ?? '') : ''
+    setFormulaBarVal(cellValue)
     if (onCellSelect) {
-      const cellRef = getColLabel(c) + (r + 1)
-      const cell = sheet[cellRef]
-      const cellValue = cell ? String(cell.v ?? '') : ''
       onCellSelect(`${activeSheetName}!${cellRef}`, cellValue)
     }
   }
 
-  // Generate rows and columns to render
+  const handleCellDoubleClick = (r: number, c: number) => {
+    setEditingCell({ row: r, col: c })
+    const cellRef = getColLabel(c) + (r + 1)
+    const cell = sheet[cellRef]
+    setEditValue(cell ? String(cell.v ?? '') : '')
+  }
+
+  const handleSaveCellEdit = (r: number, c: number, value: string) => {
+    const cellRef = getColLabel(c) + (r + 1)
+    if (!sheet[cellRef]) {
+      sheet[cellRef] = { t: 's', v: '' }
+    }
+    
+    const numVal = Number(value)
+    if (value !== '' && !isNaN(numVal)) {
+      sheet[cellRef].t = 'n'
+      sheet[cellRef].v = numVal
+      sheet[cellRef].w = value
+    } else {
+      sheet[cellRef].t = 's'
+      sheet[cellRef].v = value
+      sheet[cellRef].w = value
+    }
+
+    setEditingCell(null)
+    setFormulaBarVal(value)
+    
+    // Update parent workbook state to trigger re-renders and enable "save new version"
+    const updatedWb = { ...workbook }
+    setWorkbook(updatedWb)
+    if (onModified) {
+      onModified(updatedWb)
+    }
+  }
+
+  const handleFormulaBarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormulaBarVal(e.target.value)
+    if (activeCell) {
+      const cellRef = getColLabel(activeCell.col) + (activeCell.row + 1)
+      if (!sheet[cellRef]) {
+        sheet[cellRef] = { t: 's', v: '' }
+      }
+      const value = e.target.value
+      const numVal = Number(value)
+      if (value !== '' && !isNaN(numVal)) {
+        sheet[cellRef].t = 'n'
+        sheet[cellRef].v = numVal
+        sheet[cellRef].w = value
+      } else {
+        sheet[cellRef].t = 's'
+        sheet[cellRef].v = value
+        sheet[cellRef].w = value
+      }
+      const updatedWb = { ...workbook }
+      setWorkbook(updatedWb)
+      if (onModified) {
+        onModified(updatedWb)
+      }
+    }
+  }
+
   const rows: number[] = []
   for (let r = range.s.r; r <= Math.min(range.e.r, 100); r++) {
     rows.push(r)
@@ -115,27 +188,39 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({ url, onCellSelect }) =
   }
 
   return (
-    <div className="flex flex-col border border-zinc-850 rounded-lg overflow-hidden bg-zinc-950/30">
-      {/* Excel Toolbar */}
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-zinc-850 bg-zinc-900/40 text-xs text-zinc-400 font-sans">
-        <Grid size={14} className="text-zinc-500" />
-        <span className="font-semibold text-zinc-300">在线表格预览</span>
-        {activeCell && (
-          <span className="ml-auto font-mono text-[10px] bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-300">
-            选中单元格: {getColLabel(activeCell.col)}
-            {activeCell.row + 1} ={' '}
-            {sheet[getColLabel(activeCell.col) + (activeCell.row + 1)]?.v || '(空)'}
-          </span>
-        )}
+    <div className="flex flex-col border border-zinc-850 rounded-lg overflow-hidden bg-zinc-950/30"
+         style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'top center' }}>
+      
+      {/* Excel Toolbar & Formula Bar */}
+      <div className="flex flex-col border-b border-zinc-850 bg-zinc-900/40 text-xs text-zinc-400 font-sans">
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-zinc-850">
+          <Grid size={14} className="text-zinc-500" />
+          <span className="font-semibold text-zinc-300">在线表格修改面板</span>
+          <span className="text-[10px] text-zinc-500">(双击单元格或在输入框中直接编辑)</span>
+        </div>
+        {/* Formula bar input */}
+        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-950/40 text-xs font-mono border-b border-zinc-850">
+          <div className="w-16 bg-zinc-850 text-zinc-300 text-center py-0.5 rounded border border-zinc-800 text-[10px] select-none font-semibold truncate">
+            {activeCell ? `${getColLabel(activeCell.col)}${activeCell.row + 1}` : '无选中'}
+          </div>
+          <span className="text-zinc-600 font-semibold select-none">fx</span>
+          <input
+            type="text"
+            disabled={!activeCell}
+            value={formulaBarVal}
+            onChange={handleFormulaBarChange}
+            className="flex-1 bg-zinc-900/50 border border-zinc-800 rounded px-2 py-0.5 text-zinc-200 text-xs outline-none focus:border-indigo-650"
+            placeholder={activeCell ? "修改当前单元格数值…" : "点击单元格开始修改…"}
+          />
+        </div>
       </div>
 
-      {/* Spreadsheet Grid Container */}
-      <div className="overflow-auto max-h-[500px]">
+      {/* Grid Container */}
+      <div className="overflow-auto max-h-[450px]">
         <table className="border-collapse table-fixed w-full min-w-[600px] text-xs font-mono text-zinc-300">
           <thead>
             <tr className="bg-zinc-900/80 sticky top-0 z-20 border-b border-zinc-800">
-              {/* Row Header Indicator Corner */}
-              <th className="w-10 bg-zinc-900 border-r border-zinc-800 text-center font-normal text-zinc-550 select-none">
+              <th className="w-10 bg-zinc-900 border-r border-zinc-800 text-center font-normal text-zinc-500 select-none py-1">
                 #
               </th>
               {cols.map((c) => (
@@ -151,8 +236,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({ url, onCellSelect }) =
           <tbody>
             {rows.map((r) => (
               <tr key={r} className="border-b border-zinc-850 hover:bg-zinc-900/10">
-                {/* Row label */}
-                <td className="bg-zinc-900/80 sticky left-0 z-10 border-r border-zinc-800 text-center text-zinc-550 select-none py-1">
+                <td className="bg-zinc-900/80 sticky left-0 z-10 border-r border-zinc-800 text-center text-zinc-500 select-none py-1">
                   {r + 1}
                 </td>
                 {cols.map((c) => {
@@ -160,20 +244,37 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({ url, onCellSelect }) =
                   const cell = sheet[cellRef]
                   const val = cell ? String(cell.w ?? cell.v ?? '') : ''
                   const isSelected = activeCell && activeCell.row === r && activeCell.col === c
+                  const isEditing = editingCell && editingCell.row === r && editingCell.col === c
 
                   return (
                     <td
                       key={c}
                       onClick={() => handleCellClick(r, c)}
+                      onDoubleClick={() => handleCellDoubleClick(r, c)}
                       className={cn(
-                        'px-2 py-1.5 border-r border-zinc-850 truncate cursor-pointer transition-colors select-none text-left align-middle',
+                        'px-2 py-1.5 border-r border-zinc-850 truncate cursor-pointer transition-colors select-none text-left align-middle relative h-8',
                         isSelected
-                          ? 'bg-indigo-650/30 ring-2 ring-indigo-500 ring-inset text-zinc-100 font-semibold'
+                          ? 'bg-indigo-650/10 ring-2 ring-indigo-500 ring-inset text-zinc-100'
                           : 'hover:bg-zinc-800/20'
                       )}
                       title={`${getColLabel(c)}${r + 1}: ${val}`}
                     >
-                      {val}
+                      {isEditing ? (
+                        <input
+                          type="text"
+                          value={editValue}
+                          autoFocus
+                          onChange={(e) => setEditValue(e.target.value)}
+                          onBlur={() => handleSaveCellEdit(r, c, editValue)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSaveCellEdit(r, c, editValue)
+                            if (e.key === 'Escape') setEditingCell(null)
+                          }}
+                          className="absolute inset-0 w-full h-full bg-zinc-900 text-zinc-100 px-2 border-0 outline-none ring-2 ring-indigo-500"
+                        />
+                      ) : (
+                        val
+                      )}
                     </td>
                   )
                 })}
@@ -183,7 +284,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({ url, onCellSelect }) =
         </table>
       </div>
 
-      {/* Sheets Tab Bar at Bottom */}
+      {/* Tab Bar */}
       {sheetNames.length > 1 && (
         <div className="flex flex-wrap gap-1 px-3 py-1.5 border-t border-zinc-850 bg-zinc-900/20 text-xs shrink-0 select-none">
           {sheetNames.map((name) => {
@@ -194,12 +295,13 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({ url, onCellSelect }) =
                 onClick={() => {
                   setActiveSheetName(name)
                   setActiveCell(null)
+                  setEditingCell(null)
                 }}
                 className={cn(
                   'px-2.5 py-1 rounded transition-colors',
                   isActive
                     ? 'bg-zinc-800 text-zinc-100 font-semibold border border-zinc-700'
-                    : 'text-zinc-450 hover:text-zinc-300 hover:bg-zinc-850'
+                    : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-850'
                 )}
               >
                 {name}
