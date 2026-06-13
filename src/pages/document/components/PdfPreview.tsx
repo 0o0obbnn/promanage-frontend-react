@@ -5,9 +5,10 @@ import { getToken } from '@/utils/auth'
 
 interface PdfPreviewProps {
   url: string
+  zoom: number
 }
 
-export const PdfPreview: React.FC<PdfPreviewProps> = ({ url }) => {
+export const PdfPreview: React.FC<PdfPreviewProps> = ({ url, zoom }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [objectUrl, setObjectUrl] = useState<string | null>(null)
@@ -69,7 +70,8 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({ url }) => {
   if (!objectUrl) return null
 
   return (
-    <div className="border border-zinc-850 rounded-lg overflow-hidden bg-zinc-950">
+    <div className="border border-zinc-850 rounded-lg overflow-hidden bg-zinc-950 transition-all"
+         style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'top center' }}>
       <iframe
         src={objectUrl}
         className="w-full h-[650px] border-0"

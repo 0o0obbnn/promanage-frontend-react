@@ -39,6 +39,9 @@ import { XlsxPreview } from './components/XlsxPreview'
 import { PdfPreview } from './components/PdfPreview'
 import { MarkdownFilePreview } from './components/MarkdownFilePreview'
 import { ImagePreview } from './components/ImagePreview'
+import { DocumentViewerToolbar } from './components/DocumentViewerToolbar'
+import * as XLSX from 'xlsx'
+import { cn } from '@/utils/cn'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -88,6 +91,35 @@ export const DocumentDetail = () => {
   // Prefilled annotation selection state
   const [preFilledOriginalText, setPreFilledOriginalText] = useState('')
   const [preFilledAnchor, setPreFilledAnchor] = useState('')
+
+  // Viewer states
+  const [zoom, setZoom] = useState(100)
+  const [paperMode, setPaperMode] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [isExcelModified, setIsExcelModified] = useState(false)
+  const [activeWorkbook, setActiveWorkbook] = useState<XLSX.WorkBook | null>(null)
+  const [saveVersionModalOpen, setSaveVersionModalOpen] = useState(false)
+  const [excelChangesComment, setExcelChangesComment] = useState('')
+
+  const handleSaveExcelVersion = async () => {
+    if (!activeWorkbook || !doc) return
+    try {
+      const outputBuffer = XLSX.write(activeWorkbook, { bookType: 'xlsx', type: 'array' })
+      const blob = new Blob([outputBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      const file = new File([blob], doc.name, { type: blob.type })
+
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('changes', excelChangesComment.trim() || '在线表格编辑保存')
+
+      await uploadVersionMutation.mutateAsync(formData)
+      setIsExcelModified(false)
+      setSaveVersionModalOpen(false)
+      setExcelChangesComment('')
+    } catch (err: unknown) {
+      toast.error('保存表格新版本失败: ' + (err instanceof Error ? err.message : String(err)))
+    }
+  }
 
   const handleMarkdownSelection = () => {
     const selection = window.getSelection()
@@ -251,17 +283,42 @@ export const DocumentDetail = () => {
         <div className="lg:col-span-8 space-y-6">
           {/* Document Content / Preview Panel */}
           <div
-            className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-6 space-y-4"
-            style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
+            className={cn(
+              "bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl overflow-hidden flex flex-col transition-all",
+              isFullscreen ? "fixed inset-0 z-50 bg-zinc-950 p-4 h-screen w-screen" : "space-y-4 p-6"
+            )}
+            style={isFullscreen ? {} : { boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
           >
-            <h3 className="text-xs font-semibold text-zinc-450 uppercase tracking-wider border-b border-zinc-855 pb-2.5">
-              文档预览
-            </h3>
+            {!isFullscreen && (
+              <h3 className="text-xs font-semibold text-zinc-450 uppercase tracking-wider border-b border-zinc-855 pb-2.5">
+                文档预览
+              </h3>
+            )}
 
-            <div className="pt-2">
+            {doc.url && (
+              <DocumentViewerToolbar
+                title={doc.name}
+                version={doc.version}
+                zoom={zoom}
+                onZoomChange={setZoom}
+                isFullscreen={isFullscreen}
+                onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
+                paperMode={['WORD', 'MD'].includes(doc.fileType || '') ? paperMode : undefined}
+                onTogglePaperMode={['WORD', 'MD'].includes(doc.fileType || '') ? () => setPaperMode(!paperMode) : undefined}
+                downloadUrl={doc.url}
+                showEditActions={doc.fileType === 'EXCEL'}
+                isModified={isExcelModified}
+                onSave={() => setSaveVersionModalOpen(true)}
+                isSaveLoading={uploadVersionMutation.isPending}
+              />
+            )}
+
+            <div className="pt-2 flex-1 overflow-auto">
               {doc.fileType === 'WORD' ? (
                 <DocxPreview
                   url={doc.url}
+                  zoom={zoom}
+                  paperMode={paperMode}
                   onTextSelect={(selectedText) => {
                     setPreFilledOriginalText(selectedText)
                     setPreFilledAnchor('Word段落批注')
@@ -270,13 +327,17 @@ export const DocumentDetail = () => {
               ) : doc.fileType === 'EXCEL' ? (
                 <XlsxPreview
                   url={doc.url}
+                  zoom={zoom}
+                  workbook={activeWorkbook}
+                  setWorkbook={setActiveWorkbook}
+                  onModified={() => setIsExcelModified(true)}
                   onCellSelect={(coordinate, val) => {
                     setPreFilledOriginalText(val)
                     setPreFilledAnchor(`Excel单元格 [${coordinate}]`)
                   }}
                 />
               ) : doc.fileType === 'PDF' ? (
-                <PdfPreview url={doc.url} />
+                <PdfPreview url={doc.url} zoom={zoom} />
               ) : doc.fileType === 'IMAGE' ? (
                 <ImagePreview url={doc.url} name={doc.name} />
               ) : doc.contentType === 'markdown' && !doc.url ? (
@@ -300,9 +361,9 @@ export const DocumentDetail = () => {
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center p-12 bg-zinc-950/20 border border-zinc-850 rounded-lg text-center">
-                  <DocumentTypeIcon type={doc.fileType} className="h-12 w-12 mb-3 text-zinc-500" />
+                  <DocumentTypeIcon type={doc.fileType} className="h-12 w-12 mb-3 text-zinc-550" />
                   <p className="text-sm text-zinc-300 font-medium">{doc.name}</p>
-                  <p className="text-xs text-zinc-500 mt-1">此文件类型 ({doc.fileType}) 暂不支持在线预览，请下载查看</p>
+                  <p className="text-xs text-zinc-550 mt-1">此文件类型 ({doc.fileType}) 暂不支持在线预览，请下载查看</p>
                   {doc.url && (
                     <a href={doc.url} download className="mt-4">
                       <Button className="bg-indigo-650 hover:bg-indigo-700 text-xs gap-1.5">
@@ -314,6 +375,31 @@ export const DocumentDetail = () => {
                 </div>
               )}
             </div>
+
+            {/* Custom Dialog Modal for Saving Excel Changelog */}
+            <Dialog open={saveVersionModalOpen} onOpenChange={setSaveVersionModalOpen}>
+              <DialogContent className="bg-zinc-900 border border-zinc-800 text-zinc-200">
+                <DialogHeader>
+                  <DialogTitle className="text-zinc-100">确认保存 Excel 修改为新版本</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4 text-sm">
+                  <div className="space-y-1">
+                    <Label htmlFor="changes" className="text-zinc-400">变更说明 (Changelog)</Label>
+                    <input
+                      id="excel-changes-input"
+                      value={excelChangesComment}
+                      onChange={(e) => setExcelChangesComment(e.target.value)}
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded p-2 text-zinc-200 outline-none focus:border-indigo-600"
+                      placeholder="例如：修改了第二行财务数据"
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="ghost" onClick={() => setSaveVersionModalOpen(false)}>取消</Button>
+                  <Button onClick={handleSaveExcelVersion} className="bg-indigo-600 hover:bg-indigo-500 text-white">确认保存</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           {/* Versions History Panel */}
