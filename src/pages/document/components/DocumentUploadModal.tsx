@@ -44,7 +44,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
   // Populate initial states
   useEffect(() => {
     if (open) {
-      setSelectedProjectId(projectId || (projects.length > 0 ? projects[0].id : 0))
+      setSelectedProjectId(projectId || projects[0]?.id || 0)
       setFile(null)
       setTagsInput('')
       setPriority(2)
@@ -55,7 +55,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setFile(e.target.files[0])
+      setFile(e.target.files[0] || null)
       setErrors((prev) => ({ ...prev, file: '' }))
     }
   }

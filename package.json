@@ -28,6 +28,7 @@
     "date-fns": "^4.1.0",
     "dayjs": "^1.11.18",
     "dhtmlx-gantt": "^9.0.15",
+    "docx-preview": "^0.3.7",
     "dompurify": "^3.0.8",
     "echarts": "^5.5.0",
     "i18next": "^24.0.0",
@@ -40,6 +41,7 @@
     "sonner": "^2.0.7",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",
+    "xlsx": "^0.18.5",
     "zod": "^4.4.3",
     "zustand": "^5.0.0"
   },

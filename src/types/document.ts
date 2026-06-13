@@ -155,11 +155,21 @@ export interface DocumentComment {
     name: string
     avatar?: string
   }
+  authorId?: number
+  authorName?: string
+  authorAvatar?: string
   parentId?: number // 父评论ID（用于回复）
   replies?: DocumentComment[]
   createdAt: string
   updatedAt: string
+  // 批注建议字段
+  commentType: 'NORMAL' | 'SUGGESTION'   // NORMAL=普通评论, SUGGESTION=批注建议
+  originalText?: string                   // 被批注的原始文本
+  suggestedText?: string                  // 建议的替换文本
+  annotationAnchor?: string               // 批注定位锚点（段落ID或单元格坐标）
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED' // 批注状态
 }
+
 
 /**
  * 文档统计信息
@@ -214,4 +224,5 @@ export interface UpdateDocumentRequest {
   changelog?: string
   folderId?: number
   priority?: number
+  isTemplate?: boolean
 }

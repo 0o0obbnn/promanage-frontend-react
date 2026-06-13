@@ -4,9 +4,6 @@ import { toast } from 'sonner'
 import {
   ArrowLeft,
   Folder,
-  Archive,
-  RotateCcw,
-  Trash2,
   Lock,
   Layers,
   FileText,
@@ -35,6 +32,7 @@ import { ProjectStatisticsCard } from './components/ProjectStatisticsCard'
 import { ProjectActivityTimeline } from './components/ProjectActivityTimeline'
 import { ProjectMemberList } from './components/ProjectMemberList'
 import { ProjectFormModal } from './components/ProjectFormModal'
+import { ProjectSettingsPanel } from './components/ProjectSettingsPanel'
 
 export const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>()
@@ -305,63 +303,13 @@ export const ProjectDetail = () => {
         )}
 
         {activeTab === 'settings' && (
-          <div className="max-w-2xl bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-6 space-y-6">
-            <div>
-              <h3 className="text-base font-semibold text-zinc-200">危险区域 (DANGER_ZONE)</h3>
-              <p className="text-xs text-zinc-500 font-mono mt-1 uppercase select-none">
-                High Risk Actions & Administrative Powers
-              </p>
-            </div>
-
-            <hr className="border-zinc-850" />
-
-            <div className="space-y-4">
-              {/* Archive */}
-              <div className="flex justify-between items-center p-4 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-                <div className="space-y-1">
-                  <h4 className="text-sm font-semibold text-zinc-200">归档项目</h4>
-                  <p className="text-xs text-zinc-500">将项目设置为归档状态，此状态下项目数据只读。</p>
-                </div>
-                {project.status !== ProjectStatus.ARCHIVED ? (
-                  <Button
-                    onClick={handleArchive}
-                    variant="outline"
-                    disabled={!canManage}
-                    className="border-zinc-800 hover:bg-zinc-900 text-zinc-300 gap-1.5 text-xs shrink-0 cursor-pointer"
-                  >
-                    <Archive size={14} />
-                    归档项目
-                  </Button>
-                ) : (
-                  <Button
-                    onClick={handleRestore}
-                    variant="outline"
-                    disabled={!canManage}
-                    className="border-zinc-800 hover:bg-zinc-900 text-zinc-300 gap-1.5 text-xs shrink-0 cursor-pointer"
-                  >
-                    <RotateCcw size={14} />
-                    恢复项目
-                  </Button>
-                )}
-              </div>
-
-              {/* Delete */}
-              <div className="flex justify-between items-center p-4 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-                <div className="space-y-1">
-                  <h4 className="text-sm font-semibold text-pink-400">永久删除项目</h4>
-                  <p className="text-xs text-zinc-500">永久删除该项目及关联的任务、文档、测试数据。此操作不可逆。</p>
-                </div>
-                <Button
-                  onClick={handleDelete}
-                  disabled={!canManage}
-                  className="bg-pink-600 hover:bg-pink-500 text-white gap-1.5 text-xs shrink-0 cursor-pointer"
-                >
-                  <Trash2 size={14} />
-                  删除项目
-                </Button>
-              </div>
-            </div>
-          </div>
+          <ProjectSettingsPanel
+            project={project}
+            canManage={canManage}
+            onArchive={handleArchive}
+            onRestore={handleRestore}
+            onDelete={handleDelete}
+          />
         )}
 
         {/* Roadmap Roadmap/Tasks placeholder tabs */}

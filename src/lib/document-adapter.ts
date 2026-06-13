@@ -84,7 +84,20 @@ export function mapStatusToWire(status: DocumentStatus): number {
  */
 export function adaptDocument(dto: DocumentDto): Document {
   const status = mapStatusToDomain(dto.status)
-  const fileType = mapFileTypeToDomain(dto.fileType ?? dto.file_type)
+  let fileType = mapFileTypeToDomain(dto.fileType ?? dto.file_type)
+  if (fileType === 'OTHER') {
+    const filename = (dto.name ?? dto.title ?? dto.url ?? dto.fileUrl ?? dto.file_url ?? '').toLowerCase()
+    const contentType = (dto.contentType ?? dto.content_type ?? '').toLowerCase()
+    if (filename.endsWith('.docx') || contentType.includes('wordprocessingml') || contentType.includes('msword')) {
+      fileType = 'WORD'
+    } else if (filename.endsWith('.xlsx') || filename.endsWith('.xls') || contentType.includes('spreadsheetml') || contentType.includes('ms-excel')) {
+      fileType = 'EXCEL'
+    } else if (filename.endsWith('.pdf') || contentType === 'application/pdf') {
+      fileType = 'PDF'
+    } else if (contentType.startsWith('image/') || filename.match(/\.(png|jpe?g|gif|webp|bmp|svg)$/)) {
+      fileType = 'IMAGE'
+    }
+  }
   const size = dto.size ?? dto.fileSize ?? dto.file_size ?? 0
   const version = dto.version ?? dto.currentVersion ?? dto.current_version ?? '1.0.0'
   
@@ -107,11 +120,17 @@ export function adaptDocument(dto: DocumentDto): Document {
         avatar: dto.authorAvatar ?? dto.author_avatar ?? dto.creatorAvatar ?? dto.creator_avatar ?? undefined
       }
 
-  const reviewer = dto.reviewer ?? (dto.reviewerId || dto.reviewer_id ? {
-    id: dto.reviewerId ?? dto.reviewer_id ?? 0,
-    name: dto.reviewerName ?? dto.reviewer_name ?? 'Unknown',
-    avatar: dto.reviewerAvatar ?? dto.reviewer_avatar ?? undefined
-  } : undefined)
+  const reviewer = dto.reviewer
+    ? {
+        id: dto.reviewer.id,
+        name: dto.reviewer.name ?? 'Unknown',
+        avatar: dto.reviewer.avatar ?? undefined,
+      }
+    : (dto.reviewerId || dto.reviewer_id ? {
+        id: dto.reviewerId ?? dto.reviewer_id ?? 0,
+        name: dto.reviewerName ?? dto.reviewer_name ?? 'Unknown',
+        avatar: dto.reviewerAvatar ?? dto.reviewer_avatar ?? undefined
+      } : undefined)
 
   const isTemplateVal = dto.isTemplate ?? dto.is_template
   const isTemplate = typeof isTemplateVal === 'boolean'

@@ -1,0 +1,541 @@
+import React, { useState } from 'react'
+import { MessageSquare, Lightbulb, Check, RotateCcw, X, ChevronDown, ChevronUp, User } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { cn } from '@/utils/cn'
+import type { DocumentComment } from '@/types/document'
+import { useAuthStore } from '@/stores/useAuthStore'
+import { format } from 'date-fns'
+import { zhCN } from 'date-fns/locale'
+
+
+interface AnnotationSidebarProps {
+  comments: DocumentComment[]
+  documentId: number
+  canModify: boolean
+  /** Whether the document content is Markdown (enables inline text selection) */
+  isMarkdown?: boolean
+  preFilledOriginalText?: string
+  preFilledAnchor?: string
+  onClearPreFill?: () => void
+  onAddComment: (content: string) => Promise<void>
+  onAddAnnotation: (data: {
+    content?: string
+    originalText: string
+    suggestedText: string
+    annotationAnchor?: string
+  }) => Promise<void>
+  onAccept: (commentId: number) => Promise<void>
+  onUndoAccept: (commentId: number) => Promise<void>
+  onDelete: (commentId: number) => Promise<void>
+  isSubmittingComment?: boolean
+}
+
+/** Status badge for annotation */
+const AnnotationStatusBadge: React.FC<{ status: DocumentComment['status'] }> = ({ status }) => {
+  if (status === 'ACCEPTED') {
+    return (
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 border border-emerald-200">
+        已采纳
+      </span>
+    )
+  }
+  if (status === 'REJECTED') {
+    return (
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-200">
+        已驳回
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 border border-amber-200">
+      待处理
+    </span>
+  )
+}
+
+/** Diff view: shows original text (red) vs suggested text (green) */
+const AnnotationDiff: React.FC<{ originalText: string; suggestedText: string }> = ({
+  originalText,
+  suggestedText,
+}) => (
+  <div className="mt-2 rounded-md border border-slate-200 bg-slate-50 text-xs font-mono overflow-hidden">
+    <div className="flex items-start gap-1 px-3 py-2 bg-red-50 border-b border-red-100">
+      <span className="text-red-500 font-bold mt-0.5 shrink-0">−</span>
+      <span className="text-red-700 leading-relaxed line-through break-all">{originalText}</span>
+    </div>
+    <div className="flex items-start gap-1 px-3 py-2 bg-emerald-50">
+      <span className="text-emerald-600 font-bold mt-0.5 shrink-0">+</span>
+      <span className="text-emerald-700 leading-relaxed break-all">{suggestedText}</span>
+    </div>
+  </div>
+)
+
+/** Single annotation card */
+const AnnotationCard: React.FC<{
+  comment: DocumentComment
+  currentUserId?: number
+  canModify: boolean
+  onAccept: (id: number) => Promise<void>
+  onUndoAccept: (id: number) => Promise<void>
+  onDelete: (id: number) => Promise<void>
+}> = ({ comment, currentUserId, canModify, onAccept, onUndoAccept, onDelete }) => {
+  const [expanded, setExpanded] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
+
+  const isAnnotation = comment.commentType === 'SUGGESTION'
+  const isAccepted = comment.status === 'ACCEPTED'
+  const isOwner = currentUserId === comment.authorId
+
+  const handleAccept = async () => {
+    setIsLoading(true)
+    try {
+      await onAccept(comment.id)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleUndo = async () => {
+    setIsLoading(true)
+    try {
+      await onUndoAccept(comment.id)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!window.confirm('确定要删除此评论吗？')) return
+    setIsLoading(true)
+    try {
+      await onDelete(comment.id)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const authorName = comment.author?.name || comment.authorName || '未知用户'
+  const authorAvatar = comment.author?.avatar || comment.authorAvatar
+
+  return (
+    <div
+      className={cn(
+        'group relative rounded-xl border bg-white shadow-sm transition-all duration-200',
+        isAnnotation && isAccepted
+          ? 'border-emerald-200 bg-emerald-50/30'
+          : isAnnotation
+          ? 'border-amber-200 bg-amber-50/30'
+          : 'border-slate-200',
+        'hover:shadow-md'
+      )}
+    >
+      {/* Card header */}
+      <div className="flex items-start justify-between gap-2 px-3 pt-3 pb-2">
+        <div className="flex items-center gap-2 min-w-0">
+          {/* Avatar */}
+          <div className="h-7 w-7 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-xs font-semibold shrink-0 overflow-hidden">
+            {authorAvatar ? (
+              <img src={authorAvatar} alt={authorName} className="h-full w-full object-cover" />
+            ) : (
+              <User className="h-3.5 w-3.5" />
+            )}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-slate-800 truncate">{authorName}</p>
+            <p className="text-[10px] text-slate-400">
+              {comment.createdAt
+                ? format(new Date(comment.createdAt), 'MM/dd HH:mm', { locale: zhCN })
+                : ''}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          {isAnnotation && <AnnotationStatusBadge status={comment.status} />}
+          <button
+            onClick={() => setExpanded((v) => !v)}
+            className="p-0.5 text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Card body */}
+      {expanded && (
+        <div className="px-3 pb-3">
+          {/* Comment text */}
+          {comment.content && (
+            <p className="text-sm text-slate-700 leading-relaxed mb-2">{comment.content}</p>
+          )}
+
+          {/* Diff block for SUGGESTION */}
+          {isAnnotation && comment.originalText && comment.suggestedText && (
+            <AnnotationDiff originalText={comment.originalText} suggestedText={comment.suggestedText} />
+          )}
+
+          {/* Anchor label */}
+          {comment.annotationAnchor && (
+            <p className="mt-1.5 text-[10px] text-slate-400 font-mono">
+              📍 {comment.annotationAnchor}
+            </p>
+          )}
+
+          {/* Action buttons */}
+          <div className="flex items-center gap-1.5 mt-2.5">
+            {/* Accept / Undo for suggestion */}
+            {isAnnotation && canModify && (
+              <>
+                {!isAccepted ? (
+                  <Button
+                    size="sm"
+                    variant="default"
+                    className="h-6 px-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
+                    onClick={handleAccept}
+                    disabled={isLoading}
+                  >
+                    <Check className="h-3 w-3" />
+                    采纳
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-6 px-2 text-xs text-amber-600 border-amber-300 hover:bg-amber-50 gap-1"
+                    onClick={handleUndo}
+                    disabled={isLoading}
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    撤销采纳
+                  </Button>
+                )}
+              </>
+            )}
+
+            {/* Delete button for owner or admin */}
+            {(isOwner || canModify) && (
+              <button
+                className="ml-auto p-1 text-slate-300 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+                onClick={handleDelete}
+                disabled={isLoading}
+                title="删除"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Add annotation form */
+const AddAnnotationForm: React.FC<{
+  initialOriginalText?: string
+  initialAnchor?: string
+  onSubmit: (data: { originalText: string; suggestedText: string; content?: string; annotationAnchor?: string }) => Promise<void>
+  onCancel: () => void
+}> = ({ initialOriginalText = '', initialAnchor = '', onSubmit, onCancel }) => {
+  const [originalText, setOriginalText] = useState(initialOriginalText)
+  const [suggestedText, setSuggestedText] = useState('')
+  const [note, setNote] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    setOriginalText(initialOriginalText)
+  }, [initialOriginalText])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!originalText.trim() || !suggestedText.trim()) return
+    setIsSubmitting(true)
+    try {
+      await onSubmit({
+        originalText: originalText.trim(),
+        suggestedText: suggestedText.trim(),
+        content: note.trim() || undefined,
+        annotationAnchor: initialAnchor.trim() || undefined
+      })
+      setOriginalText('')
+      setSuggestedText('')
+      setNote('')
+      onCancel()
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-2.5">
+      <p className="text-xs font-semibold text-amber-700 flex items-center gap-1">
+        <Lightbulb className="h-3.5 w-3.5" />
+        新增批注建议
+      </p>
+      {initialAnchor && (
+        <div className="text-[10px] text-zinc-500 font-mono bg-amber-100/50 px-2 py-1 rounded border border-amber-200/50">
+          定位点: {initialAnchor}
+        </div>
+      )}
+      <div className="space-y-1">
+        <label className="text-[11px] text-slate-500">原始文本（文档中被标注的内容）</label>
+        <Input
+          value={originalText}
+          onChange={(e) => setOriginalText(e.target.value)}
+          placeholder="输入文档中要修改的原始文字…"
+          className="h-8 text-sm border-amber-200 focus-visible:ring-amber-400"
+          required
+        />
+      </div>
+      <div className="space-y-1">
+        <label className="text-[11px] text-slate-500">建议修改为</label>
+        <Input
+          value={suggestedText}
+          onChange={(e) => setSuggestedText(e.target.value)}
+          placeholder="输入建议 of 替换内容…"
+          className="h-8 text-sm border-amber-200 focus-visible:ring-amber-400"
+          required
+        />
+      </div>
+      <div className="space-y-1">
+        <label className="text-[11px] text-slate-500">备注说明（可选）</label>
+        <textarea
+          value={note}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNote(e.target.value)}
+          placeholder="说明修改原因或背景…"
+          className="flex min-h-[60px] w-full rounded-md border border-amber-200 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 disabled:cursor-not-allowed disabled:opacity-50 min-h-16 text-sm resize-none"
+          rows={2}
+        />
+      </div>
+      {/* Preview diff */}
+      {originalText && suggestedText && (
+        <AnnotationDiff originalText={originalText} suggestedText={suggestedText} />
+      )}
+      <div className="flex gap-2 justify-end pt-1">
+        <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={onCancel}>
+          取消
+        </Button>
+        <Button
+          type="submit"
+          size="sm"
+          className="h-7 text-xs bg-amber-500 hover:bg-amber-600 text-white"
+          disabled={isSubmitting || !originalText.trim() || !suggestedText.trim()}
+        >
+          {isSubmitting ? '提交中…' : '提交批注'}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+/**
+ * AnnotationSidebar — Google Docs-style annotation panel
+ *
+ * Shows two sections:
+ * 1. Annotation Suggestions (SUGGESTION type) with accept/undo controls
+ * 2. Normal Comments (NORMAL type) for discussion
+ */
+export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
+  comments,
+  documentId: _documentId,
+  canModify,
+  preFilledOriginalText,
+  preFilledAnchor,
+  onClearPreFill,
+  onAddComment,
+  onAddAnnotation,
+  onAccept,
+  onUndoAccept,
+  onDelete,
+  isSubmittingComment,
+}) => {
+  const { userInfo } = useAuthStore()
+  const [activeTab, setActiveTab] = useState<'annotation' | 'comment'>('annotation')
+  const [commentText, setCommentText] = useState('')
+  const [showAnnotationForm, setShowAnnotationForm] = useState(false)
+
+  // React to prefilled inputs from parent selection
+  React.useEffect(() => {
+    if (preFilledOriginalText) {
+      setActiveTab('annotation')
+      setShowAnnotationForm(true)
+    }
+  }, [preFilledOriginalText])
+
+  const annotations = comments.filter((c) => c.commentType === 'SUGGESTION')
+  const normalComments = comments.filter((c) => c.commentType !== 'SUGGESTION')
+
+  const pendingCount = annotations.filter((a) => a.status === 'PENDING').length
+  const acceptedCount = annotations.filter((a) => a.status === 'ACCEPTED').length
+
+  const submitComment = async () => {
+    if (!commentText.trim()) return
+    await onAddComment(commentText.trim())
+    setCommentText('')
+  }
+
+  const handleCommentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    await submitComment()
+  }
+
+  return (
+    <div className="flex flex-col h-full bg-white">
+      {/* Tab bar */}
+      <div className="flex border-b border-slate-200 shrink-0">
+        <button
+          onClick={() => setActiveTab('annotation')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-all',
+            activeTab === 'annotation'
+              ? 'text-amber-600 border-b-2 border-amber-500 bg-amber-50/30'
+              : 'text-slate-500 hover:text-slate-700'
+          )}
+        >
+          <Lightbulb className="h-3.5 w-3.5" />
+          批注建议
+          {pendingCount > 0 && (
+            <span className="inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full text-[10px] bg-amber-500 text-white font-bold">
+              {pendingCount}
+            </span>
+          )}
+        </button>
+        <button
+          onClick={() => setActiveTab('comment')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-all',
+            activeTab === 'comment'
+              ? 'text-indigo-600 border-b-2 border-indigo-500 bg-indigo-50/30'
+              : 'text-slate-500 hover:text-slate-700'
+          )}
+        >
+          <MessageSquare className="h-3.5 w-3.5" />
+          讨论
+          {normalComments.length > 0 && (
+            <span className="inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full text-[10px] bg-indigo-500 text-white font-bold">
+              {normalComments.length}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* ── ANNOTATION TAB ── */}
+      {activeTab === 'annotation' && (
+        <div className="flex flex-col h-full overflow-hidden">
+          {/* Stats bar */}
+          <div className="flex items-center justify-between px-3 py-2 bg-slate-50 border-b border-slate-100 shrink-0">
+            <div className="flex gap-3 text-[11px] text-slate-500">
+              <span className="text-amber-600 font-medium">{pendingCount} 待处理</span>
+              <span className="text-emerald-600 font-medium">{acceptedCount} 已采纳</span>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-6 px-2 text-[11px] border-amber-300 text-amber-600 hover:bg-amber-50"
+              onClick={() => setShowAnnotationForm((v) => !v)}
+            >
+              <Lightbulb className="h-3 w-3 mr-1" />
+              新增批注
+            </Button>
+          </div>
+
+          {/* Annotation form */}
+          {showAnnotationForm && (
+            <div className="px-3 pt-3 shrink-0">
+              <AddAnnotationForm
+                initialOriginalText={preFilledOriginalText}
+                initialAnchor={preFilledAnchor}
+                onSubmit={async (data) => {
+                  await onAddAnnotation(data)
+                  if (onClearPreFill) onClearPreFill()
+                }}
+                onCancel={() => {
+                  setShowAnnotationForm(false)
+                  if (onClearPreFill) onClearPreFill()
+                }}
+              />
+            </div>
+          )}
+
+          {/* Annotation list */}
+          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
+            {annotations.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <Lightbulb className="h-8 w-8 text-amber-200 mb-2" />
+                <p className="text-sm text-slate-400">暂无批注建议</p>
+                <p className="text-xs text-slate-300 mt-1">点击"新增批注"提出修改建议</p>
+              </div>
+            ) : (
+              annotations.map((annotation) => (
+                <AnnotationCard
+                  key={annotation.id}
+                  comment={annotation}
+                  currentUserId={userInfo?.id}
+                  canModify={canModify}
+                  onAccept={onAccept}
+                  onUndoAccept={onUndoAccept}
+                  onDelete={onDelete}
+                />
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── COMMENT TAB ── */}
+      {activeTab === 'comment' && (
+        <div className="flex flex-col h-full overflow-hidden">
+          {/* Comment list */}
+          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
+            {normalComments.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <MessageSquare className="h-8 w-8 text-slate-200 mb-2" />
+                <p className="text-sm text-slate-400">暂无讨论</p>
+                <p className="text-xs text-slate-300 mt-1">在下方发表您的看法</p>
+              </div>
+            ) : (
+              normalComments.map((comment) => (
+                <AnnotationCard
+                  key={comment.id}
+                  comment={comment}
+                  currentUserId={userInfo?.id}
+                  canModify={canModify}
+                  onAccept={onAccept}
+                  onUndoAccept={onUndoAccept}
+                  onDelete={onDelete}
+                />
+              ))
+            )}
+          </div>
+
+          {/* Comment input */}
+          <form onSubmit={handleCommentSubmit} className="px-3 pb-3 pt-2 border-t border-slate-100 shrink-0">
+            <textarea
+              value={commentText}
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCommentText(e.target.value)}
+              placeholder="发表看法…（Shift+Enter 换行）"
+              className="flex min-h-[80px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-50 min-h-20 text-sm resize-none"
+              rows={3}
+              onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault()
+                  submitComment()
+                }
+              }}
+            />
+            <div className="flex justify-end mt-2">
+              <Button
+                type="submit"
+                size="sm"
+                className="h-7 text-xs bg-indigo-600 hover:bg-indigo-700 text-white"
+                disabled={!commentText.trim() || isSubmittingComment}
+              >
+                发表
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  )
+}

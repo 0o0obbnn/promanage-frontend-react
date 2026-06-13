@@ -62,7 +62,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
         setIsTemplate(!!document.isTemplate)
         setChangelog('')
       } else {
-        setSelectedProjectId(projectId || (projects.length > 0 ? projects[0].id : 0))
+        setSelectedProjectId(projectId || projects[0]?.id || 0)
         setTitle('')
         setContent('')
         setTagsInput('')

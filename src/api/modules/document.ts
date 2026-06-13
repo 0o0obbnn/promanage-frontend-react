@@ -178,6 +178,37 @@ export function deleteDocumentComment(documentId: number, commentId: number) {
 }
 
 /**
+ * 新增批注建议（SUGGESTION 类型评论）
+ */
+export function addAnnotationComment(
+  documentId: number,
+  data: {
+    content?: string
+    commentType: 'SUGGESTION'
+    originalText: string
+    suggestedText: string
+    annotationAnchor?: string
+  }
+) {
+  return post(`/api/v1/documents/${documentId}/comments`, data)
+}
+
+/**
+ * 采纳批注建议 — 自动将文档中 originalText 替换为 suggestedText 并创建新版本
+ */
+export function acceptAnnotation(commentId: number) {
+  return post(`/api/v1/comments/${commentId}/accept`)
+}
+
+/**
+ * 撤销采纳批注 — 还原文档内容并将批注状态重置为 PENDING
+ */
+export function undoAcceptAnnotation(commentId: number) {
+  return post(`/api/v1/comments/${commentId}/undo-accept`)
+}
+
+
+/**
  * 获取文件夹树
  */
 export function getFolderTree(projectId?: number) {

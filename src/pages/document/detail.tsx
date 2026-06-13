@@ -8,10 +8,8 @@ import {
   Trash2,
   Edit,
   History,
-  MessageSquare,
   AlertTriangle,
   Upload,
-  Reply,
   Check
 } from 'lucide-react'
 import MDEditor from '@uiw/react-md-editor'
@@ -26,14 +24,19 @@ import {
   useAddComment,
   useDeleteComment,
   useDeleteDocument,
-  useUploadDocumentVersion
+  useUploadDocumentVersion,
+  useAddAnnotation,
+  useAcceptAnnotation,
+  useUndoAcceptAnnotation
 } from '@/hooks/useDocument'
 import { DocumentStatusBadge } from './components/DocumentStatusBadge'
 import { DocumentTypeIcon } from './components/DocumentTypeIcon'
 import { DocumentFormModal } from './components/DocumentFormModal'
 import { DocumentDiffModal } from './components/DocumentDiffModal'
+import { AnnotationSidebar } from './components/AnnotationSidebar'
+import { DocxPreview } from './components/DocxPreview'
+import { XlsxPreview } from './components/XlsxPreview'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Dialog,
@@ -62,6 +65,10 @@ export const DocumentDetail = () => {
   const deleteCommentMutation = useDeleteComment(documentId)
   const deleteDocMutation = useDeleteDocument()
   const uploadVersionMutation = useUploadDocumentVersion(documentId)
+  const addAnnotationMutation = useAddAnnotation(documentId)
+  const acceptAnnotationMutation = useAcceptAnnotation(documentId)
+  const undoAcceptAnnotationMutation = useUndoAcceptAnnotation(documentId)
+
 
   // Modals / Local UI state
   const [formOpen, setFormOpen] = useState(false)
@@ -71,51 +78,30 @@ export const DocumentDetail = () => {
   // Diff selection state
   const [selectedVersions, setSelectedVersions] = useState<number[]>([])
   
-  // Comment state
-  const [commentText, setCommentText] = useState('')
-  const [replyToId, setReplyToId] = useState<number | null>(null)
-  const [replyText, setReplyText] = useState('')
-
-  // New Version Upload State
+  // Version Upload State
   const [versionFile, setVersionFile] = useState<File | null>(null)
   const [versionChanges, setVersionChanges] = useState('')
+
+  // Prefilled annotation selection state
+  const [preFilledOriginalText, setPreFilledOriginalText] = useState('')
+  const [preFilledAnchor, setPreFilledAnchor] = useState('')
+
+  const handleMarkdownSelection = () => {
+    const selection = window.getSelection()
+    if (selection) {
+      const selectedText = selection.toString().trim()
+      if (selectedText) {
+        setPreFilledOriginalText(selectedText)
+        setPreFilledAnchor('Markdown内容')
+      }
+    }
+  }
 
   // Role / Perm Check
   const isAuthor = doc?.author.id === userInfo?.id
   const isPmOrAdmin = effectiveRole && ['PROJECT_MANAGER', 'EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
   const canModify = isAuthor || isPmOrAdmin
 
-  const handleCommentSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!commentText.trim()) return
-    try {
-      await addCommentMutation.mutateAsync({ content: commentText.trim() })
-      setCommentText('')
-    } catch {
-      toast.error('发表评论失败')
-    }
-  }
-
-  const handleReplySubmit = async (parentId: number) => {
-    if (!replyText.trim()) return
-    try {
-      await addCommentMutation.mutateAsync({ content: replyText.trim(), parentId })
-      setReplyText('')
-      setReplyToId(null)
-    } catch {
-      toast.error('回复评论失败')
-    }
-  }
-
-  const handleCommentDelete = async (commentId: number) => {
-    if (window.confirm('您确定要删除此评论吗？')) {
-      try {
-        await deleteCommentMutation.mutateAsync(commentId)
-      } catch {
-        toast.error('删除评论失败')
-      }
-    }
-  }
 
   const handleRollback = async (versionId: number, verString: string) => {
     if (window.confirm(`确定要将文档内容回滚到版本 V${verString} 吗？`)) {
@@ -169,7 +155,7 @@ export const DocumentDetail = () => {
         return prev.filter((vId) => vId !== id)
       }
       if (prev.length >= 2) {
-        return [prev[1], id]
+        return [prev[1] ?? 0, id]
       }
       return [...prev, id]
     })
@@ -270,16 +256,36 @@ export const DocumentDetail = () => {
             </h3>
 
             <div className="pt-2">
-              {doc.contentType === 'markdown' ? (
-                <div className="prose prose-invert max-w-none font-sans" data-color-mode="dark">
+              {doc.fileType === 'WORD' ? (
+                <DocxPreview
+                  url={doc.url}
+                  onTextSelect={(selectedText) => {
+                    setPreFilledOriginalText(selectedText)
+                    setPreFilledAnchor('Word段落批注')
+                  }}
+                />
+              ) : doc.fileType === 'EXCEL' ? (
+                <XlsxPreview
+                  url={doc.url}
+                  onCellSelect={(coordinate, val) => {
+                    setPreFilledOriginalText(val)
+                    setPreFilledAnchor(`Excel单元格 [${coordinate}]`)
+                  }}
+                />
+              ) : doc.fileType === 'IMAGE' ? (
+                <div className="flex justify-center p-4 bg-zinc-950/20 border border-zinc-850 rounded-lg">
+                  <img src={doc.url} alt={doc.name} className="max-h-[400px] object-contain rounded" />
+                </div>
+              ) : doc.contentType === 'markdown' ? (
+                <div
+                  className="prose prose-invert max-w-none font-sans"
+                  data-color-mode="dark"
+                  onMouseUp={handleMarkdownSelection}
+                >
                   <MDEditor.Markdown
                     source={doc.description || '*无内容描述*'}
                     style={{ background: 'transparent', color: '#e4e4e7' }}
                   />
-                </div>
-              ) : doc.fileType === 'IMAGE' ? (
-                <div className="flex justify-center p-4 bg-zinc-950/20 border border-zinc-850 rounded-lg">
-                  <img src={doc.url} alt={doc.name} className="max-h-[400px] object-contain rounded" />
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center p-12 bg-zinc-950/20 border border-zinc-850 rounded-lg text-center">
@@ -312,9 +318,9 @@ export const DocumentDetail = () => {
               {selectedVersions.length === 2 && (
                 <Button
                   id="btn-diff-versions"
-                  size="xs"
+                  size="sm"
                   onClick={() => setDiffOpen(true)}
-                  className="bg-indigo-650 hover:bg-indigo-700 text-white text-[10px] py-1 px-2.5"
+                  className="bg-indigo-650 hover:bg-indigo-700 text-white text-[10px] py-1 px-2.5 h-7"
                 >
                   比对选中版本 ({selectedVersions.length})
                 </Button>
@@ -384,7 +390,7 @@ export const DocumentDetail = () => {
                         {!ver.isCurrent && canModify && (
                           <Button
                             variant="ghost"
-                            size="xs"
+                            size="sm"
                             onClick={() => handleRollback(ver.id, ver.version)}
                             disabled={rollbackMutation.isPending}
                             className="text-indigo-400 hover:text-indigo-300 p-1 hover:bg-zinc-800 h-auto"
@@ -400,128 +406,63 @@ export const DocumentDetail = () => {
             </div>
           </div>
 
-          {/* Comments Panel */}
+
+          {/* Annotation & Discussion Sidebar (Google Docs style) */}
           <div
-            className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-6 space-y-4"
-            style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
+            className="bg-white border border-slate-200/60 rounded-xl overflow-hidden shadow-sm"
+            style={{ minHeight: '420px' }}
           >
-            <h3 className="text-xs font-semibold text-zinc-455 uppercase tracking-wider border-b border-zinc-855 pb-2.5 flex items-center gap-1.5">
-              <MessageSquare size={14} />
-              评论与讨论
-            </h3>
-
-            {/* Comment Form */}
-            <form onSubmit={handleCommentSubmit} className="flex gap-3">
-              <Input
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder="参与文档讨论，发表您的看法..."
-                className="bg-zinc-900 border-zinc-850 text-xs focus-visible:ring-indigo-500"
-              />
-              <Button
-                type="submit"
-                disabled={addCommentMutation.isPending || !commentText.trim()}
-                className="bg-indigo-650 hover:bg-indigo-700 text-xs shrink-0"
-              >
-                发表评论
-              </Button>
-            </form>
-
-            {/* Comments list tree */}
-            <div className="space-y-4 pt-2 text-xs">
-              {comments.length === 0 ? (
-                <div className="text-center py-4 text-zinc-550">暂无评论交流记录</div>
-              ) : (
-                /* Recursive Comment Item renderer */
-                (() => {
-                  const renderComment = (comment: DocumentComment, isReply = false) => {
-                    const isCommentAuthor = comment.author.id === userInfo?.id
-                    return (
-                      <div key={comment.id} className={`flex gap-3 items-start ${isReply ? 'ml-9 mt-3 border-l border-zinc-850 pl-3.5' : 'border-b border-zinc-900 pb-3.5'}`}>
-                        {/* Avatar */}
-                        <div className="w-6 h-6 rounded-full bg-zinc-850 border border-zinc-750 flex items-center justify-center text-[10px] text-zinc-400 font-bold overflow-hidden shrink-0 mt-0.5">
-                          {comment.author.avatar ? (
-                            <img src={comment.author.avatar} alt={comment.author.name} className="w-full h-full object-cover" />
-                          ) : (
-                            <User size={12} />
-                          )}
-                        </div>
-
-                        {/* Content */}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-zinc-350">{comment.author.name}</span>
-                            <span className="text-[10px] text-zinc-550 font-mono">{formatDateTime(comment.createdAt)}</span>
-                          </div>
-                          <p className="text-zinc-300 mt-1 leading-relaxed whitespace-pre-wrap">{comment.content}</p>
-                          
-                          {/* Actions */}
-                          <div className="flex items-center gap-3.5 mt-1.5 text-[10px] text-zinc-500">
-                            {!isReply && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setReplyToId(replyToId === comment.id ? null : comment.id)
-                                  setReplyText('')
-                                }}
-                                className="flex items-center gap-1 hover:text-zinc-300 transition-colors"
-                              >
-                                <Reply size={10} />
-                                回复
-                              </button>
-                            )}
-                            {(isCommentAuthor || isPmOrAdmin) && (
-                              <button
-                                type="button"
-                                onClick={() => handleCommentDelete(comment.id)}
-                                className="flex items-center gap-1 text-red-500/80 hover:text-red-400 transition-colors"
-                              >
-                                <Trash2 size={10} />
-                                删除
-                              </button>
-                            )}
-                          </div>
-
-                          {/* Reply Input Form */}
-                          {replyToId === comment.id && (
-                            <div className="flex gap-2 mt-3 pl-1">
-                              <Input
-                                value={replyText}
-                                onChange={(e) => setReplyText(e.target.value)}
-                                placeholder={`回复 ${comment.author.name}...`}
-                                className="bg-zinc-900 border-zinc-850 text-[11px] h-8 focus-visible:ring-indigo-500"
-                              />
-                              <Button
-                                size="xs"
-                                onClick={() => handleReplySubmit(comment.id)}
-                                disabled={addCommentMutation.isPending || !replyText.trim()}
-                                className="bg-indigo-650 hover:bg-indigo-700 h-8"
-                              >
-                                发送
-                              </Button>
-                              <Button
-                                size="xs"
-                                variant="ghost"
-                                onClick={() => setReplyToId(null)}
-                                className="h-8 hover:bg-zinc-800 text-zinc-400"
-                              >
-                                取消
-                              </Button>
-                            </div>
-                          )}
-
-                          {/* Recursive replies */}
-                          {comment.replies && comment.replies.map((reply) => renderComment(reply, true))}
-                        </div>
-                      </div>
-                    )
-                  }
-                  return comments.map((comment) => renderComment(comment))
-                })()
-              )}
-            </div>
+            <AnnotationSidebar
+              comments={comments}
+              documentId={documentId}
+              canModify={!!canModify}
+              isMarkdown={doc.contentType === 'markdown'}
+              preFilledOriginalText={preFilledOriginalText}
+              preFilledAnchor={preFilledAnchor}
+              onClearPreFill={() => {
+                setPreFilledOriginalText('')
+                setPreFilledAnchor('')
+              }}
+              onAddComment={async (content) => {
+                try {
+                  await addCommentMutation.mutateAsync({ content })
+                } catch {
+                  toast.error('发表评论失败')
+                }
+              }}
+              onAddAnnotation={async (data) => {
+                try {
+                  await addAnnotationMutation.mutateAsync(data)
+                } catch {
+                  toast.error('提交批注失败')
+                }
+              }}
+              onAccept={async (commentId) => {
+                try {
+                  await acceptAnnotationMutation.mutateAsync(commentId)
+                } catch {
+                  toast.error('采纳批注失败')
+                }
+              }}
+              onUndoAccept={async (commentId) => {
+                try {
+                  await undoAcceptAnnotationMutation.mutateAsync(commentId)
+                } catch {
+                  toast.error('撤销采纳失败')
+                }
+              }}
+              onDelete={async (commentId) => {
+                try {
+                  await deleteCommentMutation.mutateAsync(commentId)
+                } catch {
+                  toast.error('删除评论失败')
+                }
+              }}
+              isSubmittingComment={addCommentMutation.isPending}
+            />
           </div>
         </div>
+
 
         {/* Right sidebar info */}
         <div className="lg:col-span-4 space-y-6">
@@ -649,7 +590,7 @@ export const DocumentDetail = () => {
                   type="file"
                   onChange={(e) => {
                     if (e.target.files && e.target.files.length > 0) {
-                      setVersionFile(e.target.files[0])
+                      setVersionFile(e.target.files[0] || null)
                     }
                   }}
                   className="w-full text-zinc-200 text-xs cursor-pointer focus:outline-none"

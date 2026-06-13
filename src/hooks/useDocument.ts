@@ -164,6 +164,13 @@ export function useDocumentComments(id: number, enabled = true) {
           avatar: item.authorAvatar ?? item.author_avatar ?? item.creatorAvatar ?? item.creator_avatar ?? undefined,
         }
         
+        const rawCommentType = item.commentType ?? item.comment_type ?? 'NORMAL'
+        const commentType: 'NORMAL' | 'SUGGESTION' = rawCommentType === 'SUGGESTION' ? 'SUGGESTION' : 'NORMAL'
+
+        const rawStatus = item.status ?? 'PENDING'
+        const status: 'PENDING' | 'ACCEPTED' | 'REJECTED' =
+          rawStatus === 'ACCEPTED' ? 'ACCEPTED' : rawStatus === 'REJECTED' ? 'REJECTED' : 'PENDING'
+
         return {
           id: item.id,
           documentId: item.documentId ?? item.document_id ?? 0,
@@ -173,6 +180,11 @@ export function useDocumentComments(id: number, enabled = true) {
           replies: item.replies ? item.replies.map(adaptComment) : undefined,
           createdAt: item.createdAt ?? item.created_at ?? item.createTime ?? item.create_time ?? '',
           updatedAt: item.updatedAt ?? item.updated_at ?? item.updateTime ?? item.update_time ?? '',
+          commentType,
+          originalText: item.originalText ?? item.original_text ?? undefined,
+          suggestedText: item.suggestedText ?? item.suggested_text ?? undefined,
+          annotationAnchor: item.annotationAnchor ?? item.annotation_anchor ?? undefined,
+          status,
         }
       }
       return parsed.map(adaptComment)
@@ -402,3 +414,73 @@ export function useDeleteFolder(projectId?: number) {
     },
   })
 }
+
+/**
+ * Mutation hook to add an annotation (SUGGESTION-type comment)
+ */
+export function useAddAnnotation(documentId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (data: {
+      content?: string
+      originalText: string
+      suggestedText: string
+      annotationAnchor?: string
+    }) => {
+      return documentApi.addAnnotationComment(documentId, {
+        ...data,
+        commentType: 'SUGGESTION',
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: documentKeys.comments(documentId) })
+      toast.success('批注已提交')
+    },
+    onError: () => {
+      toast.error('提交批注失败')
+    },
+  })
+}
+
+/**
+ * Mutation hook to accept an annotation suggestion
+ */
+export function useAcceptAnnotation(documentId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (commentId: number) => {
+      return documentApi.acceptAnnotation(commentId)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: documentKeys.comments(documentId) })
+      queryClient.invalidateQueries({ queryKey: documentKeys.detail(documentId) })
+      queryClient.invalidateQueries({ queryKey: documentKeys.versions(documentId) })
+      toast.success('批注已采纳，文档内容已更新')
+    },
+    onError: () => {
+      toast.error('采纳批注失败')
+    },
+  })
+}
+
+/**
+ * Mutation hook to undo an accepted annotation
+ */
+export function useUndoAcceptAnnotation(documentId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (commentId: number) => {
+      return documentApi.undoAcceptAnnotation(commentId)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: documentKeys.comments(documentId) })
+      queryClient.invalidateQueries({ queryKey: documentKeys.detail(documentId) })
+      queryClient.invalidateQueries({ queryKey: documentKeys.versions(documentId) })
+      toast.success('已撤销采纳，文档内容已还原')
+    },
+    onError: () => {
+      toast.error('撤销采纳失败')
+    },
+  })
+}
+

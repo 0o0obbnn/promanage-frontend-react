@@ -280,7 +280,10 @@ export interface CommentDto {
   creator_avatar?: string | null
   author?: {
     id: number
-    name: string
+    name?: string | null
+    displayName?: string | null
+    display_name?: string | null
+    username?: string | null
     avatar?: string | null
   } | null
   parentId?: number | null
@@ -294,6 +297,15 @@ export interface CommentDto {
   updated_at?: string | null
   updateTime?: string | null
   update_time?: string | null
+  commentType?: string | null
+  comment_type?: string | null
+  originalText?: string | null
+  original_text?: string | null
+  suggestedText?: string | null
+  suggested_text?: string | null
+  annotationAnchor?: string | null
+  annotation_anchor?: string | null
+  status?: string | null
 }
 
 export const CommentDtoSchema: z.ZodType<CommentDto> = z.lazy(() => z.object({
@@ -332,4 +344,13 @@ export const CommentDtoSchema: z.ZodType<CommentDto> = z.lazy(() => z.object({
   updated_at: z.string().nullable().optional(),
   updateTime: z.string().nullable().optional(),
   update_time: z.string().nullable().optional(),
+  commentType: z.string().nullable().optional(),
+  comment_type: z.string().nullable().optional(),
+  originalText: z.string().nullable().optional(),
+  original_text: z.string().nullable().optional(),
+  suggestedText: z.string().nullable().optional(),
+  suggested_text: z.string().nullable().optional(),
+  annotationAnchor: z.string().nullable().optional(),
+  annotation_anchor: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
 }))
