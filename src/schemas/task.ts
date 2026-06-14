@@ -3,31 +3,35 @@ import { z } from 'zod';
 export const taskUserSchema = z.object({
   id: z.number(),
   name: z.string(),
-  avatar: z.string().optional(),
-  email: z.string().optional(),
+  avatar: z.string().nullable().optional(),
+  email: z.string().nullable().optional(),
 });
 
-export const subTaskSchema = z.object({
+export const subTaskDtoSchema = z.object({
   id: z.number(),
-  taskId: z.number(),
+  taskId: z.number().nullable().optional(),
   title: z.string(),
-  completed: z.boolean(),
-  assignee: taskUserSchema.optional(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+  completed: z.union([z.boolean(), z.number()]).nullable().optional().transform(val => typeof val === 'number' ? val === 1 : !!val),
+  assignee: taskUserSchema.nullable().optional(),
+  createdAt: z.string().nullable().optional(),
+  updatedAt: z.string().nullable().optional(),
+  createTime: z.string().nullable().optional(),
+  updateTime: z.string().nullable().optional(),
 });
 
-export const taskCommentSchema = z.object({
+export const taskCommentDtoSchema = z.object({
   id: z.number(),
   taskId: z.number(),
   content: z.string(),
   user: taskUserSchema,
-  parentId: z.number().optional(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+  parentId: z.number().nullable().optional(),
+  createdAt: z.string().nullable().optional(),
+  updatedAt: z.string().nullable().optional(),
+  createTime: z.string().nullable().optional(),
+  updateTime: z.string().nullable().optional(),
 });
 
-export const taskAttachmentSchema = z.object({
+export const taskAttachmentDtoSchema = z.object({
   id: z.number(),
   taskId: z.number(),
   name: z.string(),
@@ -35,18 +39,52 @@ export const taskAttachmentSchema = z.object({
   size: z.number(),
   type: z.string(),
   uploadedBy: taskUserSchema,
-  createdAt: z.string(),
+  createdAt: z.string().nullable().optional(),
+  createTime: z.string().nullable().optional(),
 });
 
-export const taskActivitySchema = z.object({
+export const taskActivityDtoSchema = z.object({
   id: z.number(),
   taskId: z.number(),
   action: z.string(),
-  description: z.string(),
+  description: z.string().nullable().optional(),
   user: taskUserSchema,
-  createdAt: z.string(),
+  createdAt: z.string().nullable().optional(),
+  createTime: z.string().nullable().optional(),
 });
 
+export const taskDtoSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+  description: z.string().nullable().optional(),
+  status: z.union([z.number(), z.string()]),
+  priority: z.union([z.number(), z.string()]).nullable().optional(),
+  assignee: taskUserSchema.nullable().optional(),
+  assigneeId: z.number().nullable().optional(),
+  reporter: taskUserSchema.nullable().optional(),
+  reporterId: z.number().nullable().optional(),
+  projectId: z.number(),
+  projectName: z.string().nullable().optional(),
+  parentId: z.number().nullable().optional(),
+  parentTaskId: z.number().nullable().optional(),
+  tags: z.union([z.string(), z.array(z.string())]).nullable().optional(),
+  labels: z.array(z.string()).nullable().optional(),
+  dueDate: z.string().nullable().optional(),
+  startDate: z.string().nullable().optional(),
+  estimatedHours: z.number().nullable().optional(),
+  actualHours: z.number().nullable().optional(),
+  progress: z.number().nullable().optional().default(0),
+  subtaskCount: z.number().nullable().optional().default(0),
+  completedSubtasks: z.number().nullable().optional().default(0),
+  attachmentCount: z.number().nullable().optional().default(0),
+  commentCount: z.number().nullable().optional().default(0),
+  createdAt: z.string().nullable().optional(),
+  updatedAt: z.string().nullable().optional(),
+  createTime: z.string().nullable().optional(),
+  updateTime: z.string().nullable().optional(),
+});
+
+// Domain task schema for validating adapted domain objects (used inside frontend components/tests)
 export const taskSchema = z.object({
   id: z.number(),
   title: z.string(),
@@ -80,6 +118,6 @@ export const taskSchema = z.object({
   completed: z.boolean().default(false),
   subtaskCount: z.number().default(0),
   completedSubtasks: z.number().default(0),
-  createdAt: z.string(),
-  updatedAt: z.string(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
 });
