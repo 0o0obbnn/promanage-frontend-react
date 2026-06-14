@@ -1,0 +1,678 @@
+import React, { useState, useEffect } from 'react';
+import { X, CheckSquare, Plus, MessageSquare, Send, Calendar, User, Clock, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { AuthImage } from '@/components/common/AuthImage';
+import { toast } from 'sonner';
+import { uploadDocument } from '@/api/modules/document';
+import { useProjectMembers } from '@/hooks/useProject';
+import {
+  useTaskDetail,
+  useTaskComments,
+  useSubTasks,
+  useUpdateTaskMutation,
+  useUpdateTaskStatusMutation,
+  useCreateSubTaskMutation,
+  useToggleSubTaskMutation,
+  useDeleteSubTaskMutation,
+  useAddCommentMutation,
+} from '@/hooks/useTask';
+import { TaskStatus, TaskPriority } from '@/types/task';
+import type { Task } from '@/types/task';
+
+interface TaskDetailDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  task: Task;
+  onUpdateStatus?: (status: TaskStatus) => void;
+  onUpdatePriority?: (priority: TaskPriority) => void;
+}
+
+const STATUS_LABELS: Record<TaskStatus, string> = {
+  [TaskStatus.TODO]: '待办',
+  [TaskStatus.IN_PROGRESS]: '进行中',
+  [TaskStatus.TESTING]: '测试中',
+  [TaskStatus.DONE]: '已完成',
+  [TaskStatus.CANCELLED]: '已取消',
+  [TaskStatus.BLOCKED]: '已阻塞',
+  [TaskStatus.CLOSED]: '已关闭',
+};
+
+const PRIORITY_LABELS: Record<TaskPriority, string> = {
+  [TaskPriority.LOW]: '低',
+  [TaskPriority.MEDIUM]: '中',
+  [TaskPriority.HIGH]: '高',
+  [TaskPriority.URGENT]: '紧急',
+};
+
+function parseMarkdownDescription(text: string, onImageClick: (url: string) => void) {
+  if (!text) return '无详细描述';
+
+  const regex = /(!?\[[^\]]*\]\([^)]+\))/g;
+  const parts = text.split(regex);
+
+  return parts.map((part, index) => {
+    if (part.startsWith('![')) {
+      const match = part.match(/!\[(.*?)\]\((.*?)\)/);
+      if (match) {
+        const alt = match[1];
+        const url = match[2];
+        return (
+          <div key={index} className="my-2 select-none">
+            <AuthImage
+              src={url}
+              alt={alt}
+              className="max-w-md max-h-60 rounded-lg border border-zinc-800 hover:border-zinc-700 cursor-zoom-in transition-all object-cover"
+              onClick={() => onImageClick(url)}
+            />
+          </div>
+        );
+      }
+    }
+    if (part.startsWith('[')) {
+      const match = part.match(/\[(.*?)\]\((.*?)\)/);
+      if (match) {
+        const linkText = match[1];
+        const url = match[2];
+
+        if (linkText === '步骤截图' || linkText === '验证截图' || url.includes('/api/v1/documents/files/')) {
+          return (
+            <span key={index} className="inline-flex items-center gap-1.5 mx-1 select-none">
+              <AuthImage
+                src={url}
+                alt={linkText}
+                className="w-8 h-8 rounded border border-zinc-800 hover:border-zinc-700 cursor-zoom-in object-cover inline-block align-middle"
+                onClick={() => onImageClick(url)}
+              />
+              <span
+                onClick={() => onImageClick(url)}
+                className="text-xs text-indigo-400 hover:text-indigo-300 underline cursor-pointer inline-block align-middle ml-1"
+              >
+                {linkText}
+              </span>
+            </span>
+          );
+        }
+
+        return (
+          <a
+            key={index}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-indigo-400 hover:text-indigo-300 hover:underline mx-1"
+          >
+            {linkText}
+          </a>
+        );
+      }
+    }
+
+    return <span key={index}>{part}</span>;
+  });
+}
+
+export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
+  open,
+  onClose,
+  task,
+  onUpdateStatus,
+  onUpdatePriority,
+}) => {
+  // Live queries
+  const { data: freshTask, refetch: refetchDetail } = useTaskDetail(task.id);
+  const currentTask = freshTask || task;
+
+  const { data: comments = [], isLoading: isCommentsLoading } = useTaskComments(task.id);
+  const { data: subtasks = [], isLoading: isSubtasksLoading } = useSubTasks(task.id);
+
+  // Project members
+  const { data: membersPage } = useProjectMembers(currentTask.projectId);
+  const members = membersPage?.list || [];
+
+  // Mutations
+  const updateTaskMutation = useUpdateTaskMutation(currentTask.id);
+  const updateTaskStatusMutation = useUpdateTaskStatusMutation(currentTask.id);
+  const createSubTaskMutation = useCreateSubTaskMutation(currentTask.id);
+  const toggleSubTaskMutation = useToggleSubTaskMutation(currentTask.id);
+  const deleteSubTaskMutation = useDeleteSubTaskMutation(currentTask.id);
+  const addCommentMutation = useAddCommentMutation(currentTask.id);
+
+  // Local state
+  const [commentContent, setCommentContent] = useState('');
+  const [commentScreenshots, setCommentScreenshots] = useState<string[]>([]);
+  const [newSubTaskTitle, setNewSubTaskTitle] = useState('');
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isEditingDescription, setIsEditingDescription] = useState(false);
+  const [editedDescription, setEditedDescription] = useState(currentTask.description || '');
+  const [isUploading, setIsUploading] = useState(false);
+
+  // Sync edited description when task details change
+  useEffect(() => {
+    setEditedDescription(currentTask.description || '');
+  }, [currentTask.description]);
+
+  // Keydown ESC handler for Lightbox popup
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setPreviewUrl(null);
+      }
+    };
+    if (previewUrl) {
+      window.addEventListener('keydown', handleKeyDown, true);
+    }
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, [previewUrl]);
+
+  if (!open) return null;
+
+  // Description save
+  const handleSaveDescription = async () => {
+    try {
+      await updateTaskMutation.mutateAsync({ description: editedDescription });
+      setIsEditingDescription(false);
+      toast.success('任务描述更新成功');
+    } catch {
+      toast.error('任务描述更新失败');
+    }
+  };
+
+  // Status updates
+  const handleStatusChange = async (newStatus: TaskStatus) => {
+    try {
+      await updateTaskStatusMutation.mutateAsync(newStatus);
+      if (onUpdateStatus) onUpdateStatus(newStatus);
+      toast.success(`状态已更新为：${STATUS_LABELS[newStatus]}`);
+    } catch {
+      toast.error('状态更新失败');
+    }
+  };
+
+  // Priority updates
+  const handlePriorityChange = async (newPriority: TaskPriority) => {
+    try {
+      await updateTaskMutation.mutateAsync({ priority: newPriority });
+      if (onUpdatePriority) onUpdatePriority(newPriority);
+      toast.success(`优先级已更新为：${PRIORITY_LABELS[newPriority]}`);
+    } catch {
+      toast.error('优先级更新失败');
+    }
+  };
+
+  // Assignee updates
+  const handleAssigneeChange = async (assigneeIdVal: string) => {
+    const parsedId = assigneeIdVal ? Number(assigneeIdVal) : undefined;
+    try {
+      await updateTaskMutation.mutateAsync({ assigneeId: parsedId });
+      toast.success('负责人已更新');
+    } catch {
+      toast.error('更新负责人失败');
+    }
+  };
+
+  // Dates & hours updates
+  const handleDateChange = async (field: 'startDate' | 'dueDate', val: string) => {
+    try {
+      await updateTaskMutation.mutateAsync({ [field]: val || undefined });
+      toast.success('时间参数已更新');
+    } catch {
+      toast.error('时间更新失败');
+    }
+  };
+
+  const handleHoursChange = async (field: 'estimatedHours' | 'actualHours', val: string) => {
+    const numVal = val ? Number(val) : undefined;
+    try {
+      await updateTaskMutation.mutateAsync({ [field]: numVal });
+      toast.success('工时已更新');
+    } catch {
+      toast.error('工时更新失败');
+    }
+  };
+
+  // Subtasks/Checklist handlers
+  const handleAddSubTask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSubTaskTitle.trim()) return;
+    try {
+      await createSubTaskMutation.mutateAsync({ title: newSubTaskTitle.trim() });
+      setNewSubTaskTitle('');
+      toast.success('清单子任务添加成功');
+    } catch {
+      toast.error('添加子任务失败');
+    }
+  };
+
+  const handleToggleSubTask = async (subtaskId: number, completed: boolean) => {
+    try {
+      await toggleSubTaskMutation.mutateAsync({ id: subtaskId, completed });
+      toast.success(completed ? '清单项已完成' : '清单项已重置');
+    } catch {
+      toast.error('更新清单项状态失败');
+    }
+  };
+
+  const handleDeleteSubTask = async (subtaskId: number) => {
+    try {
+      await deleteSubTaskMutation.mutateAsync(subtaskId);
+      toast.success('清单项已删除');
+    } catch {
+      toast.error('删除清单项失败');
+    }
+  };
+
+  // File Upload helper
+  const handleUploadFile = async (file: File): Promise<string> => {
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('projectId', String(currentTask.projectId));
+      formData.append('title', file.name || 'screenshot.png');
+      formData.append('description', '任务协作图片');
+
+      const res = await uploadDocument(formData);
+      return res.url || (res as any).fileUrl || '';
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : '未知错误';
+      toast.error(`文件上传失败: ${errMsg}`);
+      throw err;
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  // Comments Paste screenshot handler
+  const handlePasteComment = async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf('image') !== -1) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          const toastId = toast.loading('正在上传粘贴的截图...');
+          try {
+            const url = await handleUploadFile(file);
+            setCommentScreenshots(prev => [...prev, url]);
+            toast.success('截图粘贴并上传成功', { id: toastId });
+          } catch {
+            toast.error('截图上传失败', { id: toastId });
+          }
+        }
+      }
+    }
+  };
+
+  // Send Comment
+  const handleSendComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!commentContent.trim() && commentScreenshots.length === 0) return;
+
+    try {
+      let finalContent = commentContent.trim();
+      if (commentScreenshots.length > 0) {
+        const screenshotMarkdown = commentScreenshots.map(url => `\n![验证截图](${url})`).join('');
+        finalContent = finalContent ? `${finalContent}${screenshotMarkdown}` : screenshotMarkdown.trim();
+      }
+
+      await addCommentMutation.mutateAsync({ content: finalContent });
+      setCommentContent('');
+      setCommentScreenshots([]);
+      toast.success('评论发布成功');
+    } catch {
+      toast.error('评论发布失败');
+    }
+  };
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 transition-opacity" onClick={onClose} />
+
+      {/* Drawer Container */}
+      <div className="fixed inset-y-0 right-0 w-full md:w-[650px] bg-zinc-950 border-l border-zinc-800 shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-250">
+        {/* Header */}
+        <div className="p-5 border-b border-zinc-850 flex items-center justify-between bg-zinc-900/40">
+          <div>
+            <span className="font-mono text-xs font-bold text-zinc-550 mr-1.5">TASK #{currentTask.id}</span>
+            <h3 className="text-base font-bold text-zinc-100 inline-block">任务详情</h3>
+          </div>
+          <Button variant="ghost" size="sm" onClick={onClose} className="text-zinc-400 hover:text-zinc-200 h-8 w-8 p-0 rounded-full">
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
+
+        {/* Scrollable details */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {/* Title block */}
+          <div className="space-y-1">
+            <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">任务标题</Label>
+            <div className="text-lg font-bold text-zinc-200">{currentTask.title}</div>
+          </div>
+
+          {/* Description Block */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">详细描述</Label>
+              {!isEditingDescription ? (
+                <button
+                  onClick={() => setIsEditingDescription(true)}
+                  className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline"
+                >
+                  编辑描述
+                </button>
+              ) : (
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleSaveDescription}
+                    disabled={updateTaskMutation.isPending}
+                    className="text-xs text-emerald-400 hover:text-emerald-300 font-bold"
+                  >
+                    保存
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEditedDescription(currentTask.description || '');
+                      setIsEditingDescription(false);
+                    }}
+                    className="text-xs text-zinc-500 hover:text-zinc-400"
+                  >
+                    取消
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {isEditingDescription ? (
+              <textarea
+                value={editedDescription}
+                onChange={(e) => setEditedDescription(e.target.value)}
+                className="w-full min-h-[100px] bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-sm focus:border-indigo-500 focus:outline-none text-zinc-200"
+                placeholder="在此编写详细任务要求描述..."
+              />
+            ) : (
+              <div className="text-sm text-zinc-300 bg-zinc-900/30 border border-zinc-850 rounded-lg p-4 min-h-16 whitespace-pre-wrap">
+                {currentTask.description || <span className="text-zinc-600 italic">暂无描述信息</span>}
+              </div>
+            )}
+          </div>
+
+          {/* Attributes Grid */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-2 border-t border-zinc-850/60">
+            <div>
+              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">工作状态</Label>
+              <select
+                value={currentTask.status}
+                onChange={(e) => handleStatusChange(e.target.value as TaskStatus)}
+                className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
+              >
+                {Object.values(TaskStatus).map(s => (
+                  <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">紧急程度</Label>
+              <select
+                value={currentTask.priority}
+                onChange={(e) => handlePriorityChange(e.target.value as TaskPriority)}
+                className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
+              >
+                {Object.values(TaskPriority).map(p => (
+                  <option key={p} value={p}>{PRIORITY_LABELS[p] || p}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">执行负责人</Label>
+              <select
+                value={currentTask.assigneeId || ''}
+                onChange={(e) => handleAssigneeChange(e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
+              >
+                <option value="">未指派</option>
+                {members.map(m => (
+                  <option key={m.userId} value={m.userId}>{m.realName || m.username}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">进度 (%)</Label>
+              <select
+                value={currentTask.progress}
+                onChange={(e) => updateTaskMutation.mutate({ progress: Number(e.target.value) })}
+                className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
+              >
+                {[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(val => (
+                  <option key={val} value={val}>{val}%</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">启动日期</Label>
+              <input
+                type="date"
+                value={currentTask.startDate ? currentTask.startDate.substring(0, 10) : ''}
+                onChange={(e) => handleDateChange('startDate', e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">截止日期</Label>
+              <input
+                type="date"
+                value={currentTask.dueDate ? currentTask.dueDate.substring(0, 10) : ''}
+                onChange={(e) => handleDateChange('dueDate', e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">预估工时 (小时)</Label>
+              <Input
+                type="number"
+                value={currentTask.estimatedHours !== undefined ? currentTask.estimatedHours : ''}
+                onChange={(e) => handleHoursChange('estimatedHours', e.target.value)}
+                className="mt-1.5 bg-zinc-900 border-zinc-800 text-xs h-9"
+                placeholder="输入评估工时"
+              />
+            </div>
+
+            <div>
+              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">实际工时 (小时)</Label>
+              <Input
+                type="number"
+                value={currentTask.actualHours !== undefined ? currentTask.actualHours : ''}
+                onChange={(e) => handleHoursChange('actualHours', e.target.value)}
+                className="mt-1.5 bg-zinc-900 border-zinc-800 text-xs h-9"
+                placeholder="输入实际耗时"
+              />
+            </div>
+          </div>
+
+          {/* Checklist / Subtasks Section */}
+          <div className="border-t border-zinc-850/60 pt-6">
+            <Label className="text-sm font-bold text-zinc-300 flex items-center gap-2">
+              <CheckSquare className="w-4 h-4 text-indigo-400" />
+              任务清单 (Checklist)
+            </Label>
+            <div className="space-y-3 mt-3">
+              {isSubtasksLoading ? (
+                <p className="text-xs text-zinc-500">正在载入清单...</p>
+              ) : subtasks.length === 0 ? (
+                <p className="text-xs text-zinc-650 italic">暂无清单子任务项，创建一个吧！</p>
+              ) : (
+                <div className="space-y-2.5 max-h-[200px] overflow-y-auto pr-1">
+                  {subtasks.map((item) => (
+                    <div key={item.id} className="flex items-center justify-between p-2 bg-zinc-900/10 border border-zinc-850 hover:border-zinc-805 rounded-lg transition-colors group">
+                      <div className="flex items-center gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={item.completed}
+                          onChange={(e) => handleToggleSubTask(item.id, e.target.checked)}
+                          className="rounded border-zinc-800 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
+                        />
+                        <span className={`text-sm ${item.completed ? 'text-zinc-500 line-through' : 'text-zinc-300'}`}>
+                          {item.title}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSubTask(item.id)}
+                        className="text-zinc-600 hover:text-rose-400 transition-colors p-1 opacity-0 group-hover:opacity-100"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Add Subtask Form */}
+              <form onSubmit={handleAddSubTask} className="flex gap-2 mt-2">
+                <Input
+                  placeholder="添加清单子项..."
+                  value={newSubTaskTitle}
+                  onChange={(e) => setNewSubTaskTitle(e.target.value)}
+                  className="bg-zinc-900/40 border-zinc-800 text-xs h-9"
+                  disabled={createSubTaskMutation.isPending}
+                />
+                <Button type="submit" size="sm" className="h-9 px-4" disabled={createSubTaskMutation.isPending}>
+                  <Plus className="w-4 h-4 mr-0.5" />
+                  添加
+                </Button>
+              </form>
+            </div>
+          </div>
+
+          {/* Comments Section */}
+          <div className="border-t border-zinc-850/60 pt-6">
+            <Label className="text-sm font-bold text-zinc-300 flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-indigo-400" />
+              讨论与评论
+            </Label>
+
+            {/* List of comments */}
+            <div className="space-y-4 mt-3 mb-4">
+              {isCommentsLoading ? (
+                <p className="text-xs text-zinc-500">载入讨论中...</p>
+              ) : comments.length === 0 ? (
+                <div className="text-center py-6 text-zinc-600 text-xs border border-dashed border-zinc-850/50 rounded-xl">
+                  暂无讨论评论，发一条协同讨论吧！
+                </div>
+              ) : (
+                <div className="space-y-3.5 max-h-[300px] overflow-y-auto pr-1">
+                  {comments.map((comm) => (
+                    <div key={comm.id} className="flex gap-3 items-start p-3 bg-zinc-900/20 border border-zinc-850 rounded-xl">
+                      <div className="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 flex items-center justify-center shadow-md">
+                        {comm.user?.name ? comm.user.name.substring(0, 1).toUpperCase() : '?'}
+                      </div>
+                      <div className="flex-1 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-zinc-300">{comm.user?.name || '协作成员'}</span>
+                          <span className="text-[10px] text-zinc-500">
+                            {comm.createdAt ? new Date(comm.createdAt).toLocaleString() : ''}
+                          </span>
+                        </div>
+                        <div className="text-sm text-zinc-300 whitespace-pre-wrap">
+                          {parseMarkdownDescription(comm.content, setPreviewUrl)}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Post comment form */}
+            <form onSubmit={handleSendComment} className="flex gap-2 items-end mt-4">
+              <div className="flex-1 flex flex-col gap-2">
+                {/* Image thumbnails preview */}
+                {commentScreenshots.length > 0 && (
+                  <div className="flex flex-wrap gap-2 p-2 bg-zinc-950/45 border border-zinc-850 rounded-lg">
+                    {commentScreenshots.map((url, idx) => (
+                      <div key={idx} className="relative group w-16 h-16 rounded-md border border-zinc-800 bg-zinc-900/50 overflow-hidden flex items-center justify-center select-none animate-in fade-in zoom-in-90">
+                        <AuthImage
+                          src={url}
+                          alt={`截图-${idx}`}
+                          className="w-full h-full object-cover cursor-zoom-in"
+                          onClick={() => setPreviewUrl(url)}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setCommentScreenshots(prev => prev.filter((_, i) => i !== idx))}
+                          className="absolute -top-1 -right-1 bg-rose-600 hover:bg-rose-500 text-white rounded-full p-0.5 shadow-md transition-all active:scale-90"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <textarea
+                  placeholder="在此输入讨论跟进内容，支持 Ctrl+V / Cmd+V 粘贴截图附件..."
+                  value={commentContent}
+                  onChange={(e) => setCommentContent(e.target.value)}
+                  onPaste={handlePasteComment}
+                  className="w-full h-16 bg-zinc-950 border border-zinc-850 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-xs p-3 resize-none focus:outline-none text-zinc-200"
+                  required={commentScreenshots.length === 0}
+                  disabled={addCommentMutation.isPending || isUploading}
+                />
+              </div>
+              <Button
+                type="submit"
+                disabled={addCommentMutation.isPending || isUploading || (!commentContent.trim() && commentScreenshots.length === 0)}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg p-2.5 h-10 w-10 flex items-center justify-center transition-all active:scale-95 duration-150 mb-0.5"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {/* Lightbox fullscreen overlay */}
+      {previewUrl && (
+        <div
+          className="fixed inset-0 bg-black/90 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-in fade-in duration-200"
+          onClick={() => setPreviewUrl(null)}
+        >
+          <div
+            className="relative max-w-5xl max-h-[85vh] bg-zinc-900 border border-zinc-800 p-1.5 rounded-xl flex flex-col shadow-2xl animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setPreviewUrl(null)}
+              className="absolute top-3 right-3 p-1.5 rounded-full bg-zinc-950/80 hover:bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <div className="overflow-auto max-h-[80vh] flex items-center justify-center rounded-lg">
+              <AuthImage
+                src={previewUrl}
+                alt="截图大图预览"
+                className="max-w-full max-h-full object-contain"
+              />
+            </div>
+            <div className="text-center py-2 text-xs text-zinc-500">
+              按 ESC 键或点击背景任意位置关闭
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
