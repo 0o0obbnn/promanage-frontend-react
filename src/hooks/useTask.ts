@@ -90,6 +90,22 @@ export function useUpdateTaskStatusMutation(id: number) {
   });
 }
 
+export function useUpdateTaskStatusMutationGeneral() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: number; status: TaskStatus }) => {
+      const raw = await taskApi.updateTaskStatus(id, status);
+      const parsed = taskDtoSchema.parse(raw);
+      return adaptBackendTask(parsed);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['task', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    }
+  });
+}
+
+
 export function useDeleteTaskMutation() {
   const queryClient = useQueryClient();
   return useMutation({

@@ -1,0 +1,106 @@
+import React, { useState } from 'react';
+import { useAuthStore } from '@/stores/useAuthStore';
+import {
+  useTasks,
+  useDeleteTaskMutation,
+  useUpdateTaskStatusMutationGeneral,
+} from '@/hooks/useTask';
+import { TaskListView } from '../project/components/TaskListView';
+import { TaskKanbanView } from '../project/components/TaskKanbanView';
+import { TaskFilterBar } from '../project/components/TaskFilterBar';
+import { TaskDetailDrawer } from '../project/components/TaskDetailDrawer';
+import { TaskStatus } from '@/types/task';
+import { toast } from 'sonner';
+
+export const TaskWorkspace: React.FC = () => {
+  const userInfo = useAuthStore(state => state.userInfo);
+  const [keyword, setKeyword] = useState('');
+  const [status, setStatus] = useState('ALL');
+  const [priority, setPriority] = useState('ALL');
+  const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+  const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
+
+  // Queries
+  const { data, isLoading } = useTasks(undefined, {
+    assigneeId: userInfo?.id || undefined,
+    keyword: keyword || undefined,
+    status: status !== 'ALL' ? (status as any) : undefined,
+    priority: priority !== 'ALL' ? (priority as any) : undefined,
+  });
+
+  const tasks = data?.list || [];
+  const selectedTask = tasks.find(t => t.id === activeTaskId);
+
+  // Mutations
+  const deleteTaskMutation = useDeleteTaskMutation();
+  const updateStatusMutation = useUpdateTaskStatusMutationGeneral();
+
+  const handleDeleteTask = async (id: number) => {
+    if (window.confirm('您确定要删除这个任务吗？')) {
+      try {
+        await deleteTaskMutation.mutateAsync(id);
+        toast.success('任务删除成功');
+      } catch {
+        toast.error('任务删除失败');
+      }
+    }
+  };
+
+  const handleUpdateTaskStatus = async (id: number, newStatus: TaskStatus) => {
+    try {
+      await updateStatusMutation.mutateAsync({ id, status: newStatus });
+      toast.success('任务状态更新成功');
+    } catch {
+      toast.error('任务状态更新失败');
+    }
+  };
+
+  return (
+    <div className="p-6 space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-zinc-100">我的工作任务</h2>
+        <p className="text-xs text-zinc-500 mt-1">处理在全部项目下指派给您的研发任务</p>
+      </div>
+
+      <TaskFilterBar
+        keyword={keyword}
+        onKeywordChange={setKeyword}
+        status={status}
+        onStatusChange={setStatus}
+        priority={priority}
+        onPriorityChange={setPriority}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+      />
+
+      {isLoading ? (
+        <div className="py-20 text-center text-sm text-zinc-550">
+          正在读取任务列表数据...
+        </div>
+      ) : viewMode === 'list' ? (
+        <TaskListView
+          tasks={tasks}
+          onSelectTask={setActiveTaskId}
+          onEditTask={setActiveTaskId}
+          onDeleteTask={handleDeleteTask}
+        />
+      ) : (
+        <TaskKanbanView
+          tasks={tasks}
+          onSelectTask={setActiveTaskId}
+          onUpdateTaskStatus={handleUpdateTaskStatus}
+        />
+      )}
+
+      {selectedTask && (
+        <TaskDetailDrawer
+          open={!!activeTaskId}
+          onClose={() => setActiveTaskId(null)}
+          task={selectedTask}
+        />
+      )}
+    </div>
+  );
+};
+
+export default TaskWorkspace;

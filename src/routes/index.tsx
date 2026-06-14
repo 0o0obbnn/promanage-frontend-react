@@ -14,6 +14,10 @@ import { ProjectChangeList } from '@/pages/change/index'
 import { ProjectChangeDetail } from '@/pages/change/detail'
 import { DocumentCenter } from '@/pages/document/index'
 import { DocumentDetail } from '@/pages/document/detail'
+import { TestCenter } from '@/pages/test/index'
+import { BugList } from '@/pages/test/bugs'
+import { BugDetail } from '@/pages/test/bug-detail'
+import { TaskWorkspace } from '@/pages/task/index'
 
 const NotFoundPlaceholder = () => <div>404 Not Found</div>
 
@@ -67,6 +71,22 @@ export const router = createBrowserRouter([
       {
         path: 'documents/:id',
         element: <DocumentDetail />,
+      },
+      {
+        path: 'test',
+        element: <TestCenter />,
+      },
+      {
+        path: 'test/bugs',
+        element: <BugList />,
+      },
+      {
+        path: 'test/bugs/:id',
+        element: <BugDetail />,
+      },
+      {
+        path: 'tasks',
+        element: <TaskWorkspace />,
       },
       {
         path: '',

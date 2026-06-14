@@ -8,7 +8,8 @@ import {
   Layers,
   FileText,
   Settings,
-  Compass
+  Compass,
+  Plus
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useEffectiveRole } from '@/hooks/useEffectiveRole'
@@ -24,6 +25,17 @@ import {
   useUpdateProjectMemberRole,
   useRemoveProjectMember
 } from '@/hooks/useProject'
+import {
+  useTasks,
+  useUpdateTaskStatusMutationGeneral,
+  useDeleteTaskMutation,
+  useCreateTaskMutation
+} from '@/hooks/useTask'
+import { TaskFilterBar } from './components/TaskFilterBar'
+import { TaskListView } from './components/TaskListView'
+import { TaskKanbanView } from './components/TaskKanbanView'
+import { TaskDetailDrawer } from './components/TaskDetailDrawer'
+import { TaskStatus, TaskPriority } from '@/types/task'
 import { getStatusText } from '@/pages/project/components/utils'
 import { ProjectStatus } from '@/types/project'
 import { Button } from '@/components/ui/button'
@@ -33,6 +45,15 @@ import { ProjectActivityTimeline } from './components/ProjectActivityTimeline'
 import { ProjectMemberList } from './components/ProjectMemberList'
 import { ProjectFormModal } from './components/ProjectFormModal'
 import { ProjectSettingsPanel } from './components/ProjectSettingsPanel'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
 
 export const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>()
@@ -45,10 +66,33 @@ export const ProjectDetail = () => {
   const [activeTab, setActiveTab] = useState<'overview' | 'kanban' | 'tasks' | 'documents' | 'settings'>('overview')
   const [formOpen, setFormOpen] = useState(false)
 
+  // Task specific states
+  const [taskKeyword, setTaskKeyword] = useState('')
+  const [taskStatus, setTaskStatus] = useState('ALL')
+  const [taskPriority, setTaskPriority] = useState('ALL')
+  const [activeTaskId, setActiveTaskId] = useState<number | null>(null)
+  const [createTaskOpen, setCreateTaskOpen] = useState(false)
+  const [newTaskTitle, setNewTaskTitle] = useState('')
+  const [newTaskDescription, setNewTaskDescription] = useState('')
+  const [newTaskStatus, setNewTaskStatus] = useState<TaskStatus>(TaskStatus.TODO)
+  const [newTaskPriority, setNewTaskPriority] = useState<TaskPriority>(TaskPriority.MEDIUM)
+  const [newTaskAssigneeId, setNewTaskAssigneeId] = useState<number | undefined>(undefined)
+  const [newTaskStartDate, setNewTaskStartDate] = useState('')
+  const [newTaskDueDate, setNewTaskDueDate] = useState('')
+  const [newTaskEstimatedHours, setNewTaskEstimatedHours] = useState('')
+
   // API Queries
   const { data: project, isLoading: isProjectLoading, error: projectError } = useProject(projectId)
   const { data: membersPage, isLoading: isMembersLoading } = useProjectMembers(projectId)
   const { data: statistics, isLoading: isStatsLoading } = useProjectStatistics(projectId)
+
+  const { data: tasksData, isLoading: isTasksLoading } = useTasks(projectId, {
+    keyword: taskKeyword || undefined,
+    status: taskStatus !== 'ALL' ? (taskStatus as any) : undefined,
+    priority: taskPriority !== 'ALL' ? (taskPriority as any) : undefined
+  })
+  const projectTasks = tasksData?.list || []
+  const selectedTask = projectTasks.find(t => t.id === activeTaskId)
 
   // Mutations
   const updateMutation = useUpdateProject(projectId)
@@ -58,6 +102,62 @@ export const ProjectDetail = () => {
   const addMemberMutation = useAddProjectMember(projectId)
   const updateMemberRoleMutation = useUpdateProjectMemberRole(projectId)
   const removeMemberMutation = useRemoveProjectMember(projectId)
+
+  const createTaskMutation = useCreateTaskMutation()
+  const updateStatusMutation = useUpdateTaskStatusMutationGeneral()
+  const deleteTaskMutation = useDeleteTaskMutation()
+
+  const handleUpdateTaskStatus = async (id: number, statusVal: TaskStatus) => {
+    try {
+      await updateStatusMutation.mutateAsync({ id, status: statusVal })
+      toast.success('任务状态更新成功')
+    } catch {
+      toast.error('任务状态更新失败')
+    }
+  }
+
+  const handleDeleteTask = async (id: number) => {
+    if (confirm('确定要删除该任务吗？')) {
+      try {
+        await deleteTaskMutation.mutateAsync(id)
+        toast.success('任务已删除')
+      } catch {
+        toast.error('删除任务失败')
+      }
+    }
+  }
+
+  const handleCreateTask = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newTaskTitle.trim()) return
+
+    try {
+      await createTaskMutation.mutateAsync({
+        title: newTaskTitle.trim(),
+        description: newTaskDescription.trim() || undefined,
+        status: newTaskStatus,
+        priority: newTaskPriority,
+        assigneeId: newTaskAssigneeId,
+        projectId,
+        startDate: newTaskStartDate || undefined,
+        dueDate: newTaskDueDate || undefined,
+        estimatedHours: newTaskEstimatedHours ? Number(newTaskEstimatedHours) : undefined
+      })
+      toast.success('任务创建成功')
+      setCreateTaskOpen(false)
+      // Reset form
+      setNewTaskTitle('')
+      setNewTaskDescription('')
+      setNewTaskStatus(TaskStatus.TODO)
+      setNewTaskPriority(TaskPriority.MEDIUM)
+      setNewTaskAssigneeId(undefined)
+      setNewTaskStartDate('')
+      setNewTaskDueDate('')
+      setNewTaskEstimatedHours('')
+    } catch {
+      toast.error('创建任务失败')
+    }
+  }
 
   // Permissions check
   const isExecOrAdmin = ['EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
@@ -312,13 +412,86 @@ export const ProjectDetail = () => {
           />
         )}
 
+        {activeTab === 'tasks' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-zinc-100">任务列表</h3>
+              <Button
+                onClick={() => setCreateTaskOpen(true)}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1" />
+                新建任务
+              </Button>
+            </div>
+            <TaskFilterBar
+              keyword={taskKeyword}
+              onKeywordChange={setTaskKeyword}
+              status={taskStatus}
+              onStatusChange={setTaskStatus}
+              priority={taskPriority}
+              onPriorityChange={setTaskPriority}
+              viewMode="list"
+              onViewModeChange={() => {}}
+            />
+            {isTasksLoading ? (
+              <div className="py-10 text-center text-sm text-zinc-550">
+                正在载入任务数据...
+              </div>
+            ) : (
+              <TaskListView
+                tasks={projectTasks}
+                onSelectTask={setActiveTaskId}
+                onEditTask={setActiveTaskId}
+                onDeleteTask={handleDeleteTask}
+              />
+            )}
+          </div>
+        )}
+
+        {activeTab === 'kanban' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-zinc-100">任务看板</h3>
+              <Button
+                onClick={() => setCreateTaskOpen(true)}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1" />
+                新建任务
+              </Button>
+            </div>
+            <TaskFilterBar
+              keyword={taskKeyword}
+              onKeywordChange={setTaskKeyword}
+              status={taskStatus}
+              onStatusChange={setTaskStatus}
+              priority={taskPriority}
+              onPriorityChange={setTaskPriority}
+              viewMode="kanban"
+              onViewModeChange={() => {}}
+            />
+            {isTasksLoading ? (
+              <div className="py-10 text-center text-sm text-zinc-550">
+                正在载入看板数据...
+              </div>
+            ) : (
+              <TaskKanbanView
+                tasks={projectTasks}
+                onSelectTask={setActiveTaskId}
+                onUpdateTaskStatus={handleUpdateTaskStatus}
+              />
+            )}
+          </div>
+        )}
+
         {/* Roadmap Roadmap/Tasks placeholder tabs */}
-        {(activeTab === 'tasks' || activeTab === 'kanban' || activeTab === 'documents') && (
+        {activeTab === 'documents' && (
           <div className="flex flex-col items-center justify-center py-24 border border-dashed border-zinc-850 rounded-xl bg-zinc-900/10 text-center">
             <Lock className="w-8 h-8 text-zinc-600 mb-3" />
             <h3 className="text-sm font-semibold text-zinc-300">子模块重构中 (COMING_SOON)</h3>
             <p className="text-xs text-zinc-500 font-mono mt-1.5 max-w-sm leading-relaxed">
-              任务看板、文档中心和测试模块属于重构蓝图中的下一阶段，将很快与您见面。
+              文档中心属于重构蓝图中的下一阶段，将很快与您见面。
             </p>
           </div>
         )}
@@ -337,6 +510,136 @@ export const ProjectDetail = () => {
           await updateMutation.mutateAsync(data)
         }}
       />
+
+      {/* Task Create Dialog */}
+      <Dialog open={createTaskOpen} onOpenChange={setCreateTaskOpen}>
+        <DialogContent className="sm:max-w-[500px] bg-zinc-950 border border-zinc-800 text-zinc-100">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold text-zinc-150">新建项目任务</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateTask} className="space-y-4 py-2">
+            <div className="space-y-1">
+              <Label className="text-xs text-zinc-400">任务标题</Label>
+              <Input
+                required
+                placeholder="请输入任务标题..."
+                value={newTaskTitle}
+                onChange={(e) => setNewTaskTitle(e.target.value)}
+                className="bg-zinc-900 border-zinc-800 text-sm"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-zinc-400">描述</Label>
+              <textarea
+                placeholder="请输入任务详情说明..."
+                value={newTaskDescription}
+                onChange={(e) => setNewTaskDescription(e.target.value)}
+                className="w-full h-20 bg-zinc-900 border border-zinc-800 rounded-lg p-3 text-sm focus:border-indigo-500 focus:outline-none text-zinc-200"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <Label className="text-xs text-zinc-400">工作状态</Label>
+                <select
+                  value={newTaskStatus}
+                  onChange={(e) => setNewTaskStatus(e.target.value as TaskStatus)}
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none cursor-pointer"
+                >
+                  <option value="TODO">待办</option>
+                  <option value="IN_PROGRESS">进行中</option>
+                  <option value="TESTING">测试中</option>
+                  <option value="DONE">已完成</option>
+                  <option value="CANCELLED">已取消</option>
+                  <option value="BLOCKED">已阻塞</option>
+                  <option value="CLOSED">已关闭</option>
+                </select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-zinc-400">优先级</Label>
+                <select
+                  value={newTaskPriority}
+                  onChange={(e) => setNewTaskPriority(e.target.value as TaskPriority)}
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none cursor-pointer"
+                >
+                  <option value="LOW">低</option>
+                  <option value="MEDIUM">中</option>
+                  <option value="HIGH">高</option>
+                  <option value="URGENT">紧急</option>
+                </select>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-zinc-400">负责人</Label>
+              <select
+                value={newTaskAssigneeId || ''}
+                onChange={(e) => setNewTaskAssigneeId(e.target.value ? Number(e.target.value) : undefined)}
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none cursor-pointer"
+              >
+                <option value="">未指派</option>
+                {members.map(m => (
+                  <option key={m.userId} value={m.userId}>{m.realName || m.username}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <Label className="text-xs text-zinc-400">开始日期</Label>
+                <input
+                  type="date"
+                  value={newTaskStartDate}
+                  onChange={(e) => setNewTaskStartDate(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-zinc-400">截止日期</Label>
+                <input
+                  type="date"
+                  value={newTaskDueDate}
+                  onChange={(e) => setNewTaskDueDate(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none"
+                />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-zinc-400">预计工时 (小时)</Label>
+              <Input
+                type="number"
+                value={newTaskEstimatedHours}
+                onChange={(e) => setNewTaskEstimatedHours(e.target.value)}
+                className="bg-zinc-900 border-zinc-800 text-xs h-9"
+                placeholder="例如：8"
+              />
+            </div>
+            <DialogFooter className="pt-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setCreateTaskOpen(false)}
+                className="text-xs h-9 cursor-pointer"
+              >
+                取消
+              </Button>
+              <Button
+                type="submit"
+                disabled={createTaskMutation.isPending}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-9 cursor-pointer"
+              >
+                创建任务
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Task Detail Drawer */}
+      {selectedTask && (
+        <TaskDetailDrawer
+          open={!!activeTaskId}
+          onClose={() => setActiveTaskId(null)}
+          task={selectedTask}
+        />
+      )}
     </div>
   )
 }
