@@ -82,6 +82,7 @@ export const DocumentDtoSchema = z.object({
   preview_url: z.string().nullable().optional(),
   content: z.string().nullable().optional(),
   description: z.string().nullable().optional(),
+  summary: z.string().nullable().optional(),
   
   folderId: z.number().nullable().optional(),
   folder_id: z.number().nullable().optional(),

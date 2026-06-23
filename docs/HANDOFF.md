@@ -21,9 +21,16 @@ ProManage 是一个**多角色协同的研发项目管理平台**。核心价值
 ├── promanage-frontend/          ← 旧版 Vue 3 + Ant Design (参考,不改)
 ├── promanage-frontend-react/    ← 新版 React (你在看的这个)
 ├── promanage-backend/           ← 后端
-├── essential-docs/              ← 主 PRD、架构、API 规范
+├── essential-docs/              ← 历史快照，仅供追溯
 └── materials/                   ← 历史报告
 ```
+
+当前权威边界：
+
+- 产品、共享需求、数据库、API：`promanage-backend/docs/`
+- Vue 旧版实现与设计参考：`promanage-frontend/docs/`
+- React 范围、架构、模块详设和实施状态：本仓库 `docs/`
+- `essential-docs/`：历史快照，不作为实现依据
 
 ---
 

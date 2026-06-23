@@ -2,7 +2,7 @@
 
 > **视角**:先回答"是否在做对的东西"(需求/产品方向是否合理),再谈"把东西做对"(架构实现,见 `ARCHITECTURE-REVIEW.md`)。**大方向错了,实现越精致越浪费。**
 > **结论先行**:**产品愿景是对的,但需求设计有 3 个"大方向级"缺陷 + 1 个元缺陷,必须在 React 大规模铺页面之前先纠偏。**
-> **证据来源**:`PRODUCT.md`、`产品执行口径.md`、前端 PRD、`essential-docs/01-requirements/*`、`ProManage_Deep_Analysis_Report.md`(2026-06-12),并对照前面两份代码评审(Vue 旧版 + React 已搬入骨架)。
+> **证据来源**：分析时使用了 `PRODUCT.md`、`产品执行口径.md`、旧前端 PRD、`essential-docs` 历史快照和 `ProManage_Deep_Analysis_Report.md`（2026-06-12），并对照 Vue 与 React 代码。自 2026-06-18 起，当前事实应回查 backend/Vue/React 各自 docs；`essential-docs` 只保留为历史证据。
 
 ---
 

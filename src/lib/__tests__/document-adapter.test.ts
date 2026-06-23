@@ -179,6 +179,36 @@ describe('adaptDocument', () => {
     expect(doc.createdAt).toBe('2026-06-12T10:05:00Z')
     expect(doc.updatedAt).toBe('2026-06-12T11:05:00Z')
   })
+
+  it('maps description to content for markdown, and summary for binary documents', () => {
+    const mdDto: DocumentDto = {
+      id: 3,
+      name: 'README.md',
+      projectId: 1,
+      fileType: 'OTHER',
+      status: 'PUBLISHED',
+      contentType: 'markdown',
+      content: 'This is markdown body content',
+      summary: 'This is markdown summary description'
+    }
+
+    const binaryDto: DocumentDto = {
+      id: 4,
+      name: 'manual.pdf',
+      projectId: 1,
+      fileType: 'PDF',
+      status: 'PUBLISHED',
+      contentType: 'application/pdf',
+      content: 'This content should be ignored for PDF',
+      summary: 'This is PDF summary description'
+    }
+
+    const mdDoc = adaptDocument(mdDto)
+    expect(mdDoc.description).toBe('This is markdown body content')
+
+    const binaryDoc = adaptDocument(binaryDto)
+    expect(binaryDoc.description).toBe('This is PDF summary description')
+  })
 })
 
 describe('adaptDocumentVersion', () => {

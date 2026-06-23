@@ -49,13 +49,19 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
   const [changelog, setChangelog] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
+  // Detect if it is a binary document (e.g. Word, Excel, PDF, etc.)
+  const isBinary = document
+    ? !((document.contentType === 'markdown' || document.name.toLowerCase().endsWith('.md')) &&
+        !['WORD', 'EXCEL', 'PDF', 'IMAGE', 'VIDEO', 'AUDIO', 'ZIP'].includes(document.fileType))
+    : false
+
   // Populate initial values
   useEffect(() => {
     if (open) {
       if (document) {
         setSelectedProjectId(document.projectId)
         setTitle(document.name)
-        setContent(document.description || '') // For simplicity, we edit description/content
+        setContent(isBinary ? '' : (document.description || ''))
         setTagsInput(document.tags.join(', '))
         setPriority(document.priority || 2)
         setDescription(document.description || '')
@@ -73,7 +79,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       }
       setErrors({})
     }
-  }, [open, document, projectId, projects])
+  }, [open, document, projectId, projects, isBinary])
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {}
@@ -86,15 +92,18 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
     } else if (title.length < 2 || title.length > 100) {
       newErrors.title = '文档标题长度在 2-100 个字符之间'
     }
-    if (!content.trim()) {
-      newErrors.content = '请输入文档内容'
-    }
 
-    // 编辑模式下如果内容发生变更，校验变更说明
-    if (document) {
-      const isContentChanged = content.trim() !== (document.description || '').trim()
-      if (isContentChanged && !changelog.trim()) {
-        newErrors.changelog = '文档内容已修改，请输入变更说明 (changelog)'
+    if (!isBinary) {
+      if (!content.trim()) {
+        newErrors.content = '请输入文档内容'
+      }
+
+      // 编辑模式下如果内容发生变更，校验变更说明
+      if (document) {
+        const isContentChanged = content.trim() !== (document.description || '').trim()
+        if (isContentChanged && !changelog.trim()) {
+          newErrors.changelog = '文档内容已修改，请输入变更说明 (changelog)'
+        }
       }
     }
 
@@ -118,13 +127,13 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           id: document.id,
           data: {
             title: title.trim(),
-            content: content.trim(),
-            contentType: 'markdown',
+            content: isBinary ? undefined : content.trim(),
+            contentType: isBinary ? document.contentType : 'markdown',
             summary: description.trim() || undefined,
             tags,
             priority,
             isTemplate,
-            changelog: changelog.trim() || undefined,
+            changelog: isBinary ? undefined : (changelog.trim() || undefined),
           }
         })
       } else {
@@ -159,7 +168,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       <DialogContent className="max-w-4xl bg-zinc-950 border border-zinc-800 text-zinc-100 max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-zinc-100">
-            {document ? '编辑 Markdown 文档' : '创建 Markdown 文档'}
+            {document ? (isBinary ? '编辑文档信息' : '编辑 Markdown 文档') : '创建 Markdown 文档'}
           </DialogTitle>
         </DialogHeader>
 
@@ -240,7 +249,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           </div>
 
           {/* Changelog (编辑模式且内容修改时必填) */}
-          {document && (
+          {document && !isBinary && (
             <div className="space-y-1.5">
               <Label htmlFor="doc-changelog" className="text-zinc-300 font-semibold">变更说明 (内容修改时必填)</Label>
               <Input
@@ -255,32 +264,36 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           )}
 
           {/* Markdown Editor */}
-          <div className="space-y-1.5" data-color-mode="dark">
-            <Label className="text-zinc-300">文档内容 (支持 Markdown 语法)</Label>
-            <div className="border border-zinc-850 rounded-md overflow-hidden bg-zinc-900">
-              <MDEditor
-                value={content}
-                onChange={(val) => setContent(val || '')}
-                preview="edit"
-                height={350}
-              />
+          {!isBinary && (
+            <div className="space-y-1.5" data-color-mode="dark">
+              <Label className="text-zinc-300">文档内容 (支持 Markdown 语法)</Label>
+              <div className="border border-zinc-850 rounded-md overflow-hidden bg-zinc-900">
+                <MDEditor
+                  value={content}
+                  onChange={(val) => setContent(val || '')}
+                  preview="edit"
+                  height={350}
+                />
+              </div>
+              {errors.content && <p className="text-xs text-pink-500 font-mono">{errors.content}</p>}
             </div>
-            {errors.content && <p className="text-xs text-pink-500 font-mono">{errors.content}</p>}
-          </div>
+          )}
 
           {/* Options */}
-          <div className="flex items-center space-x-2 py-1">
-            <input
-              type="checkbox"
-              id="doc-is-template"
-              checked={isTemplate}
-              onChange={(e) => setIsTemplate(e.target.checked)}
-              className="rounded border-zinc-800 bg-zinc-900 text-indigo-600 focus:ring-indigo-500"
-            />
-            <Label htmlFor="doc-is-template" className="text-zinc-300 select-none cursor-pointer">
-              设为公共文档模板 (其他成员创建时可复用格式)
-            </Label>
-          </div>
+          {!isBinary && (
+            <div className="flex items-center space-x-2 py-1">
+              <input
+                type="checkbox"
+                id="doc-is-template"
+                checked={isTemplate}
+                onChange={(e) => setIsTemplate(e.target.checked)}
+                className="rounded border-zinc-800 bg-zinc-900 text-indigo-600 focus:ring-indigo-500"
+              />
+              <Label htmlFor="doc-is-template" className="text-zinc-300 select-none cursor-pointer">
+                设为公共文档模板 (其他成员创建时可复用格式)
+              </Label>
+            </div>
+          )}
 
           <DialogFooter className="pt-2">
             <Button

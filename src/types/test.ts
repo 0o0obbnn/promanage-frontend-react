@@ -416,5 +416,6 @@ export interface TestExecutionData {
   notes?: string
   duration?: number
   environment?: string
+  attachments?: string[]
   createBug?: BugFormData
 }

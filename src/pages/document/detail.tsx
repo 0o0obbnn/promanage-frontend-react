@@ -137,6 +137,13 @@ export const DocumentDetail = () => {
   const isPmOrAdmin = effectiveRole && ['PROJECT_MANAGER', 'EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
   const canModify = isAuthor || isPmOrAdmin
 
+  // A document is considered an editable markdown only if it has a markdown content type or .md extension
+  // and is NOT mapped to any binary fileType (like WORD, EXCEL, PDF, IMAGE, etc.).
+  const isEditableMarkdown = doc
+    ? (doc.contentType === 'markdown' || doc.name.toLowerCase().endsWith('.md')) &&
+      !['WORD', 'EXCEL', 'PDF', 'IMAGE', 'VIDEO', 'AUDIO', 'ZIP'].includes(doc.fileType)
+    : false
+
 
   const handleRollback = async (versionId: number, verString: string) => {
     if (window.confirm(`确定要将文档内容回滚到版本 V${verString} 吗？`)) {
@@ -340,7 +347,7 @@ export const DocumentDetail = () => {
                 <PdfPreview url={doc.url} zoom={zoom} />
               ) : doc.fileType === 'IMAGE' ? (
                 <ImagePreview url={doc.url} name={doc.name} />
-              ) : doc.contentType === 'markdown' && !doc.url ? (
+              ) : isEditableMarkdown && !doc.url ? (
                 <div
                   className="prose prose-invert max-w-none font-sans"
                   data-color-mode="dark"
@@ -351,7 +358,7 @@ export const DocumentDetail = () => {
                     style={{ background: 'transparent', color: '#e4e4e7' }}
                   />
                 </div>
-              ) : (doc.contentType === 'markdown' || doc.name.toLowerCase().endsWith('.md')) ? (
+              ) : isEditableMarkdown ? (
                 <MarkdownFilePreview
                   url={doc.url}
                   onTextSelect={(selectedText) => {
@@ -513,7 +520,7 @@ export const DocumentDetail = () => {
               comments={comments}
               documentId={documentId}
               canModify={!!canModify}
-              isMarkdown={doc.contentType === 'markdown'}
+              isMarkdown={isEditableMarkdown}
               preFilledOriginalText={preFilledOriginalText}
               preFilledAnchor={preFilledAnchor}
               onClearPreFill={() => {
@@ -619,8 +626,8 @@ export const DocumentDetail = () => {
               </h3>
 
               <div className="space-y-3 pt-1">
-                {/* Edit document (Only for Markdown text) */}
-                {doc.contentType === 'markdown' && (
+                {/* Edit document / info */}
+                {isEditableMarkdown ? (
                   <Button
                     id="btn-edit-doc-detail"
                     onClick={() => setFormOpen(true)}
@@ -629,10 +636,19 @@ export const DocumentDetail = () => {
                     <Edit size={14} />
                     在线编辑文档
                   </Button>
+                ) : (
+                  <Button
+                    id="btn-edit-doc-info"
+                    onClick={() => setFormOpen(true)}
+                    className="w-full bg-zinc-800 hover:bg-zinc-750 text-zinc-200 flex items-center justify-center gap-1.5 text-xs py-2 border border-zinc-750"
+                  >
+                    <Edit size={14} />
+                    编辑文档信息
+                  </Button>
                 )}
 
                 {/* Upload New Version (For binary files) */}
-                {doc.contentType !== 'markdown' && (
+                {!isEditableMarkdown && (
                   <Button
                     id="btn-upload-new-ver"
                     onClick={() => setUploadOpen(true)}

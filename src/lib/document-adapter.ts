@@ -137,6 +137,13 @@ export function adaptDocument(dto: DocumentDto): Document {
     ? isTemplateVal
     : (isTemplateVal === 1)
 
+  const isBinary = !((dto.contentType === 'markdown' || (dto.name ?? dto.title ?? '').toLowerCase().endsWith('.md')) &&
+                     !['WORD', 'EXCEL', 'PDF', 'IMAGE', 'VIDEO', 'AUDIO', 'ZIP'].includes(fileType))
+
+  const docDescription = isBinary
+    ? (dto.summary ?? dto.description ?? undefined)
+    : (dto.content ?? dto.description ?? undefined)
+
   return {
     id: dto.id,
     name: dto.name ?? dto.title ?? 'Untitled',
@@ -150,7 +157,7 @@ export function adaptDocument(dto: DocumentDto): Document {
     status,
     url: dto.url ?? dto.fileUrl ?? dto.file_url ?? '',
     previewUrl: dto.previewUrl ?? dto.preview_url ?? undefined,
-    description: dto.content ?? dto.description ?? undefined,
+    description: docDescription,
     folderId: dto.folderId ?? dto.folder_id ?? undefined,
     folderPath: dto.folderPath ?? dto.folder_path ?? undefined,
     downloadCount: dto.downloadCount ?? dto.download_count ?? 0,

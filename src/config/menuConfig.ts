@@ -4,7 +4,7 @@ export const SYSTEM_MENU_CONFIG: NavItem[] = [
   { key: 'dashboard', label: '工作台', route: '/dashboard', icon: 'DashboardOutlined' },
   { key: 'projects', label: '我的项目', route: '/projects', icon: 'FolderOutlined', permissions: ['project:view'] },
   { key: 'tasks', label: '我的任务', route: '/tasks', icon: 'CheckSquareOutlined', permissions: ['task:view'] },
-  { key: 'test', label: '测试管理', route: '/test/bugs', icon: 'BugOutlined', permissions: ['test:view'] },
+  { key: 'test', label: '测试管理', route: '/test', icon: 'BugOutlined', permissions: ['test:view'] },
   { key: 'documents', label: '文档中心', route: '/documents', icon: 'FileTextOutlined', permissions: ['document:view'] },
   { key: 'changes', label: '变更记录', route: '/changes', icon: 'SwapOutlined', permissions: ['change:view'] },
 
