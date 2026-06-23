@@ -6,6 +6,8 @@ import TopBar from './TopBar'
 import RoleSidebar from './RoleSidebar'
 import ProjectContextStrip from '@/components/chassis/ProjectContextStrip'
 import { CommandPalette } from '@/components/common/CommandPalette'
+import { useNavigate } from 'react-router-dom'
+import { useNotificationUnreadCount } from '@/hooks/useNotification'
 
 interface AppShellProps {
   theme?: ThemeMode
@@ -25,6 +27,9 @@ export const AppShell = ({
   children
 }: AppShellProps) => {
   const effectiveRole = useEffectiveRole()
+  const navigate = useNavigate()
+  const { data: unreadCountData } = useNotificationUnreadCount()
+  const notificationCount = unreadCountData?.total || 0
 
   const applyRoleTheme = useThemeStore((state) => state.applyRoleTheme)
   const initTheme = useThemeStore((state) => state.initTheme)
@@ -55,7 +60,7 @@ export const AppShell = ({
     applyRoleTheme(effectiveRole)
   }, [effectiveRole, resolvedTheme, applyRoleTheme])
 
-  // Key listener for collapsing sidebar (Cmd+B / Ctrl+B)
+  // Watch and key listener for collapsing sidebar (Cmd+B / Ctrl+B)
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent) => {
       const isMod = e.metaKey || e.ctrlKey
@@ -76,7 +81,10 @@ export const AppShell = ({
         role={effectiveRole}
         showSearch={true}
         enableCmdk={enableCommandPalette}
+        notificationCount={notificationCount}
         onCmdkOpen={() => setIsCmdkOpen(true)}
+        onSearchFocus={() => navigate('/search')}
+        onNotificationClick={() => navigate('/notifications')}
         actions={topbarActions}
       />
 

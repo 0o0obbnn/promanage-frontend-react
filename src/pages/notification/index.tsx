@@ -1,0 +1,804 @@
+import React, { useState, useMemo } from 'react'
+import {
+  Bell,
+  Mail,
+  CheckSquare,
+  FileText,
+  RefreshCw,
+  Bug,
+  MessageSquare,
+  AtSign,
+  Check,
+  Trash2,
+  Archive,
+  User,
+  Calendar,
+  Settings,
+  Sliders,
+  Play,
+  FileCheck,
+  AlertCircle,
+  Loader2,
+  Lock,
+  ArrowRight,
+  ShieldCheck,
+  XCircle,
+  RefreshSlide
+} from 'lucide-react'
+import {
+  useNotifications,
+  useNotificationUnreadCount,
+  useMarkNotificationAsRead,
+  useMarkAllNotificationsAsRead,
+  useDeleteNotification,
+  useClearReadNotifications,
+  useNotificationSettings,
+  useUpdateNotificationSettings,
+  useNotificationRules
+} from '@/hooks/useNotification'
+import {
+  useInboxItems,
+  useInboxApprovals,
+  useApproveInboxItem,
+  useRejectInboxItem,
+  useReassignInboxItem,
+  useBatchClaimInboxItems,
+  useBatchArchiveInboxItems
+} from '@/hooks/useInbox'
+import { NotificationType, NotificationPriority } from '@/types/notification'
+import type { InboxItem, ApprovalItem } from '@/api/modules/inbox'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { useNavigate } from 'react-router-dom'
+import dayjs from 'dayjs'
+
+export function NotificationsPage() {
+  const navigate = useNavigate()
+  const [activeTab, setActiveTab] = useState<'notifications' | 'inbox' | 'approvals' | 'settings'>('notifications')
+
+  // --- TAB 1: NOTIFICATIONS DATA ---
+  const [notiFilterType, setNotiFilterType] = useState<NotificationType | 'ALL'>('ALL')
+  const [notiFilterRead, setNotiFilterRead] = useState<'ALL' | 'UNREAD'>('UNREAD')
+
+  const { data: notificationsData, isLoading: isLoadingNoti } = useNotifications({
+    type: notiFilterType !== 'ALL' ? notiFilterType : undefined,
+    isRead: notiFilterRead === 'UNREAD' ? false : undefined,
+    page: 1,
+    pageSize: 100
+  })
+
+  const { data: unreadCount } = useNotificationUnreadCount()
+  const markAsReadMutation = useMarkNotificationAsRead()
+  const markAllReadMutation = useMarkAllNotificationsAsRead()
+  const deleteNotiMutation = useDeleteNotification()
+  const clearReadMutation = useClearReadNotifications()
+
+  // --- TAB 2: INBOX DATA ---
+  const [inboxFilterStatus, setInboxFilterStatus] = useState<'PENDING' | 'DONE' | 'ALL'>('PENDING')
+  const { data: inboxData, isLoading: isLoadingInbox } = useInboxItems({
+    page: 1,
+    pageSize: 50,
+    status: inboxFilterStatus !== 'ALL' ? inboxFilterStatus : undefined
+  })
+  const claimMutation = useBatchClaimInboxItems()
+  const archiveMutation = useBatchArchiveInboxItems()
+
+  // --- TAB 3: APPROVALS DATA ---
+  const { data: approvalsData, isLoading: isLoadingApprovals } = useInboxApprovals({
+    page: 1,
+    pageSize: 50
+  })
+  const approveMutation = useApproveInboxItem()
+  const rejectMutation = useRejectInboxItem()
+  const reassignMutation = useReassignInboxItem()
+
+  // Approval actions dialog state
+  const [selectedApproval, setSelectedApproval] = useState<ApprovalItem | null>(null)
+  const [approvalActionType, setApprovalActionType] = useState<'approve' | 'reject' | 'reassign'>('approve')
+  const [approvalComment, setApprovalComment] = useState('')
+  const [reassignUserId, setReassignUserId] = useState('')
+
+  // --- TAB 4: SETTINGS ---
+  const { data: settingsData } = useNotificationSettings()
+  const updateSettingsMutation = useUpdateNotificationSettings()
+  const { data: rulesList = [] } = useNotificationRules()
+
+  const handleApprovalActionSubmit = () => {
+    if (!selectedApproval) return
+    const payload = { comment: approvalComment.trim() || undefined }
+    
+    if (approvalActionType === 'approve') {
+      approveMutation.mutate({ approvalId: selectedApproval.id, payload }, {
+        onSuccess: () => setSelectedApproval(null)
+      })
+    } else if (approvalActionType === 'reject') {
+      rejectMutation.mutate({ approvalId: selectedApproval.id, payload }, {
+        onSuccess: () => setSelectedApproval(null)
+      })
+    } else if (approvalActionType === 'reassign') {
+      const assigneeId = parseInt(reassignUserId)
+      if (!assigneeId) {
+        alert('请输入目标指派人 ID')
+        return
+      }
+      reassignMutation.mutate({
+        approvalId: selectedApproval.id,
+        payload: { ...payload, targetAssigneeId: assigneeId }
+      }, {
+        onSuccess: () => setSelectedApproval(null)
+      })
+    }
+  }
+
+  // Helpers
+  const getNotiPriorityColor = (priority: NotificationPriority) => {
+    switch (priority) {
+      case NotificationPriority.URGENT:
+        return 'border-l-pink-600 bg-pink-950/5'
+      case NotificationPriority.HIGH:
+        return 'border-l-amber-500 bg-amber-950/5'
+      case NotificationPriority.NORMAL:
+        return 'border-l-indigo-500 bg-zinc-900/10'
+      case NotificationPriority.LOW:
+        return 'border-l-zinc-700 bg-zinc-900/5'
+      default:
+        return 'border-l-zinc-800'
+    }
+  }
+
+  const getNotiIcon = (type: NotificationType) => {
+    switch (type) {
+      case NotificationType.SYSTEM:
+        return <Sliders className="w-4 h-4 text-emerald-500" />
+      case NotificationType.TASK:
+        return <CheckSquare className="w-4 h-4 text-violet-500" />
+      case NotificationType.DOCUMENT:
+        return <FileText className="w-4 h-4 text-sky-400" />
+      case NotificationType.CHANGE:
+        return <RefreshCw className="w-4 h-4 text-amber-500" />
+      case NotificationType.TEST:
+        return <Bug className="w-4 h-4 text-pink-500" />
+      case NotificationType.COMMENT:
+        return <MessageSquare className="w-4 h-4 text-indigo-400" />
+      case NotificationType.MENTION:
+        return <AtSign className="w-4 h-4 text-yellow-400" />
+      case NotificationType.APPROVAL:
+        return <FileCheck className="w-4 h-4 text-teal-400" />
+      default:
+        return <Bell className="w-4 h-4 text-zinc-400" />
+    }
+  }
+
+  const getNotiTypeLabel = (type: NotificationType) => {
+    switch (type) {
+      case NotificationType.SYSTEM:
+        return '系统'
+      case NotificationType.TASK:
+        return '任务'
+      case NotificationType.DOCUMENT:
+        return '文档'
+      case NotificationType.CHANGE:
+        return '变更'
+      case NotificationType.TEST:
+        return '测试'
+      case NotificationType.COMMENT:
+        return '评论'
+      case NotificationType.MENTION:
+        return '@提及'
+      case NotificationType.APPROVAL:
+        return '审批'
+      default:
+        return '通知'
+    }
+  }
+
+  return (
+    <div className="flex-1 flex flex-col space-y-6 max-w-5xl mx-auto w-full py-4 px-2">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-100 flex items-center gap-2">
+            <Bell className="w-6 h-6 text-indigo-500" />
+            协同与通知中心
+          </h1>
+          <p className="text-sm text-zinc-400">
+            处理您的个人站内通知、审批申请与待办收件箱事项。
+          </p>
+        </div>
+
+        {/* Global actions */}
+        {activeTab === 'notifications' && notificationsData && notificationsData.list.length > 0 && (
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => markAllReadMutation.mutate()}
+              className="text-xs border-zinc-800 hover:border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-300"
+            >
+              <Check className="w-3.5 h-3.5 mr-1" />
+              全部标为已读
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => clearReadMutation.mutate()}
+              className="text-xs border-zinc-800 hover:border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
+            >
+              <Trash2 className="w-3.5 h-3.5 mr-1" />
+              清除已读
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Tabs */}
+      <div className="flex border-b border-zinc-800 gap-1 overflow-x-auto">
+        <button
+          onClick={() => setActiveTab('notifications')}
+          className={`px-4 py-2.5 border-b-2 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-2 ${
+            activeTab === 'notifications'
+              ? 'border-indigo-500 text-zinc-100 bg-indigo-950/20'
+              : 'border-transparent text-zinc-400 hover:text-zinc-200'
+          }`}
+        >
+          <Bell className="w-4 h-4" />
+          站内通知
+          {unreadCount && unreadCount.total > 0 && (
+            <span className="ml-1 px-1.5 py-0.5 text-[9px] font-bold bg-indigo-600 text-white rounded-full">
+              {unreadCount.total}
+            </span>
+          )}
+        </button>
+
+        <button
+          onClick={() => setActiveTab('inbox')}
+          className={`px-4 py-2.5 border-b-2 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-2 ${
+            activeTab === 'inbox'
+              ? 'border-indigo-500 text-zinc-100 bg-indigo-950/20'
+              : 'border-transparent text-zinc-400 hover:text-zinc-200'
+          }`}
+        >
+          <Mail className="w-4 h-4" />
+          协作收件箱
+        </button>
+
+        <button
+          onClick={() => setActiveTab('approvals')}
+          className={`px-4 py-2.5 border-b-2 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-2 ${
+            activeTab === 'approvals'
+              ? 'border-indigo-500 text-zinc-100 bg-indigo-950/20'
+              : 'border-transparent text-zinc-400 hover:text-zinc-200'
+          }`}
+        >
+          <FileCheck className="w-4 h-4" />
+          待我审批
+          {approvalsData && approvalsData.total > 0 && (
+            <span className="ml-1 px-1.5 py-0.5 text-[9px] font-bold bg-teal-600 text-white rounded-full">
+              {approvalsData.total}
+            </span>
+          )}
+        </button>
+
+        <button
+          onClick={() => setActiveTab('settings')}
+          className={`px-4 py-2.5 border-b-2 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-2 ${
+            activeTab === 'settings'
+              ? 'border-indigo-500 text-zinc-100 bg-indigo-950/20'
+              : 'border-transparent text-zinc-400 hover:text-zinc-200'
+          }`}
+        >
+          <Settings className="w-4 h-4" />
+          推送与订阅设置
+        </button>
+      </div>
+
+      {/* Tab Panels */}
+      <div className="flex-1">
+        {/* PANEL 1: NOTIFICATIONS */}
+        {activeTab === 'notifications' && (
+          <div className="space-y-4">
+            {/* Filters */}
+            <div className="flex flex-wrap gap-2 items-center bg-zinc-950 border border-zinc-850 p-3 rounded-lg text-xs">
+              <span className="text-zinc-500 font-semibold mr-2">状态:</span>
+              <button
+                onClick={() => setNotiFilterRead('UNREAD')}
+                className={`px-2.5 py-1 rounded cursor-pointer ${
+                  notiFilterRead === 'UNREAD' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                未读
+              </button>
+              <button
+                onClick={() => setNotiFilterRead('ALL')}
+                className={`px-2.5 py-1 rounded cursor-pointer ${
+                  notiFilterRead === 'ALL' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                全部
+              </button>
+
+              <span className="text-zinc-500 font-semibold mx-3">|</span>
+
+              <span className="text-zinc-500 font-semibold mr-2">类别:</span>
+              <button
+                onClick={() => setNotiFilterType('ALL')}
+                className={`px-2.5 py-1 rounded cursor-pointer ${
+                  notiFilterType === 'ALL' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                全部
+              </button>
+              {(Object.keys(NotificationType) as Array<keyof typeof NotificationType>).map((k) => (
+                <button
+                  key={k}
+                  onClick={() => setNotiFilterType(NotificationType[k])}
+                  className={`px-2.5 py-1 rounded cursor-pointer ${
+                    notiFilterType === NotificationType[k] ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  {getNotiTypeLabel(NotificationType[k])}
+                </button>
+              ))}
+            </div>
+
+            {/* List */}
+            {isLoadingNoti ? (
+              <div className="h-48 flex items-center justify-center gap-2">
+                <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+                <span className="text-xs text-zinc-500 font-mono">加载通知列表中...</span>
+              </div>
+            ) : !notificationsData || notificationsData.list.length === 0 ? (
+              <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
+                <Bell className="w-8 h-8 text-zinc-700" />
+                <span className="text-xs text-zinc-500">没有查找到符合条件的通知</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-2.5">
+                {notificationsData.list.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`border border-zinc-850 hover:border-zinc-800 rounded-lg p-3.5 border-l-4 transition-all flex items-start justify-between gap-4 group ${getNotiPriorityColor(
+                      item.priority
+                    )} ${!item.isRead ? 'shadow-md shadow-indigo-900/5' : 'opacity-70'}`}
+                  >
+                    <div
+                      className="flex-1 flex items-start gap-3 cursor-pointer min-w-0"
+                      onClick={() => {
+                        if (!item.isRead) markAsReadMutation.mutate(item.id)
+                        if (item.link) navigate(item.link)
+                      }}
+                    >
+                      <div className="w-7 h-7 bg-zinc-900 rounded-md border border-zinc-800/80 flex items-center justify-center shrink-0">
+                        {getNotiIcon(item.type)}
+                      </div>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="text-xs font-semibold text-zinc-200 truncate group-hover:text-zinc-100">
+                            {item.title}
+                          </h4>
+                          {!item.isRead && (
+                            <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-pulse" />
+                          )}
+                          <span className="text-[9px] px-1.5 py-0.2 bg-zinc-900 border border-zinc-850 rounded text-zinc-500">
+                            {getNotiTypeLabel(item.type)}
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-400 leading-relaxed font-sans">{item.content}</p>
+                        
+                        <div className="flex items-center gap-1.5 text-[9px] text-zinc-500 font-mono">
+                          {item.sender && (
+                            <>
+                              <User className="w-2.5 h-2.5" />
+                              <span className="text-zinc-400">{item.sender.name}</span>
+                              <span>•</span>
+                            </>
+                          )}
+                          <Calendar className="w-2.5 h-2.5" />
+                          <span>{dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      {!item.isRead && (
+                        <button
+                          onClick={() => markAsReadMutation.mutate(item.id)}
+                          className="w-7 h-7 bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 rounded flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-colors"
+                          title="标记为已读"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => deleteNotiMutation.mutate(item.id)}
+                        className="w-7 h-7 bg-zinc-900 hover:bg-zinc-850/80 border border-zinc-800 rounded flex items-center justify-center text-zinc-500 hover:text-pink-400 transition-colors"
+                        title="删除通知"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* PANEL 2: COOPERATION INBOX */}
+        {activeTab === 'inbox' && (
+          <div className="space-y-4">
+            {/* Filters */}
+            <div className="flex gap-2 items-center bg-zinc-950 border border-zinc-850 p-3 rounded-lg text-xs">
+              <span className="text-zinc-500 font-semibold mr-2">状态:</span>
+              <button
+                onClick={() => setInboxFilterStatus('PENDING')}
+                className={`px-2.5 py-1 rounded cursor-pointer ${
+                  inboxFilterStatus === 'PENDING' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                待处理
+              </button>
+              <button
+                onClick={() => setInboxFilterStatus('DONE')}
+                className={`px-2.5 py-1 rounded cursor-pointer ${
+                  inboxFilterStatus === 'DONE' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                已处理/已归档
+              </button>
+              <button
+                onClick={() => setInboxFilterStatus('ALL')}
+                className={`px-2.5 py-1 rounded cursor-pointer ${
+                  inboxFilterStatus === 'ALL' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                全部
+              </button>
+            </div>
+
+            {/* List */}
+            {isLoadingInbox ? (
+              <div className="h-48 flex items-center justify-center gap-2">
+                <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+                <span className="text-xs text-zinc-500 font-mono">加载待办列表中...</span>
+              </div>
+            ) : !inboxData || inboxData.list.length === 0 ? (
+              <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
+                <Mail className="w-8 h-8 text-zinc-700" />
+                <span className="text-xs text-zinc-500">没有查找到符合条件的待办事项</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-2.5">
+                {inboxData.list.map((item) => (
+                  <div
+                    key={item.id}
+                    className="border border-zinc-850 bg-zinc-950 hover:bg-zinc-900/60 rounded-xl p-4 flex items-center justify-between gap-4 transition-all group"
+                  >
+                    <div
+                      className="flex-1 min-w-0 cursor-pointer"
+                      onClick={() => navigate(item.entityUrl)}
+                    >
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="text-xs font-semibold px-2 py-0.5 bg-zinc-900 border border-zinc-800 text-zinc-300 rounded">
+                          {item.type}
+                        </span>
+                        <span className={`text-[10px] font-bold px-1.5 rounded ${
+                          item.priority === 'CRITICAL' ? 'bg-red-950 text-red-400' :
+                          item.priority === 'HIGH' ? 'bg-amber-950 text-amber-400' :
+                          'bg-zinc-900 text-zinc-400'
+                        }`}>
+                          {item.priority}
+                        </span>
+                        {item.dueAt && (
+                          <span className="text-[10px] text-pink-400 font-semibold flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            截止: {dayjs(item.dueAt).format('YYYY-MM-DD')}
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-sm font-semibold text-zinc-200 group-hover:text-white truncate">
+                        {item.title}
+                      </h4>
+                      <p className="text-[10px] text-zinc-500 font-mono mt-1">
+                        类型: {item.entityType} | ID: {item.entityId} | 创建: {dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {item.status === 'PENDING' && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => claimMutation.mutate({ itemIds: [item.id] })}
+                          className="h-8 px-3 text-xs bg-zinc-900 border-zinc-800 hover:bg-zinc-800 text-zinc-300"
+                        >
+                          认领/挂起
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => archiveMutation.mutate({ itemIds: [item.id] })}
+                        className="h-8 px-3 text-xs border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900"
+                      >
+                        <Archive className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* PANEL 3: APPROVALS */}
+        {activeTab === 'approvals' && (
+          <div className="space-y-4">
+            {isLoadingApprovals ? (
+              <div className="h-48 flex items-center justify-center gap-2">
+                <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
+                <span className="text-xs text-zinc-500 font-mono">加载审批申请中...</span>
+              </div>
+            ) : !approvalsData || approvalsData.list.length === 0 ? (
+              <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
+                <FileCheck className="w-8 h-8 text-zinc-700" />
+                <span className="text-xs text-zinc-500">没有需要您审批的申请事项</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3">
+                {approvalsData.list.map((item) => (
+                  <div
+                    key={item.id}
+                    className="border border-zinc-850 bg-zinc-950 p-4 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                          item.riskLevel === 'CRITICAL' ? 'bg-red-950 text-red-400 border border-red-900/50' :
+                          item.riskLevel === 'HIGH' ? 'bg-amber-950 text-amber-400' :
+                          'bg-zinc-900 text-zinc-400'
+                        }`}>
+                          风险级别: {item.riskLevel}
+                        </span>
+                        <span className="text-xs text-zinc-500">
+                          实体: {item.sourceType} ({item.sourceId})
+                        </span>
+                      </div>
+                      <h4 className="text-sm font-semibold text-zinc-200">
+                        {item.title}
+                      </h4>
+                      <div className="flex items-center gap-2 text-[10px] text-zinc-500">
+                        <span>发起日期: {dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}</span>
+                        {item.assigneeName && (
+                          <>
+                            <span>•</span>
+                            <span>当前指派人: {item.assigneeName}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setSelectedApproval(item)
+                          setApprovalActionType('approve')
+                          setApprovalComment('')
+                        }}
+                        className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs h-8 px-3"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5 mr-1" />
+                        同意
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setSelectedApproval(item)
+                          setApprovalActionType('reject')
+                          setApprovalComment('')
+                        }}
+                        className="bg-pink-600 hover:bg-pink-500 text-white text-xs h-8 px-3"
+                      >
+                        <XCircle className="w-3.5 h-3.5 mr-1" />
+                        驳回
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedApproval(item)
+                          setApprovalActionType('reassign')
+                          setApprovalComment('')
+                          setReassignUserId('')
+                        }}
+                        className="h-8 px-3 text-xs border-zinc-800 text-zinc-300 hover:bg-zinc-900"
+                      >
+                        转派
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* PANEL 4: RULES AND SETTINGS */}
+        {activeTab === 'settings' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Notifications settings config */}
+            <div className="md:col-span-1 bg-zinc-950 border border-zinc-850 p-5 rounded-xl space-y-4">
+              <h3 className="text-sm font-bold text-zinc-200 pb-2 border-b border-zinc-850 flex items-center gap-1.5">
+                <Sliders className="w-4 h-4 text-indigo-500" />
+                通道推送配置
+              </h3>
+
+              {settingsData ? (
+                <div className="space-y-4 pt-2">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className="text-zinc-300 text-xs">邮件通知渠道</Label>
+                      <p className="text-[10px] text-zinc-500">关键变更将发送邮件至邮箱</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={settingsData.emailEnabled}
+                      onChange={(e) => updateSettingsMutation.mutate({ emailEnabled: e.target.checked })}
+                      className="rounded border-zinc-800 bg-zinc-900 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className="text-zinc-300 text-xs">站内推送通知</Label>
+                      <p className="text-[10px] text-zinc-500">顶部通知栏及消息中心推送</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={settingsData.pushEnabled}
+                      onChange={(e) => updateSettingsMutation.mutate({ pushEnabled: e.target.checked })}
+                      className="rounded border-zinc-800 bg-zinc-900 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="text-xs text-zinc-600">加载通道配置中...</div>
+              )}
+            </div>
+
+            {/* Notification Rules list */}
+            <div className="md:col-span-2 bg-zinc-950 border border-zinc-850 p-5 rounded-xl space-y-4">
+              <h3 className="text-sm font-bold text-zinc-200 pb-2 border-b border-zinc-850 flex items-center gap-1.5">
+                <Sliders className="w-4 h-4 text-indigo-500" />
+                智能分流/邮件订阅规则
+              </h3>
+
+              {rulesList.length === 0 ? (
+                <div className="py-8 flex flex-col items-center justify-center border border-dashed border-zinc-850 rounded-lg text-zinc-600">
+                  <Sliders className="w-6 h-6 mb-1 text-zinc-700" />
+                  <span className="text-xs">暂无订阅过滤规则</span>
+                </div>
+              ) : (
+                <div className="space-y-3 pt-1">
+                  {rulesList.map((rule) => (
+                    <div
+                      key={rule.id}
+                      className="p-3 border border-zinc-850 bg-zinc-900/40 rounded-lg flex items-center justify-between text-xs"
+                    >
+                      <div className="space-y-1">
+                        <div className="font-semibold text-zinc-200 flex items-center gap-2">
+                          {rule.name}
+                          <span className={`text-[9px] px-1.5 rounded ${
+                            rule.enabled ? 'bg-indigo-950 text-indigo-400' : 'bg-zinc-900 text-zinc-500'
+                          }`}>
+                            {rule.enabled ? '启用中' : '已禁用'}
+                          </span>
+                        </div>
+                        {rule.trigger && (
+                          <div className="text-[10px] text-zinc-400 font-mono">
+                            匹配条件: {rule.trigger.field} {rule.trigger.operator} "{rule.trigger.value}"
+                          </div>
+                        )}
+                        <div className="text-[9px] text-zinc-500">
+                          推送目标: {rule.channels.join(', ')}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={rule.enabled}
+                          readOnly
+                          className="rounded border-zinc-850 bg-zinc-900 text-indigo-600 opacity-60 cursor-not-allowed"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Approvals action comments dialog modal */}
+      <Dialog open={!!selectedApproval} onOpenChange={(open) => !open && setSelectedApproval(null)}>
+        <DialogContent className="bg-zinc-950 border border-zinc-850 text-zinc-100">
+          <DialogHeader>
+            <DialogTitle>
+              {approvalActionType === 'approve' && '同意审批申请'}
+              {approvalActionType === 'reject' && '驳回审批申请'}
+              {approvalActionType === 'reassign' && '转派审批任务'}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 py-2">
+            {selectedApproval && (
+              <div className="p-3 bg-zinc-900 rounded border border-zinc-850 text-xs">
+                <span className="text-zinc-500 font-semibold">待审事项:</span>
+                <p className="text-zinc-300 mt-1 font-semibold">{selectedApproval.title}</p>
+              </div>
+            )}
+
+            {approvalActionType === 'reassign' && (
+              <div className="space-y-1.5">
+                <Label htmlFor="reassign-id" className="text-zinc-400 font-semibold text-xs">转派目标用户 ID</Label>
+                <Input
+                  id="reassign-id"
+                  type="number"
+                  value={reassignUserId}
+                  onChange={(e) => setReassignUserId(e.target.value)}
+                  placeholder="请输入目标用户的唯一整数 ID..."
+                  className="bg-zinc-900 border-zinc-800 text-zinc-100 text-sm"
+                />
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="action-comment" className="text-zinc-400 font-semibold text-xs">审批意见 / 说明</Label>
+              <textarea
+                id="action-comment"
+                value={approvalComment}
+                onChange={(e) => setApprovalComment(e.target.value)}
+                placeholder="请输入审批意见说明 (选填)..."
+                rows={3}
+                className="w-full bg-zinc-900 border border-zinc-800 rounded-md p-2 text-sm text-zinc-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 placeholder:text-zinc-500"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setSelectedApproval(null)}
+              className="border-zinc-850 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900"
+            >
+              取消
+            </Button>
+            <Button
+              onClick={handleApprovalActionSubmit}
+              className={`text-white text-xs ${
+                approvalActionType === 'approve' ? 'bg-emerald-600 hover:bg-emerald-500' :
+                approvalActionType === 'reject' ? 'bg-pink-600 hover:bg-pink-500' :
+                'bg-indigo-600 hover:bg-indigo-500'
+              }`}
+            >
+              确认提交
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+export default NotificationsPage

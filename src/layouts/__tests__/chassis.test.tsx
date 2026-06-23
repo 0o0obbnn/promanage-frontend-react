@@ -7,6 +7,7 @@ import { TopBar } from '../chassis/TopBar'
 import { AppShell } from '../chassis/AppShell'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { UserRole } from '@/types/global'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 // Mock useMenuItems hook
 vi.mock('@/hooks/useMenuItems', () => ({
@@ -158,12 +159,23 @@ describe('Chassis Layout Components', () => {
         },
       })
 
+      const queryClient = new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: false,
+            gcTime: 0,
+          },
+        },
+      })
+
       render(
-        <MemoryRouter>
-          <AppShell>
-            <div>Shell Content</div>
-          </AppShell>
-        </MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter>
+            <AppShell>
+              <div>Shell Content</div>
+            </AppShell>
+          </MemoryRouter>
+        </QueryClientProvider>
       )
 
       expect(screen.getByText('Shell Content')).toBeInTheDocument()

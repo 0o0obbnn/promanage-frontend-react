@@ -18,6 +18,8 @@ import { TestCenter } from '@/pages/test/index'
 import { BugList } from '@/pages/test/bugs'
 import { BugDetail } from '@/pages/test/bug-detail'
 import { TaskWorkspace } from '@/pages/task/index'
+import { SearchPage } from '@/pages/search/index'
+import { NotificationsPage } from '@/pages/notification/index'
 
 const NotFoundPlaceholder = () => <div>404 Not Found</div>
 
@@ -87,6 +89,14 @@ export const router = createBrowserRouter([
       {
         path: 'tasks',
         element: <TaskWorkspace />,
+      },
+      {
+        path: 'search',
+        element: <SearchPage />,
+      },
+      {
+        path: 'notifications',
+        element: <NotificationsPage />,
       },
       {
         path: '',
