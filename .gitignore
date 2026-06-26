@@ -26,4 +26,8 @@ dist-ssr
 # Tool directories
 .impeccable
 .serena
+.superpowers
+
+# Ad-hoc screenshots at repo root
+/*.png
 

@@ -33,10 +33,13 @@ export type NotificationDto = z.infer<typeof NotificationDtoSchema>
 /**
  * 通知未读数 DTO 校验 Schema
  */
-export const UnreadCountDtoSchema = z.object({
-  total: z.number(),
-  byType: z.record(z.string(), z.number()).optional().default({})
-})
+export const UnreadCountDtoSchema = z.union([
+  z.number().transform(val => ({ total: val, byType: {} })),
+  z.object({
+    total: z.number(),
+    byType: z.record(z.string(), z.number()).optional().default({})
+  })
+])
 
 export type UnreadCountDto = z.infer<typeof UnreadCountDtoSchema>
 
