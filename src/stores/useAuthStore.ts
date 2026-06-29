@@ -6,7 +6,7 @@ import type { UserInfo } from '@/schemas/auth'
 import * as authApi from '@/api/modules/auth'
 import { getToken, setToken, getRefreshToken, setRefreshToken, clearAuth } from '@/utils/auth'
 import { SecureStorage } from '@/utils/storage'
-import { normalizeRoleCode } from '@/lib/role-adapter'
+import { normalizeRoleCode, getPrimaryRole } from '@/lib/role-adapter'
 
 type PermissionLoadState = 'idle' | 'loading' | 'loaded' | 'failed'
 const PERMISSION_FETCH_ATTEMPTS = 2
@@ -76,32 +76,37 @@ export const useAuthStore = create<AuthState>((set, get) => {
     set({ permissionLoadState: 'loading', permissionLoadError: null })
     let lastError = '获取用户权限失败'
 
-    permissionFetchPromise = (async () => {
-      for (let attempt = 1; attempt <= PERMISSION_FETCH_ATTEMPTS; attempt++) {
-        try {
-          const perms = await authApi.getUserPermissions()
-          if (get().token !== initialToken) {
-            return err('Session changed during permissions fetch')
+    const p = (async () => {
+      try {
+        for (let attempt = 1; attempt <= PERMISSION_FETCH_ATTEMPTS; attempt++) {
+          try {
+            const perms = await authApi.getUserPermissions()
+            if (get().token !== initialToken) {
+              return err('Session changed during permissions fetch')
+            }
+            set({ permissions: perms, permissionLoadState: 'loaded', permissionLoadError: null })
+            return ok(perms)
+          } catch (error: unknown) {
+            lastError = getErrorMessage(error, '获取用户权限失败')
+            console.error(`Fetch user permissions failed (${attempt}/${PERMISSION_FETCH_ATTEMPTS}):`, error)
           }
-          set({ permissions: perms, permissionLoadState: 'loaded', permissionLoadError: null })
-          return ok(perms)
-        } catch (error: unknown) {
-          lastError = getErrorMessage(error, '获取用户权限失败')
-          console.error(`Fetch user permissions failed (${attempt}/${PERMISSION_FETCH_ATTEMPTS}):`, error)
+        }
+
+        if (get().token !== initialToken) {
+          return err('Session changed during permissions fetch')
+        }
+        set({ permissions: [], permissionLoadState: 'failed', permissionLoadError: lastError })
+        return err(lastError)
+      } finally {
+        if (permissionFetchPromise === p) {
+          permissionFetchPromise = null
+          permissionFetchToken = null
         }
       }
+    })()
 
-      if (get().token !== initialToken) {
-        return err('Session changed during permissions fetch')
-      }
-      set({ permissions: [], permissionLoadState: 'failed', permissionLoadError: lastError })
-      return err(lastError)
-    })().finally(() => {
-      permissionFetchPromise = null
-      permissionFetchToken = null
-    })
-
-    return permissionFetchPromise
+    permissionFetchPromise = p
+    return p
   }
 
   return {
@@ -119,13 +124,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
     userRole: () => {
       const user = get().userInfo
-      const roles = (user?.roles || [])
-        .map((r) => normalizeRoleCode(r.roleCode))
-        .filter((r): r is Exclude<typeof r, null> => r !== null)
-      if (roles.includes('SUPER_ADMIN')) {
-        return 'SUPER_ADMIN'
-      }
-      return roles[0] || ''
+      return getPrimaryRole(user) || ''
     },
     userRoles: () => {
       const user = get().userInfo

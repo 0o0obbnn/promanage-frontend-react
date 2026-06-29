@@ -40,5 +40,11 @@ export function normalizeRoleCode(rawCode: string): UserRole | null {
  */
 export function getPrimaryRole(user: UserInfo | null): UserRole | null {
   if (!user?.roles?.length) return null
-  return normalizeRoleCode(user.roles[0].roleCode)
+  const roles = user.roles
+    .map((r) => normalizeRoleCode(r.roleCode))
+    .filter((r): r is UserRole => r !== null)
+  if (roles.includes('SUPER_ADMIN')) {
+    return 'SUPER_ADMIN'
+  }
+  return roles[0] || null
 }
