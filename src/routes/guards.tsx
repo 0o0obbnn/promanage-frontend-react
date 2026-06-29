@@ -4,4 +4,5 @@
  * Backward-compatible names for existing route definitions.
  * New routes should import directly from composable-guards.tsx.
  */
-export { RequireAuth as ProtectedRoute, PublicOnly as PublicRoute } from './composable-guards'
+export { RequireAuth as ProtectedRoute, PublicOnly as PublicRoute, RequirePermissions } from './composable-guards'
+

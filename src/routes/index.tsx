@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { ProtectedRoute, PublicRoute } from './guards'
+import { ProtectedRoute, PublicRoute, RequirePermissions } from './guards'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { Login } from '../pages/auth/Login'
 import { Register } from '../pages/auth/Register'
@@ -52,43 +52,43 @@ export const router = createBrowserRouter([
       },
       {
         path: 'projects',
-        element: <ProjectList />,
+        element: <RequirePermissions permissions={['project:view']}><ProjectList /></RequirePermissions>,
       },
       {
         path: 'projects/:id',
-        element: <ProjectDetail />,
+        element: <RequirePermissions permissions={['project:view']}><ProjectDetail /></RequirePermissions>,
       },
       {
         path: 'changes',
-        element: <ProjectChangeList />,
+        element: <RequirePermissions permissions={['change:view']}><ProjectChangeList /></RequirePermissions>,
       },
       {
         path: 'changes/:id',
-        element: <ProjectChangeDetail />,
+        element: <RequirePermissions permissions={['change:view']}><ProjectChangeDetail /></RequirePermissions>,
       },
       {
         path: 'documents',
-        element: <DocumentCenter />,
+        element: <RequirePermissions permissions={['document:view']}><DocumentCenter /></RequirePermissions>,
       },
       {
         path: 'documents/:id',
-        element: <DocumentDetail />,
+        element: <RequirePermissions permissions={['document:view']}><DocumentDetail /></RequirePermissions>,
       },
       {
         path: 'test',
-        element: <TestCenter />,
+        element: <RequirePermissions permissions={['test:view']}><TestCenter /></RequirePermissions>,
       },
       {
         path: 'test/bugs',
-        element: <BugList />,
+        element: <RequirePermissions permissions={['test:view']}><BugList /></RequirePermissions>,
       },
       {
         path: 'test/bugs/:id',
-        element: <BugDetail />,
+        element: <RequirePermissions permissions={['test:view']}><BugDetail /></RequirePermissions>,
       },
       {
         path: 'tasks',
-        element: <TaskWorkspace />,
+        element: <RequirePermissions permissions={['task:view']}><TaskWorkspace /></RequirePermissions>,
       },
       {
         path: 'search',

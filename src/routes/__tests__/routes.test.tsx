@@ -2,7 +2,7 @@ import React from 'react'
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
-import { ProtectedRoute, PublicRoute } from '../guards'
+import { ProtectedRoute, PublicRoute, RequirePermissions } from '../guards'
 import { useAuthStore } from '../../stores/useAuthStore'
 
 describe('Route Guards', () => {
@@ -52,5 +52,30 @@ describe('Route Guards', () => {
       </MemoryRouter>
     )
     expect(screen.getByText('Dashboard')).toBeInTheDocument()
+  })
+
+  it('should redirect unauthorized user to 403 on permission check', () => {
+    useAuthStore.setState({ token: 'mock-token', permissions: ['project:view'] })
+    render(
+      <MemoryRouter initialEntries={['/admin-test-only']}>
+        <Routes>
+          <Route path="/admin-test-only" element={<RequirePermissions permissions={['admin:write']}><div>Admin</div></RequirePermissions>} />
+          <Route path="/403" element={<div>Forbidden</div>} />
+        </Routes>
+      </MemoryRouter>
+    )
+    expect(screen.getByText('Forbidden')).toBeInTheDocument()
+  })
+
+  it('should allow user with required permission to access page', () => {
+    useAuthStore.setState({ token: 'mock-token', permissions: ['admin:write'] })
+    render(
+      <MemoryRouter initialEntries={['/admin-test-only']}>
+        <Routes>
+          <Route path="/admin-test-only" element={<RequirePermissions permissions={['admin:write']}><div>Admin</div></RequirePermissions>} />
+        </Routes>
+      </MemoryRouter>
+    )
+    expect(screen.getByText('Admin')).toBeInTheDocument()
   })
 })

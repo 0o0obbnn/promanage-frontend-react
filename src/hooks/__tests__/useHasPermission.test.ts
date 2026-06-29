@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { renderHook, act } from '@testing-library/react'
 import { useHasPermission } from '../useHasPermission'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { describe, it, expect, beforeEach } from 'vitest'
@@ -25,5 +25,15 @@ describe('useHasPermission', () => {
     useAuthStore.setState({ permissions: ['project:view'] })
     const { result } = renderHook(() => useHasPermission('project:write'))
     expect(result.current).toBe(false)
+  })
+
+  it('should reactively update when permissions change dynamically', () => {
+    const { result } = renderHook(() => useHasPermission('project:write'))
+    expect(result.current).toBe(false)
+
+    act(() => {
+      useAuthStore.setState({ permissions: ['project:write'] })
+    })
+    expect(result.current).toBe(true)
   })
 })
