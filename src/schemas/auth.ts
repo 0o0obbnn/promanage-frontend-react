@@ -9,7 +9,6 @@ import { z } from 'zod'
 import { UserRole } from '@/types/global'
 
 export const UserRoleSchema = z.nativeEnum(UserRole)
-export type UserRoleType = z.infer<typeof UserRoleSchema>
 export type { UserRole } from '@/types/global'
 
 export const RoleInfoSchema = z.object({
