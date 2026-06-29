@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { ProtectedRoute, PublicRoute, RequirePermissions } from './guards'
+import { RequireAuth as ProtectedRoute, PublicOnly as PublicRoute, RequirePermissions } from './composable-guards'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { Login } from '../pages/auth/Login'
 import { Register } from '../pages/auth/Register'

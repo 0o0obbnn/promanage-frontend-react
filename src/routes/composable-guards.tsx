@@ -26,19 +26,40 @@ export const RequireAuth = ({ children }: GuardProps) => {
 }
 
 
-/** Requires at least one of the given permissions (OR logic, explicit). */
 export const RequirePermissions = ({
   children,
   permissions,
   any = true,
 }: GuardProps & { permissions: string[]; any?: boolean }) => {
+  const token = useAuthStore((state) => state.token)
   const stored = useAuthStore((state) => state.permissions)
   const permissionLoadState = useAuthStore((state) => state.permissionLoadState)
+  const ensurePermissionsLoaded = useAuthStore((state) => state.ensurePermissionsLoaded)
+
+  useEffect(() => {
+    if (token && permissionLoadState === 'idle') {
+      ensurePermissionsLoaded()
+    }
+  }, [token, permissionLoadState, ensurePermissionsLoaded])
 
   if (permissionLoadState === 'loading' || permissionLoadState === 'idle') {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
         <div className="text-zinc-500 font-mono text-xs">Checking permissions...</div>
+      </div>
+    )
+  }
+
+  if (permissionLoadState === 'failed') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3 text-zinc-100">
+        <div className="text-red-400 font-mono text-xs">Failed to load permissions.</div>
+        <button
+          onClick={() => ensurePermissionsLoaded()}
+          className="px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-indigo-500/30 hover:text-indigo-400 text-zinc-400 font-mono text-xs transition-all cursor-pointer bg-transparent"
+        >
+          RETRY_LOAD
+        </button>
       </div>
     )
   }
