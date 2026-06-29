@@ -32,7 +32,17 @@ export const RequirePermissions = ({
   permissions,
   any = true,
 }: GuardProps & { permissions: string[]; any?: boolean }) => {
-  const stored = useAuthStore.getState().permissions
+  const stored = useAuthStore((state) => state.permissions)
+  const permissionLoadState = useAuthStore((state) => state.permissionLoadState)
+
+  if (permissionLoadState === 'loading' || permissionLoadState === 'idle') {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <div className="text-zinc-500 font-mono text-xs">Checking permissions...</div>
+      </div>
+    )
+  }
+
   const check = any
     ? permissions.some((p) => stored.includes(p))
     : permissions.every((p) => stored.includes(p))

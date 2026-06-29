@@ -23,6 +23,13 @@ import { NotificationsPage } from '@/pages/notification/index'
 
 const NotFoundPlaceholder = () => <div>404 Not Found</div>
 
+const ForbiddenPage = () => (
+  <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3 text-zinc-100">
+    <h1 className="text-2xl font-bold font-mono text-indigo-400">403 // FORBIDDEN</h1>
+    <p className="text-zinc-500 text-xs font-mono">ACCESS_DENIED: INSUFFICIENT_PERMISSIONS</p>
+  </div>
+)
+
 export const router = createBrowserRouter([
   {
     path: '/auth',
@@ -97,6 +104,10 @@ export const router = createBrowserRouter([
       {
         path: 'notifications',
         element: <NotificationsPage />,
+      },
+      {
+        path: '403',
+        element: <ForbiddenPage />,
       },
       {
         path: '',
