@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { Button } from '@/components/ui/button'
 
 interface GuardProps {
   children: React.ReactNode
@@ -54,12 +55,13 @@ export const RequirePermissions = ({
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3 text-zinc-100">
         <div className="text-red-400 font-mono text-xs">Failed to load permissions.</div>
-        <button
+        <Button
           onClick={() => ensurePermissionsLoaded()}
-          className="px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-indigo-500/30 hover:text-indigo-400 text-zinc-400 font-mono text-xs transition-all cursor-pointer bg-transparent"
+          variant="outline"
+          className="border-zinc-800 hover:border-indigo-500/30 hover:text-indigo-400 text-zinc-400 font-mono text-xs cursor-pointer h-8"
         >
           RETRY_LOAD
-        </button>
+        </Button>
       </div>
     )
   }
@@ -81,3 +83,6 @@ export const PublicOnly = ({ children }: GuardProps) => {
   }
   return <>{children}</>
 }
+
+export { RequireAuth as ProtectedRoute, PublicOnly as PublicRoute }
+

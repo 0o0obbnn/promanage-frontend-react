@@ -171,7 +171,8 @@ export const useAuthStore = create<AuthState>((set, get) => {
     fetchUserPermissions,
 
     ensurePermissionsLoaded: async () => {
-      if (get().permissionLoadState === 'loaded') {
+      const state = get().permissionLoadState
+      if (state === 'loaded' || state === 'loading') {
         return ok(get().permissions)
       }
       return fetchUserPermissions()

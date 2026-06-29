@@ -1,8 +1,8 @@
 import React from 'react'
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
-import { ProtectedRoute, PublicRoute, RequirePermissions } from '../guards'
+import { ProtectedRoute, PublicRoute, RequirePermissions } from '../composable-guards'
 import { useAuthStore } from '../../stores/useAuthStore'
 
 describe('Route Guards', () => {
@@ -119,5 +119,32 @@ describe('Route Guards', () => {
 
     expect(screen.getByText('Forbidden')).toBeInTheDocument()
     expect(screen.queryByText('Checking permissions...')).not.toBeInTheDocument()
+  })
+
+  it('should render failed to load UI and trigger retry when clicking RETRY_LOAD', () => {
+    const ensureMock = vi.fn().mockResolvedValue({ success: true, data: [] })
+    
+    // Set state to failed and spy on ensurePermissionsLoaded
+    useAuthStore.setState({
+      token: 'mock-token',
+      permissions: [],
+      permissionLoadState: 'failed',
+      ensurePermissionsLoaded: ensureMock
+    })
+
+    const { getByText } = render(
+      <MemoryRouter initialEntries={['/admin-test-only']}>
+        <Routes>
+          <Route path="/admin-test-only" element={<RequirePermissions permissions={['admin:write']}><div>Admin</div></RequirePermissions>} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(getByText('Failed to load permissions.')).toBeInTheDocument()
+    const retryButton = getByText('RETRY_LOAD')
+    expect(retryButton).toBeInTheDocument()
+    
+    retryButton.click()
+    expect(ensureMock).toHaveBeenCalledTimes(1)
   })
 })
