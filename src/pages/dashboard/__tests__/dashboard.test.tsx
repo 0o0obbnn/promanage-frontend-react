@@ -34,9 +34,7 @@ vi.mock('../workbenches/ExtVendorWorkbench', () => ({
 vi.mock('../workbenches/AdminWorkbench', () => ({
   AdminWorkbench: () => <div>System Admin Workbench</div>
 }))
-vi.mock('../workbenches/ViewerWorkbench', () => ({
-  ViewerWorkbench: () => <div>Read Only Workbench</div>
-}))
+
 
 describe('Dashboard Workbench Dispatcher', () => {
   beforeEach(() => {

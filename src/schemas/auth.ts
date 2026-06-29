@@ -6,20 +6,11 @@
  * Backend roleCode ("ROLE_*") is normalized to this set by lib/role-adapter.ts.
  */
 import { z } from 'zod'
+import { UserRole } from '@/types/global'
 
-export const UserRoleSchema = z.enum([
-  'SUPER_ADMIN',
-  'PROJECT_MANAGER',
-  'EXECUTIVE',
-  'PRODUCT_MANAGER',
-  'DEVELOPER',
-  'QA',
-  'EXTERNAL_VENDOR',
-  'EXTERNAL_AUDITOR',
-  'EXTERNAL_CUSTOMER',
-])
-
-export type UserRole = z.infer<typeof UserRoleSchema>
+export const UserRoleSchema = z.nativeEnum(UserRole)
+export type UserRoleType = z.infer<typeof UserRoleSchema>
+export type { UserRole } from '@/types/global'
 
 export const RoleInfoSchema = z.object({
   id: z.number(),

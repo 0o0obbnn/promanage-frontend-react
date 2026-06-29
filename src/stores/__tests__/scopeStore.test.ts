@@ -3,20 +3,35 @@ import { useScopeStore } from '../useScopeStore'
 import { useAuthStore } from '../useAuthStore'
 import { UserRole } from '@/types/global'
 
-vi.mock('../useAuthStore', () => {
-  const store = {
-    userRole: vi.fn(() => 'SUPER_ADMIN')
+// vi.mock 会被提升,工厂内不能引用外部变量,用 vi.hoisted 共享。
+const { adminUser, state } = vi.hoisted(() => {
+  const adminUser = {
+    id: 1,
+    username: 'admin',
+    email: 'admin@example.com',
+    status: 1,
+    createTime: '',
+    updateTime: '',
+    roles: [{ id: 1, roleName: 'Super Admin', roleCode: 'SUPER_ADMIN' }]
   }
   return {
+    adminUser,
+    state: { userInfo: adminUser as any }
+  }
+})
+
+vi.mock('../useAuthStore', () => {
+  return {
     useAuthStore: {
-      getState: () => store
+      getState: () => state
     }
   }
 })
 
+
 describe('useScopeStore', () => {
   beforeEach(() => {
-    vi.mocked(useAuthStore.getState().userRole).mockReturnValue('SUPER_ADMIN')
+    useAuthStore.getState().userInfo = adminUser
     useScopeStore.getState().exitPreview()
     useScopeStore.getState().flushAudit()
     vi.clearAllMocks()
@@ -36,8 +51,10 @@ describe('useScopeStore', () => {
   })
 
   it('should not set previewRole if user is not SUPER_ADMIN', () => {
-    const authStore = useAuthStore.getState()
-    vi.spyOn(authStore, 'userRole').mockReturnValue('DEVELOPER')
+    useAuthStore.getState().userInfo = {
+      ...adminUser,
+      roles: [{ id: 2, roleName: 'Developer', roleCode: 'DEVELOPER' }]
+    }
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 
     const scope = useScopeStore.getState()

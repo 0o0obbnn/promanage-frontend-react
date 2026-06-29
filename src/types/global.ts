@@ -10,17 +10,19 @@
  * For Zod-validated version, see schemas/auth.ts.
  * For role normalization (backend roleCode → this set), see lib/role-adapter.ts.
  */
-export enum UserRole {
-  SUPER_ADMIN = 'SUPER_ADMIN',
-  PROJECT_MANAGER = 'PROJECT_MANAGER',
-  EXECUTIVE = 'EXECUTIVE',
-  PRODUCT_MANAGER = 'PRODUCT_MANAGER',
-  DEVELOPER = 'DEVELOPER',
-  QA = 'QA',
-  EXTERNAL_VENDOR = 'EXTERNAL_VENDOR',
-  EXTERNAL_AUDITOR = 'EXTERNAL_AUDITOR',
-  EXTERNAL_CUSTOMER = 'EXTERNAL_CUSTOMER',
-}
+export const UserRole = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  PROJECT_MANAGER: 'PROJECT_MANAGER',
+  EXECUTIVE: 'EXECUTIVE',
+  PRODUCT_MANAGER: 'PRODUCT_MANAGER',
+  DEVELOPER: 'DEVELOPER',
+  QA: 'QA',
+  EXTERNAL_VENDOR: 'EXTERNAL_VENDOR',
+  EXTERNAL_AUDITOR: 'EXTERNAL_AUDITOR',
+  EXTERNAL_CUSTOMER: 'EXTERNAL_CUSTOMER',
+} as const
+
+export type UserRole = typeof UserRole[keyof typeof UserRole]
 
 /**
  * 用户角色信息
