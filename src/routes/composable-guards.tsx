@@ -10,15 +10,14 @@ interface GuardProps {
 /** Requires an authenticated session (token present). */
 export const RequireAuth = ({ children }: GuardProps) => {
   const token = useAuthStore((state) => state.token)
-  const permissions = useAuthStore((state) => state.permissions)
   const permissionLoadState = useAuthStore((state) => state.permissionLoadState)
   const ensurePermissionsLoaded = useAuthStore((state) => state.ensurePermissionsLoaded)
 
   useEffect(() => {
-    if (token && permissions.length === 0 && permissionLoadState !== 'loading' && permissionLoadState !== 'failed') {
+    if (token && permissionLoadState === 'idle') {
       ensurePermissionsLoaded()
     }
-  }, [token, permissions.length, permissionLoadState, ensurePermissionsLoaded])
+  }, [token, permissionLoadState, ensurePermissionsLoaded])
 
   if (!token) {
     return <Navigate to="/auth/login" replace />
@@ -33,7 +32,7 @@ export const RequirePermissions = ({
   any = true,
 }: GuardProps & { permissions: string[]; any?: boolean }) => {
   const token = useAuthStore((state) => state.token)
-  const stored = useAuthStore((state) => state.permissions)
+  const hasPermission = useAuthStore((state) => state.hasPermission)
   const permissionLoadState = useAuthStore((state) => state.permissionLoadState)
   const ensurePermissionsLoaded = useAuthStore((state) => state.ensurePermissionsLoaded)
 
@@ -67,8 +66,8 @@ export const RequirePermissions = ({
   }
 
   const check = any
-    ? permissions.some((p) => stored.includes(p))
-    : permissions.every((p) => stored.includes(p))
+    ? permissions.some((p) => hasPermission(p))
+    : permissions.every((p) => hasPermission(p))
   if (!check) {
     return <Navigate to="/403" replace />
   }

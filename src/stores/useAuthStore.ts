@@ -10,6 +10,7 @@ import { normalizeRoleCode } from '@/lib/role-adapter'
 
 type PermissionLoadState = 'idle' | 'loading' | 'loaded' | 'failed'
 const PERMISSION_FETCH_ATTEMPTS = 2
+let permissionFetchPromise: Promise<Result<string[], string>> | null = null
 
 interface AuthState {
   userInfo: UserInfo | null
@@ -63,22 +64,32 @@ export const useAuthStore = create<AuthState>((set, get) => {
   }
 
   const fetchUserPermissions = async (): Promise<Result<string[], string>> => {
+    if (permissionFetchPromise) {
+      return permissionFetchPromise
+    }
+
     set({ permissionLoadState: 'loading', permissionLoadError: null })
     let lastError = '获取用户权限失败'
 
-    for (let attempt = 1; attempt <= PERMISSION_FETCH_ATTEMPTS; attempt++) {
-      try {
-        const perms = await authApi.getUserPermissions()
-        set({ permissions: perms, permissionLoadState: 'loaded', permissionLoadError: null })
-        return ok(perms)
-      } catch (error: unknown) {
-        lastError = getErrorMessage(error, '获取用户权限失败')
-        console.error(`Fetch user permissions failed (${attempt}/${PERMISSION_FETCH_ATTEMPTS}):`, error)
+    permissionFetchPromise = (async () => {
+      for (let attempt = 1; attempt <= PERMISSION_FETCH_ATTEMPTS; attempt++) {
+        try {
+          const perms = await authApi.getUserPermissions()
+          set({ permissions: perms, permissionLoadState: 'loaded', permissionLoadError: null })
+          return ok(perms)
+        } catch (error: unknown) {
+          lastError = getErrorMessage(error, '获取用户权限失败')
+          console.error(`Fetch user permissions failed (${attempt}/${PERMISSION_FETCH_ATTEMPTS}):`, error)
+        }
       }
-    }
 
-    set({ permissions: [], permissionLoadState: 'failed', permissionLoadError: lastError })
-    return err(lastError)
+      set({ permissions: [], permissionLoadState: 'failed', permissionLoadError: lastError })
+      return err(lastError)
+    })().finally(() => {
+      permissionFetchPromise = null
+    })
+
+    return permissionFetchPromise
   }
 
   return {
@@ -105,6 +116,12 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
 
     hasPermission: (permission) => {
+      const user = get().userInfo
+      const code = user?.roles?.[0]?.roleCode || ''
+      const role = normalizeRoleCode(code)
+      if (role === 'SUPER_ADMIN') {
+        return true
+      }
       return get().permissions.includes(permission)
     },
 
@@ -172,7 +189,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
     ensurePermissionsLoaded: async () => {
       const state = get().permissionLoadState
-      if (state === 'loaded' || state === 'loading') {
+      if (state === 'loaded') {
         return ok(get().permissions)
       }
       return fetchUserPermissions()
