@@ -53,6 +53,7 @@ const getErrorMessage = (error: unknown, fallback: string) => {
 
 export const useAuthStore = create<AuthState>((set, get) => {
   const clearLocalState = () => {
+    permissionFetchPromise = null
     set({
       token: '',
       refreshToken: '',
@@ -68,6 +69,8 @@ export const useAuthStore = create<AuthState>((set, get) => {
       return permissionFetchPromise
     }
 
+    const initialToken = get().token
+
     set({ permissionLoadState: 'loading', permissionLoadError: null })
     let lastError = '获取用户权限失败'
 
@@ -75,6 +78,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
       for (let attempt = 1; attempt <= PERMISSION_FETCH_ATTEMPTS; attempt++) {
         try {
           const perms = await authApi.getUserPermissions()
+          if (get().token !== initialToken) {
+            return err('Session changed')
+          }
           set({ permissions: perms, permissionLoadState: 'loaded', permissionLoadError: null })
           return ok(perms)
         } catch (error: unknown) {
@@ -83,6 +89,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
         }
       }
 
+      if (get().token !== initialToken) {
+        return err('Session changed')
+      }
       set({ permissions: [], permissionLoadState: 'failed', permissionLoadError: lastError })
       return err(lastError)
     })().finally(() => {
@@ -117,9 +126,8 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
     hasPermission: (permission) => {
       const user = get().userInfo
-      const code = user?.roles?.[0]?.roleCode || ''
-      const role = normalizeRoleCode(code)
-      if (role === 'SUPER_ADMIN') {
+      const hasAdmin = user?.roles?.some(r => normalizeRoleCode(r.roleCode) === 'SUPER_ADMIN')
+      if (hasAdmin) {
         return true
       }
       return get().permissions.includes(permission)
