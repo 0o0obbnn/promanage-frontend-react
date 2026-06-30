@@ -205,3 +205,20 @@ grep -rnE "private \w+ (status|priority|severity|approvalStatus);" promanage-bac
 
 **质量门禁:** tsc 0 / eslint 0 / vitest 全绿
 **下一步:** 阶段 2(项目模块)—— 后端需先把 `ProjectResponse` 的 `Integer status/priority` 改枚举(C1),前端才能删 project-adapter。这是首个"需等后端"的模块。
+
+---
+
+## 十一、阶段 2 完成记录(项目模块)
+
+**关键事实(实测):** 与任务模块(出参纯 string)不同,**项目模块后端出参仍是 Integer** —— `ProjectResponse.java:42,75` `private Integer status/priority`;`ProjectServiceImpl:565` `project.setStatus(dto.getStatus().getCode())` 把枚举转回 int 存 DB,Response 透传 int。故 `project-adapter.ts` 的 `mapStatusToDomain(number)` **不是幽灵债,当前必需**。
+
+**Track A(契约消债)— 🔴 后端 blocker,本阶段未执行:**
+需后端把 `ProjectResponse.status/priority: Integer → 枚举类型`(C1),对齐 `TaskQueryController.convertToTaskResponse` 模式(用 `getByCode(int)` 转)。完成后前端才能删 project-adapter + schema 收窄。已记入待办。
+
+**Track B(操作级权限)— ✅ 完成,但有关键发现:**
+- [x] `project/index.tsx` 新建项目按钮(2 处)套 `<Can permission="project:create">`(并修复 empty-state 用了未定义 `canCreate` 变量导致按钮永不显示的 bug)
+- [x] **发现:项目归档/删除/成员管理已由 `canManage` 守卫**(基于角色 + owner:`isExecOrAdmin || PROJECT_MANAGER || project.ownerId === userInfo.id`)。`detail.tsx`、`ProjectMemberList`、`ProjectSettingsPanel` 的写操作已全部 gate。
+- [x] **决策:保留 `canManage`,不转 `<Can>`** —— `canManage` 比 permission-only 更细(含 owner 检查);转 `<Can>` 会丢失 owner 语义,是功能倒退。统一化(融合 permission + owner)留作后续设计,不在本阶段强行。
+
+**质量门禁:** tsc 0 / eslint 0 / vitest 全绿
+**下一步:** 阶段 3(变更模块)Track B;或推动后端做 C1 解锁项目/变更/文档的 Track A。注:变更/文档模块同样需检查写操作是否已有 role-based 守卫(避免重复 gate)。
