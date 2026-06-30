@@ -38,6 +38,21 @@ import { TaskDetailDrawer } from './components/TaskDetailDrawer'
 import { TaskStatus, TaskPriority } from '@/types/task'
 import { getStatusText } from '@/pages/project/components/utils'
 import { ProjectStatus } from '@/types/project'
+
+const TASK_STATUS_VALUES: readonly TaskStatus[] = Object.values(TaskStatus)
+const TASK_PRIORITY_VALUES: readonly TaskPriority[] = Object.values(TaskPriority)
+function isStatus(v: string): v is TaskStatus {
+  return TASK_STATUS_VALUES.some((s) => s === v)
+}
+function isPriority(v: string): v is TaskPriority {
+  return TASK_PRIORITY_VALUES.some((p) => p === v)
+}
+function toStatus(v: string): TaskStatus | undefined {
+  return isStatus(v) ? v : undefined
+}
+function toPriority(v: string): TaskPriority | undefined {
+  return isPriority(v) ? v : undefined
+}
 import { Button } from '@/components/ui/button'
 import { ProjectInfoCard } from './components/ProjectInfoCard'
 import { ProjectStatisticsCard } from './components/ProjectStatisticsCard'
@@ -88,8 +103,8 @@ export const ProjectDetail = () => {
 
   const { data: tasksData, isLoading: isTasksLoading } = useTasks(projectId, {
     keyword: taskKeyword || undefined,
-    status: taskStatus !== 'ALL' ? (taskStatus as any) : undefined,
-    priority: taskPriority !== 'ALL' ? (taskPriority as any) : undefined
+    status: toStatus(taskStatus),
+    priority: toPriority(taskPriority)
   })
   const projectTasks = tasksData?.list || []
   const selectedTask = projectTasks.find(t => t.id === activeTaskId)
@@ -542,7 +557,7 @@ export const ProjectDetail = () => {
                 <Label className="text-xs text-zinc-400">工作状态</Label>
                 <select
                   value={newTaskStatus}
-                  onChange={(e) => setNewTaskStatus(e.target.value as TaskStatus)}
+                  onChange={(e) => setNewTaskStatus(toStatus(e.target.value) ?? TaskStatus.TODO)}
                   className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none cursor-pointer"
                 >
                   <option value="TODO">待办</option>
@@ -558,7 +573,7 @@ export const ProjectDetail = () => {
                 <Label className="text-xs text-zinc-400">优先级</Label>
                 <select
                   value={newTaskPriority}
-                  onChange={(e) => setNewTaskPriority(e.target.value as TaskPriority)}
+                  onChange={(e) => setNewTaskPriority(toPriority(e.target.value) ?? TaskPriority.MEDIUM)}
                   className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none cursor-pointer"
                 >
                   <option value="LOW">低</option>
