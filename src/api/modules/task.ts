@@ -101,9 +101,11 @@ export function deleteTask(id: number) {
 
 /**
  * 更新任务状态
+ * 后端 @RequestParam Integer status(收 int),前端 TaskStatus 是 string,需转换。
  */
 export function updateTaskStatus(id: number, status: TaskStatus) {
-  return put<Task>(`/api/v1/tasks/${id}/status`, null, { params: { status } })
+  const statusCode = STATUS_TO_BACKEND[status] ?? 0
+  return put<Task>(`/api/v1/tasks/${id}/status`, null, { params: { status: statusCode } })
 }
 
 export function batchDeleteTasks(ids: number[]) {
