@@ -184,3 +184,24 @@ grep -rnE "private \w+ (status|priority|severity|approvalStatus);" promanage-bac
 **6 个 commits:** `ac71d5d`(permissions 核心)→ `0156302`(<Can>)→ `3944ed0`(flag 系统)→ `454a617`(统一 UserRole)→ `7df90c5`(菜单收敛)→ `4dde918`(AI 隔离)。Task 5(路由守卫)发现在更早 commit 已完成。
 
 **下一步:** 阶段 1(任务模块)—— Track A:待后端确认 `TaskResponse` 契约(已用枚举,几乎不用改)后,删 `task-adapter`、schema `union→string`;Track B:应用 `<Can>` 到任务写操作。
+
+---
+
+## 十、阶段 1 完成记录(任务模块)
+
+**关键洞察:任务模块是"非对称契约"** —— 实测后端 `TaskQueryController.convertToTaskResponse:352-353` 用 `TaskStatus.getByCode(int)` 把 DB int 转枚举,`TaskResponse.status: TaskStatus` + `@JsonValue` → **API 出参纯 string**;但入参侧 `CreateTaskRequest.status: Integer` / `updateTaskStatus(@RequestParam Integer)` → **入参仍 int**。故 Track A 只删出参侧幽灵映射,**保留入参侧映射**。
+
+**Track A(契约消债):**
+- [x] schema `taskDtoSchema.status/priority`: `z.union([number,string])` → `z.enum([...])`(后端 TaskResponse 纯出 string)
+- [x] `adaptBackendTask`: 删除 `STATUS_FROM_BACKEND`/`PRIORITY_FROM_BACKEND`/`asNumber` 幽灵映射(后端不发 int)
+- [x] 保留 `normalizeTaskPayload`(入参侧后端仍收 int)
+- [x] 修复 `updateTaskStatus` 入参 bug(前端原发 string,后端收 int → 潜在 400;现转 int 发送)
+
+**Track B(操作级权限):**
+- [x] TaskDetailDrawer 写操作(状态流转 select / 编辑描述 / 删子任务)套 `<Can>`(task:update/delete)
+- [x] TaskListView 删除按钮套 `<Can>`(task:delete)
+- [x] TaskKanbanView 拖拽状态流转用 `can()` 守卫(无 task:update 时禁用拖拽,而非只挡渲染)
+- [x] 借鉴阶段 0 教训:`<Can>`/`can()` 包的是**写操作触发 UI + 交互**,非只渲染
+
+**质量门禁:** tsc 0 / eslint 0 / vitest 全绿
+**下一步:** 阶段 2(项目模块)—— 后端需先把 `ProjectResponse` 的 `Integer status/priority` 改枚举(C1),前端才能删 project-adapter。这是首个"需等后端"的模块。
