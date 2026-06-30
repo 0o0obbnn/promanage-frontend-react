@@ -1,7 +1,9 @@
 import React from 'react';
-import { Calendar, User, AlertCircle } from 'lucide-react';
+import { Calendar, User } from 'lucide-react';
 import type { Task } from '@/types/task';
 import { TaskStatus, TaskPriority } from '@/types/task';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { can } from '@/lib/permissions';
 
 interface TaskKanbanViewProps {
   tasks: Task[];
@@ -28,16 +30,25 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
   onSelectTask,
   onUpdateTaskStatus,
 }) => {
+  // Permission: drag-drop 状态变更为写操作,无 task:update 时禁用交互
+  const permissions = useAuthStore((s) => s.permissions);
+  const userInfo = useAuthStore((s) => s.userInfo);
+  const roleCodes = (userInfo?.roles ?? []).map((r) => r.roleCode);
+  const canUpdateTask = can(permissions, ['task:update'], true, roleCodes);
+
   const handleDragStart = (e: React.DragEvent, id: number) => {
+    if (!canUpdateTask) return;
     e.dataTransfer.setData('text/plain', String(id));
   };
 
   const handleDragOver = (e: React.DragEvent) => {
+    if (!canUpdateTask) return;
     e.preventDefault();
   };
 
   const handleDrop = (e: React.DragEvent, status: TaskStatus) => {
     e.preventDefault();
+    if (!canUpdateTask) return;
     const taskIdStr = e.dataTransfer.getData('text/plain');
     if (taskIdStr) {
       onUpdateTaskStatus(Number(taskIdStr), status);
@@ -79,10 +90,10 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
                 colTasks.map((task) => (
                   <div
                     key={task.id}
-                    draggable
+                    draggable={canUpdateTask}
                     onDragStart={(e) => handleDragStart(e, task.id)}
                     onClick={() => onSelectTask(task.id)}
-                    className={`bg-zinc-900/40 border-t-2 ${col.color} border-x border-b border-zinc-850 hover:border-zinc-700/80 rounded-xl p-4 shadow-lg cursor-grab active:cursor-grabbing hover:shadow-indigo-950/10 transition-all duration-200 group`}
+                    className={`bg-zinc-900/40 border-t-2 ${col.color} border-x border-b border-zinc-850 hover:border-zinc-700/80 rounded-xl p-4 shadow-lg ${canUpdateTask ? 'cursor-grab active:cursor-grabbing' : ''} hover:shadow-indigo-950/10 transition-all duration-200 group`}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <span className="font-mono text-[10px] text-zinc-500 font-bold group-hover:text-zinc-400 transition-colors">

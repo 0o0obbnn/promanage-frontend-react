@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckSquare, Plus, MessageSquare, Send, Calendar, User, Clock, Trash2 } from 'lucide-react';
+import { X, CheckSquare, Plus, MessageSquare, Send, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { AuthImage } from '@/components/common/AuthImage';
+import { Can } from '@/components/common/Can';
 import { toast } from 'sonner';
 import { uploadDocument } from '@/api/modules/document';
 import { useProjectMembers } from '@/hooks/useProject';
@@ -20,6 +21,16 @@ import {
 } from '@/hooks/useTask';
 import { TaskStatus, TaskPriority } from '@/types/task';
 import type { Task } from '@/types/task';
+
+/** select 字符串值 → 枚举;非法值回落到首项。无断言,靠 includes 窄化。 */
+function pickEnum<T extends string>(value: string, valid: readonly T[]): T {
+  for (const v of valid) {
+    if (v === value) return v;
+  }
+  return valid[0];
+}
+const TASK_STATUS_VALUES: readonly TaskStatus[] = Object.values(TaskStatus);
+const TASK_PRIORITY_VALUES: readonly TaskPriority[] = Object.values(TaskPriority);
 
 interface TaskDetailDrawerProps {
   open: boolean;
@@ -121,7 +132,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
   onUpdatePriority,
 }) => {
   // Live queries
-  const { data: freshTask, refetch: refetchDetail } = useTaskDetail(task.id);
+  const { data: freshTask } = useTaskDetail(task.id);
   const currentTask = freshTask || task;
 
   const { data: comments = [], isLoading: isCommentsLoading } = useTaskComments(task.id);
@@ -278,7 +289,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
       formData.append('description', '任务协作图片');
 
       const res = await uploadDocument(formData);
-      return res.url || (res as any).fileUrl || '';
+      return res.url;
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : '未知错误';
       toast.error(`文件上传失败: ${errMsg}`);
@@ -361,33 +372,35 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">详细描述</Label>
-              {!isEditingDescription ? (
-                <button
-                  onClick={() => setIsEditingDescription(true)}
-                  className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline"
-                >
-                  编辑描述
-                </button>
-              ) : (
-                <div className="flex gap-2">
+              <Can permission="task:update">
+                {!isEditingDescription ? (
                   <button
-                    onClick={handleSaveDescription}
-                    disabled={updateTaskMutation.isPending}
-                    className="text-xs text-emerald-400 hover:text-emerald-300 font-bold"
+                    onClick={() => setIsEditingDescription(true)}
+                    className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline"
                   >
-                    保存
+                    编辑描述
                   </button>
-                  <button
-                    onClick={() => {
-                      setEditedDescription(currentTask.description || '');
-                      setIsEditingDescription(false);
-                    }}
-                    className="text-xs text-zinc-500 hover:text-zinc-400"
-                  >
-                    取消
-                  </button>
-                </div>
-              )}
+                ) : (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleSaveDescription}
+                      disabled={updateTaskMutation.isPending}
+                      className="text-xs text-emerald-400 hover:text-emerald-300 font-bold"
+                    >
+                      保存
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditedDescription(currentTask.description || '');
+                        setIsEditingDescription(false);
+                      }}
+                      className="text-xs text-zinc-500 hover:text-zinc-400"
+                    >
+                      取消
+                    </button>
+                  </div>
+                )}
+              </Can>
             </div>
 
             {isEditingDescription ? (
@@ -408,22 +421,31 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-2 border-t border-zinc-850/60">
             <div>
               <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">工作状态</Label>
-              <select
-                value={currentTask.status}
-                onChange={(e) => handleStatusChange(e.target.value as TaskStatus)}
-                className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
+              <Can
+                permission="task:update"
+                fallback={
+                  <span className="mt-1.5 block w-full px-3 py-2 text-xs text-zinc-300">
+                    {STATUS_LABELS[currentTask.status] || currentTask.status}
+                  </span>
+                }
               >
-                {Object.values(TaskStatus).map(s => (
-                  <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>
-                ))}
-              </select>
+                <select
+                  value={currentTask.status}
+                  onChange={(e) => handleStatusChange(pickEnum(e.target.value, TASK_STATUS_VALUES))}
+                  className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
+                >
+                  {Object.values(TaskStatus).map(s => (
+                    <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>
+                  ))}
+                </select>
+              </Can>
             </div>
 
             <div>
               <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">紧急程度</Label>
               <select
                 value={currentTask.priority}
-                onChange={(e) => handlePriorityChange(e.target.value as TaskPriority)}
+                onChange={(e) => handlePriorityChange(pickEnum(e.target.value, TASK_PRIORITY_VALUES))}
                 className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
               >
                 {Object.values(TaskPriority).map(p => (
@@ -528,13 +550,15 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                           {item.title}
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSubTask(item.id)}
-                        className="text-zinc-600 hover:text-rose-400 transition-colors p-1 opacity-0 group-hover:opacity-100"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <Can permission="task:delete">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSubTask(item.id)}
+                          className="text-zinc-600 hover:text-rose-400 transition-colors p-1 opacity-0 group-hover:opacity-100"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </Can>
                     </div>
                   ))}
                 </div>

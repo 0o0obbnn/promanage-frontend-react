@@ -1,6 +1,7 @@
 import React from 'react';
 import { Settings2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Can } from '@/components/common/Can';
 import type { Task } from '@/types/task';
 import { TaskStatus, TaskPriority } from '@/types/task';
 
@@ -114,16 +115,18 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
                       <Settings2 className="w-3.5 h-3.5 mr-1" />
                       管理
                     </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onDeleteTask(task.id)}
-                      className="h-8 px-2.5 text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 rounded-md text-xs"
-                    >
-                      <Trash2 className="w-3.5 h-3.5 mr-1" />
-                      删除
-                    </Button>
+                    <Can permission="task:delete">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onDeleteTask(task.id)}
+                        className="h-8 px-2.5 text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 rounded-md text-xs"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 mr-1" />
+                        删除
+                      </Button>
+                    </Can>
                   </td>
                 </tr>
               ))
