@@ -1,5 +1,10 @@
-import { TaskStatus, TaskPriority } from '@/types/task';
+import { TaskPriority } from '@/types/task';
 import type { Task, TaskFormData } from '@/types/task';
+import { z } from 'zod';
+import { taskDtoSchema } from '@/schemas/task';
+
+/** 后端任务 DTO(Zod 已校验后的推断类型)。 */
+type TaskDto = z.infer<typeof taskDtoSchema>;
 
 export const STATUS_TO_BACKEND: Record<string, number> = {
   TODO: 0,
@@ -11,15 +16,6 @@ export const STATUS_TO_BACKEND: Record<string, number> = {
   CLOSED: 5
 };
 
-export const STATUS_FROM_BACKEND: Record<number, TaskStatus> = {
-  0: TaskStatus.TODO,
-  1: TaskStatus.IN_PROGRESS,
-  2: TaskStatus.TESTING,
-  3: TaskStatus.DONE,
-  4: TaskStatus.CANCELLED,
-  5: TaskStatus.BLOCKED
-};
-
 export const PRIORITY_TO_BACKEND: Record<string, number> = {
   LOW: 1,
   MEDIUM: 2,
@@ -27,15 +23,11 @@ export const PRIORITY_TO_BACKEND: Record<string, number> = {
   URGENT: 4
 };
 
-export const PRIORITY_FROM_BACKEND: Record<number, TaskPriority> = {
-  1: TaskPriority.LOW,
-  2: TaskPriority.MEDIUM,
-  3: TaskPriority.HIGH,
-  4: TaskPriority.URGENT
-};
+/** 发往后端的载荷:松散键值(后端字段名未完全规范化)。 */
+type BackendPayload = Record<string, unknown>
 
-export function normalizeTaskPayload(data: Partial<TaskFormData>): Record<string, any> {
-  const payload: Record<string, any> = { ...data };
+export function normalizeTaskPayload(data: Partial<TaskFormData>): BackendPayload {
+  const payload: BackendPayload = { ...data }
 
   if (typeof payload.status === 'string') {
     payload.status = STATUS_TO_BACKEND[payload.status] ?? 0;
@@ -54,32 +46,36 @@ export function normalizeTaskPayload(data: Partial<TaskFormData>): Record<string
   return payload;
 }
 
-export function adaptBackendTask(raw: any): Task {
+/** 后端任务原始记录(字段名/类型未完全规范化)。 */
+export function adaptBackendTask(raw: TaskDto): Task {
+  const tags = typeof raw.tags === 'string'
+    ? raw.tags.split(',').filter(Boolean)
+    : (raw.labels || [])
   return {
     id: raw.id,
     title: raw.title,
-    description: raw.description,
-    status: STATUS_FROM_BACKEND[raw.status] || TaskStatus.TODO,
-    priority: PRIORITY_FROM_BACKEND[raw.priority] || TaskPriority.MEDIUM,
-    assignee: raw.assignee,
-    assigneeId: raw.assigneeId,
-    reporter: raw.reporter,
+    description: raw.description ?? undefined,
+    status: raw.status,
+    priority: raw.priority ?? TaskPriority.MEDIUM,
+    assignee: raw.assignee ?? undefined,
+    assigneeId: raw.assigneeId ?? undefined,
+    reporter: raw.reporter ?? undefined,
     reporterId: raw.reporterId || 0,
     projectId: raw.projectId,
-    projectName: raw.projectName,
-    parentId: raw.parentTaskId,
-    tags: typeof raw.tags === 'string' ? raw.tags.split(',').filter(Boolean) : (raw.labels || []),
-    dueDate: raw.dueDate,
-    startDate: raw.startDate,
-    estimatedHours: raw.estimatedHours,
-    actualHours: raw.actualHours,
-    progress: raw.progress || 0,
-    completed: raw.status === 3,
-    subtaskCount: raw.subtaskCount || 0,
-    completedSubtasks: raw.completedSubtasks || 0,
-    attachmentCount: raw.attachmentCount || 0,
-    commentCount: raw.commentCount || 0,
-    createdAt: raw.createdAt || raw.createTime,
-    updatedAt: raw.updatedAt || raw.updateTime
+    projectName: raw.projectName ?? undefined,
+    parentId: raw.parentTaskId ?? raw.parentId ?? undefined,
+    tags,
+    dueDate: raw.dueDate ?? undefined,
+    startDate: raw.startDate ?? undefined,
+    estimatedHours: raw.estimatedHours ?? undefined,
+    actualHours: raw.actualHours ?? undefined,
+    progress: typeof raw.progress === 'number' ? raw.progress : 0,
+    completed: raw.status === 'DONE',
+    subtaskCount: typeof raw.subtaskCount === 'number' ? raw.subtaskCount : 0,
+    completedSubtasks: typeof raw.completedSubtasks === 'number' ? raw.completedSubtasks : 0,
+    attachmentCount: typeof raw.attachmentCount === 'number' ? raw.attachmentCount : 0,
+    commentCount: typeof raw.commentCount === 'number' ? raw.commentCount : 0,
+    createdAt: raw.createdAt || raw.createTime || '',
+    updatedAt: raw.updatedAt || raw.updateTime || ''
   };
 }

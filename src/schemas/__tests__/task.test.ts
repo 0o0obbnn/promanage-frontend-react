@@ -16,12 +16,12 @@ describe('Task Zod Schema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('should validate a valid backend DTO task object with numbers', () => {
+  it('should validate a valid backend DTO task object with enum strings', () => {
     const rawDtoData = {
       id: 1,
       title: 'Test Task DTO',
-      status: 0, // TODO
-      priority: 2, // MEDIUM
+      status: 'TODO',
+      priority: 'MEDIUM',
       projectId: 101,
       createTime: '2026-06-15T00:00:00Z'
     };

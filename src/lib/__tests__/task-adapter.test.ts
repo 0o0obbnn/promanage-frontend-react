@@ -1,23 +1,25 @@
 import { describe, it, expect } from 'vitest';
 import { adaptBackendTask, normalizeTaskPayload } from '../task-adapter';
 import { TaskStatus, TaskPriority } from '@/types/task';
+import { taskDtoSchema } from '@/schemas/task';
 
 describe('Task Adapter', () => {
-  it('should map backend numbers to frontend status strings', () => {
+  it('should pass through backend string status/priority (backend emits enums)', () => {
     const rawTask = {
       id: 10,
       title: 'Refactor code',
-      status: 1, // IN_PROGRESS
-      priority: 3, // HIGH
+      status: 'IN_PROGRESS',
+      priority: 'HIGH',
       projectId: 202,
       createTime: '2026-06-15T00:00:00Z'
     };
-    const adapted = adaptBackendTask(rawTask);
+    const parsed = taskDtoSchema.parse(rawTask);
+    const adapted = adaptBackendTask(parsed);
     expect(adapted.status).toBe(TaskStatus.IN_PROGRESS);
     expect(adapted.priority).toBe(TaskPriority.HIGH);
   });
 
-  it('should normalize payload status to backend integer representation', () => {
+  it('should normalize payload status to backend integer (input side still int)', () => {
     const formData = {
       title: 'Fix issue',
       status: TaskStatus.DONE,
