@@ -9,8 +9,19 @@ import { TaskListView } from '../project/components/TaskListView';
 import { TaskKanbanView } from '../project/components/TaskKanbanView';
 import { TaskFilterBar } from '../project/components/TaskFilterBar';
 import { TaskDetailDrawer } from '../project/components/TaskDetailDrawer';
-import { TaskStatus } from '@/types/task';
+import { TaskStatus, TaskPriority } from '@/types/task';
 import { toast } from 'sonner';
+
+const TASK_STATUS_VALUES: readonly TaskStatus[] = Object.values(TaskStatus);
+const TASK_PRIORITY_VALUES: readonly TaskPriority[] = Object.values(TaskPriority);
+function pickStatus(v: string): TaskStatus | undefined {
+  for (const s of TASK_STATUS_VALUES) if (s === v) return s;
+  return undefined;
+}
+function pickPriority(v: string): TaskPriority | undefined {
+  for (const p of TASK_PRIORITY_VALUES) if (p === v) return p;
+  return undefined;
+}
 
 export const TaskWorkspace: React.FC = () => {
   const userInfo = useAuthStore(state => state.userInfo);
@@ -24,8 +35,8 @@ export const TaskWorkspace: React.FC = () => {
   const { data, isLoading } = useTasks(undefined, {
     assigneeId: userInfo?.id || undefined,
     keyword: keyword || undefined,
-    status: status !== 'ALL' ? (status as any) : undefined,
-    priority: priority !== 'ALL' ? (priority as any) : undefined,
+    status: pickStatus(status),
+    priority: pickPriority(priority),
   });
 
   const tasks = data?.list || [];
