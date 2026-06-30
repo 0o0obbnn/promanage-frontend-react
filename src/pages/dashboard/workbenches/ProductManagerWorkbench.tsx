@@ -91,6 +91,7 @@ export const ProductManagerWorkbench = () => {
   }
 
   const ensureAgentDemoMode = () => {
+    if (!aiDraftEnabled) return false
     if (agentStore.isAgentMockMode) return true
     showAgentDemoWarning()
     return false

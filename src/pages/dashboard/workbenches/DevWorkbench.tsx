@@ -82,6 +82,7 @@ export const DevWorkbench = () => {
   }
 
   const handleHeal = async (bug: DevTaskFlow['bugList'][number]) => {
+    if (!aiDraftEnabled) return
     if (!agentStore.isAgentMockMode) {
       showAgentDemoWarning()
       return
@@ -228,6 +229,7 @@ export const DevWorkbench = () => {
                                   <span className="text-xs font-mono text-rose-400">#{bug.id}</span>
                                   <span className="text-xs text-zinc-300 truncate max-w-[150px] sm:max-w-[300px]">{bug.title}</span>
                                 </div>
+                                {aiDraftEnabled && (
                                 <button
                                   onClick={() => handleHeal(bug)}
                                   disabled={isHealing}
@@ -240,6 +242,7 @@ export const DevWorkbench = () => {
                                   )}
                                   <span>AUTO HEAL · {locale === 'zh-CN' ? '智能自愈' : 'AUTO HEAL'}</span>
                                 </button>
+                                )}
                               </div>
                             )
                           })}

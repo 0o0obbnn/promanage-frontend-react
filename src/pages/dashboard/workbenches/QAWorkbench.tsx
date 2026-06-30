@@ -163,6 +163,7 @@ export const QAWorkbench = () => {
   }
 
   const handleDiagnose = async (pipe: { id: string; title: string }) => {
+    if (!aiDraftEnabled) return
     if (!agentStore.isAgentMockMode) {
       showAgentDemoWarning()
       return
@@ -420,6 +421,7 @@ export const QAWorkbench = () => {
                                 <span className="text-xs font-mono text-rose-400 shrink-0">#{pipe.id}</span>
                                 <span className="text-xs text-zinc-300 truncate">{pipe.title}</span>
                               </div>
+                              {aiDraftEnabled && (
                               <button
                                 onClick={() => handleDiagnose(pipe)}
                                 disabled={isDiagnosing}
@@ -432,6 +434,7 @@ export const QAWorkbench = () => {
                                 )}
                                 <span>{locale === 'zh-CN' ? '诊断分析' : 'DIAGNOSE'}</span>
                               </button>
+                              )}
                             </div>
                           )
                         })}

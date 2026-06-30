@@ -135,6 +135,7 @@ export const PMWorkbench = () => {
   }
 
   const sendToAgent = () => {
+    if (!aiDraftEnabled) return
     if (!agentInput.trim()) return
     agentStore.sendMessage(agentInput)
     setAgentInput('')
@@ -605,6 +606,7 @@ export const PMWorkbench = () => {
           </div>
         </div>
 
+        {aiDraftEnabled && (
         <div className="flex-1 flex items-center justify-center gap-2 w-full max-w-lg relative">
           <span className="absolute left-3.5 text-zinc-600 font-mono text-sm">/</span>
           <input
@@ -621,6 +623,7 @@ export const PMWorkbench = () => {
             ⌘K
           </span>
         </div>
+        )}
 
         <div className="flex items-center gap-2 shrink-0">
           <button className="flex items-center gap-1.5 py-1 px-2.5 rounded-lg border border-zinc-800 hover:border-indigo-500/30 hover:text-indigo-400 text-zinc-400 text-xs font-medium cursor-pointer transition-all bg-transparent">
