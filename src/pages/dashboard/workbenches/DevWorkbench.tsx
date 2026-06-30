@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { useAgentStore } from '@/stores/useAgentStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
+import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { getDevTaskFlow } from '@/api/modules/dashboard'
 import type { DevTaskFlow } from '@/types/dashboard'
 import { BentoCell } from '../components/BentoCell'
@@ -32,6 +33,7 @@ export const DevWorkbench = () => {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
 
+  const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
   const agentStore = useAgentStore()
   const workspaceStore = useWorkspaceStore()
 
@@ -218,7 +220,7 @@ export const DevWorkbench = () => {
                         </div>
                         <div className="space-y-2.5">
                           {devData.bugList.map((bug) => {
-                            const isHealing = agentStore.currentContext?.id === String(bug.id) && agentStore.copilotState === 'thinking'
+                            const isHealing = aiDraftEnabled && agentStore.currentContext?.id === String(bug.id) && agentStore.copilotState === 'thinking'
                             return (
                               <div key={bug.id} className="flex items-center justify-between gap-4 p-3 bg-zinc-950/40 border border-zinc-850 rounded-xl">
                                 <div className="flex items-center gap-2">
@@ -311,8 +313,12 @@ export const DevWorkbench = () => {
           <div className="text-zinc-500 font-mono text-xs">No dashboard data available...</div>
         </div>
       )}
-      <AIDraftOverlay />
-      <AIDraftButton />
+      {aiDraftEnabled && (
+        <>
+          <AIDraftOverlay />
+          <AIDraftButton />
+        </>
+      )}
     </div>
   )
 }

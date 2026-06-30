@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { useAgentStore } from '@/stores/useAgentStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
+import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { getQaLab } from '@/api/modules/dashboard'
 import type { QaLab } from '@/types/dashboard'
 import { BentoCell } from '../components/BentoCell'
@@ -34,6 +35,7 @@ export const QAWorkbench = () => {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
 
+  const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
   const agentStore = useAgentStore()
   const workspaceStore = useWorkspaceStore()
 
@@ -410,7 +412,7 @@ export const QAWorkbench = () => {
                       <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest block border-b border-zinc-805 pb-1.5">// TIMEOUT_PIPELINES_LOG</span>
                       <div className="space-y-3">
                         {pipelines.map((pipe) => {
-                          const isDiagnosing = diagnosingPipeId === pipe.id || (agentStore.currentContext?.id === pipe.id && agentStore.copilotState === 'thinking')
+                          const isDiagnosing = diagnosingPipeId === pipe.id || (aiDraftEnabled && agentStore.currentContext?.id === pipe.id && agentStore.copilotState === 'thinking')
                           return (
                             <div key={pipe.id} className="flex justify-between items-center gap-4 p-3 bg-zinc-950/40 border border-zinc-850 rounded-xl">
                               <div className="flex items-center gap-2 min-w-0">

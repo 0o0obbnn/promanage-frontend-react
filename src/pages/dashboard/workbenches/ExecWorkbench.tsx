@@ -14,7 +14,6 @@ import {
   Check,
   X
 } from 'lucide-react'
-import { useAgentStore } from '@/stores/useAgentStore'
 import { getExecPortfolio } from '@/api/modules/dashboard'
 import type { ExecPortfolio } from '@/types/dashboard'
 import { BentoCell } from '../components/BentoCell'

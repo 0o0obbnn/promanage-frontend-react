@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { useAgentStore } from '@/stores/useAgentStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
+import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { changeApi } from '@/api/modules/change'
 import { BentoCell } from '../components/BentoCell'
 import { MetricValue } from '../components/MetricValue'
@@ -35,6 +36,7 @@ export const PMWorkbench = () => {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
 
+  const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
   const agentStore = useAgentStore()
   const workspaceStore = useWorkspaceStore()
 
@@ -634,8 +636,12 @@ export const PMWorkbench = () => {
         </div>
       </div>
 
-      <AIDraftOverlay />
-      <AIDraftButton />
+      {aiDraftEnabled && (
+        <>
+          <AIDraftOverlay />
+          <AIDraftButton />
+        </>
+      )}
     </div>
   )
 }

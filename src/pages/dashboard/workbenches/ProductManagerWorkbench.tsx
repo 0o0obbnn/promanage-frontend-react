@@ -23,6 +23,7 @@ import {
   Loader2
 } from 'lucide-react'
 import { useAgentStore } from '@/stores/useAgentStore'
+import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { getPmFeedbackAggregate } from '@/api/modules/dashboard'
 import type { PmFeedbackAggregate } from '@/types/dashboard'
@@ -36,6 +37,7 @@ export const ProductManagerWorkbench = () => {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
 
+  const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
   const agentStore = useAgentStore()
   const userInfo = useAuthStore((state) => state.userInfo)
 
@@ -218,7 +220,8 @@ export const ProductManagerWorkbench = () => {
             </div>
           </header>
 
-          {/* AI Morning Brief Banner */}
+          {/* AI Morning Brief Banner (gated by AI_DRAFT flag) */}
+          {aiDraftEnabled && (
           <section className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 bg-indigo-500/5 border border-indigo-500/20 rounded-2xl gap-4">
             <div className="flex gap-3 items-start">
               <span className="p-2 bg-indigo-500/15 border border-indigo-500/20 rounded-full text-indigo-400 shrink-0">
@@ -241,6 +244,7 @@ export const ProductManagerWorkbench = () => {
               <span className="text-[10px] font-mono border border-indigo-500/30 text-indigo-400 bg-indigo-500/10 py-1 px-2 rounded font-semibold">Insight Engine</span>
             </div>
           </section>
+          )}
 
           {/* Symmetrical columns */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -256,7 +260,7 @@ export const ProductManagerWorkbench = () => {
                 }
               >
                 <div className="space-y-3.5 mt-2">
-                  {agentStore.antiPatterns.map((item) => (
+                  {(aiDraftEnabled ? agentStore.antiPatterns : []).map((item) => (
                     <div key={item.id} className="p-4 bg-zinc-950/40 border border-zinc-850 rounded-xl space-y-1.5">
                       <div className="flex items-center gap-2">
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.severity === 'Red' ? 'bg-rose-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]'}`} />
@@ -502,8 +506,12 @@ export const ProductManagerWorkbench = () => {
           <div className="text-zinc-500 font-mono text-xs">No product manager data available...</div>
         </div>
       )}
-      <AIDraftOverlay />
-      <AIDraftButton />
+      {aiDraftEnabled && (
+        <>
+          <AIDraftOverlay />
+          <AIDraftButton />
+        </>
+      )}
     </div>
   )
 }
