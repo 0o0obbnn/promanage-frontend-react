@@ -1,15 +1,28 @@
 /**
  * Zod schemas for auth types — boundary validation.
  *
- * Canonical frontend role union. Only roles with a real UI surface + permission mapping.
+ * 前端 UserRole 的唯一来源(canonical source)。
+ * 所有消费者应从本文件导入 UserRole;types/global.ts 仅 re-export 保持兼容。
+ * Only roles with a real UI surface + permission mapping.
  * Deleted: VIEWER (ghost), TESTER (duplicate of QA).
  * Backend roleCode ("ROLE_*") is normalized to this set by lib/role-adapter.ts.
+ * 画像轴:仅用于"默认工作台视图",不参与权限 gating(gating 走 permission 串)。
  */
 import { z } from 'zod'
-import { UserRole } from '@/types/global'
 
-export const UserRoleSchema = z.nativeEnum(UserRole)
-export type { UserRole } from '@/types/global'
+export const UserRoleSchema = z.enum([
+  'SUPER_ADMIN',
+  'PROJECT_MANAGER',
+  'EXECUTIVE',
+  'PRODUCT_MANAGER',
+  'DEVELOPER',
+  'QA',
+  'EXTERNAL_VENDOR',
+  'EXTERNAL_AUDITOR',
+  'EXTERNAL_CUSTOMER',
+])
+
+export type UserRole = z.infer<typeof UserRoleSchema>
 
 export const RoleInfoSchema = z.object({
   id: z.number(),

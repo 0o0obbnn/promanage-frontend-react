@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useScopeStore } from '../useScopeStore'
 import { useAuthStore } from '../useAuthStore'
-import { UserRole } from '@/types/global'
+import type { UserInfo } from '@/schemas/auth'
 
 // vi.mock 会被提升,工厂内不能引用外部变量,用 vi.hoisted 共享。
 const { adminUser, state } = vi.hoisted(() => {
-  const adminUser = {
+  const adminUser: UserInfo = {
     id: 1,
     username: 'admin',
     email: 'admin@example.com',
@@ -16,7 +16,7 @@ const { adminUser, state } = vi.hoisted(() => {
   }
   return {
     adminUser,
-    state: { userInfo: adminUser as any }
+    state: { userInfo: adminUser }
   }
 })
 
@@ -44,9 +44,9 @@ describe('useScopeStore', () => {
 
   it('should set previewRole if user is SUPER_ADMIN', () => {
     const scope = useScopeStore.getState()
-    scope.enterPreview(UserRole.DEVELOPER)
+    scope.enterPreview('DEVELOPER')
 
-    expect(useScopeStore.getState().previewRole).toBe(UserRole.DEVELOPER)
+    expect(useScopeStore.getState().previewRole).toBe('DEVELOPER')
     expect(useScopeStore.getState().isPreviewing()).toBe(true)
   })
 
@@ -58,7 +58,7 @@ describe('useScopeStore', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 
     const scope = useScopeStore.getState()
-    scope.enterPreview(UserRole.PROJECT_MANAGER)
+    scope.enterPreview('PROJECT_MANAGER')
 
     expect(useScopeStore.getState().previewRole).toBeNull()
     expect(warnSpy).toHaveBeenCalledWith('[useScopeStore] Only SUPER_ADMIN can enter preview mode')
@@ -66,7 +66,7 @@ describe('useScopeStore', () => {
 
   it('should exit preview mode', () => {
     const scope = useScopeStore.getState()
-    scope.enterPreview(UserRole.DEVELOPER)
+    scope.enterPreview('DEVELOPER')
     scope.exitPreview()
 
     expect(useScopeStore.getState().previewRole).toBeNull()
@@ -78,7 +78,7 @@ describe('useScopeStore', () => {
     for (let i = 0; i < 250; i++) {
       scope.pushAudit({
         traceId: `id-${i}`,
-        role: UserRole.SUPER_ADMIN,
+        role: 'SUPER_ADMIN',
         scope: 'test',
         action: 'test',
         timestamp: new Date().toISOString()

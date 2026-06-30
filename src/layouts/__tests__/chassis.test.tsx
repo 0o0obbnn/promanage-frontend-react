@@ -6,7 +6,6 @@ import { RoleSidebar } from '../chassis/RoleSidebar'
 import { TopBar } from '../chassis/TopBar'
 import { AppShell } from '../chassis/AppShell'
 import { useAuthStore } from '@/stores/useAuthStore'
-import { UserRole } from '@/types/global'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 // Mock useMenuItems hook
@@ -92,7 +91,7 @@ describe('Chassis Layout Components', () => {
 
   describe('TopBar', () => {
     const defaultProps = {
-      role: UserRole.DEVELOPER,
+      role: 'DEVELOPER',
       showSearch: true,
       enableCmdk: true,
       notificationCount: 12,

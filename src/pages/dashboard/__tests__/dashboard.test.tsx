@@ -4,7 +4,7 @@ import { render, screen, act } from '@testing-library/react'
 import { Dashboard } from '../index'
 import { useScopeStore } from '@/stores/useScopeStore'
 import { useAuthStore } from '@/stores/useAuthStore'
-import { UserRole } from '@/types/global'
+import type { UserRole } from '@/types/global'
 
 // Mock the workbenches to isolate the dispatcher routing logic
 vi.mock('../workbenches/PMWorkbench', () => ({
@@ -57,67 +57,67 @@ describe('Dashboard Workbench Dispatcher', () => {
   }
 
   it('should render PMWorkbench when role is PROJECT_MANAGER', async () => {
-    mockUserInfo(UserRole.PROJECT_MANAGER)
+    mockUserInfo('PROJECT_MANAGER')
     render(<Dashboard />)
     expect(await screen.findByText('PM Workbench')).toBeInTheDocument()
   })
 
   it('should render DevWorkbench when role is DEVELOPER', async () => {
-    mockUserInfo(UserRole.DEVELOPER)
+    mockUserInfo('DEVELOPER')
     render(<Dashboard />)
     expect(await screen.findByText('Developer Workbench')).toBeInTheDocument()
   })
 
   it('should render QAWorkbench when role is QA', async () => {
-    mockUserInfo(UserRole.QA)
+    mockUserInfo('QA')
     render(<Dashboard />)
     expect(await screen.findByText('QA Workbench')).toBeInTheDocument()
   })
 
   it('should render ExecWorkbench when role is EXECUTIVE', async () => {
-    mockUserInfo(UserRole.EXECUTIVE)
+    mockUserInfo('EXECUTIVE')
     render(<Dashboard />)
     expect(await screen.findByText('Executive Workbench')).toBeInTheDocument()
   })
 
   it('should render ProductManagerWorkbench when role is PRODUCT_MANAGER', async () => {
-    mockUserInfo(UserRole.PRODUCT_MANAGER)
+    mockUserInfo('PRODUCT_MANAGER')
     render(<Dashboard />)
     expect(await screen.findByText('Product Manager Workbench')).toBeInTheDocument()
   })
 
   it('should render ExtAuditorWorkbench when role is EXTERNAL_AUDITOR', async () => {
-    mockUserInfo(UserRole.EXTERNAL_AUDITOR)
+    mockUserInfo('EXTERNAL_AUDITOR')
     render(<Dashboard />)
     expect(await screen.findByText('External Auditor Workbench')).toBeInTheDocument()
   })
 
   it('should render ExtCustomerWorkbench when role is EXTERNAL_CUSTOMER', async () => {
-    mockUserInfo(UserRole.EXTERNAL_CUSTOMER)
+    mockUserInfo('EXTERNAL_CUSTOMER')
     render(<Dashboard />)
     expect(await screen.findByText('External Customer Workbench')).toBeInTheDocument()
   })
 
   it('should render ExtVendorWorkbench when role is EXTERNAL_VENDOR', async () => {
-    mockUserInfo(UserRole.EXTERNAL_VENDOR)
+    mockUserInfo('EXTERNAL_VENDOR')
     render(<Dashboard />)
     expect(await screen.findByText('External Vendor Workbench')).toBeInTheDocument()
   })
 
   it('should render AdminWorkbench when role is SUPER_ADMIN', async () => {
-    mockUserInfo(UserRole.SUPER_ADMIN)
+    mockUserInfo('SUPER_ADMIN')
     render(<Dashboard />)
     expect(await screen.findByText('System Admin Workbench')).toBeInTheDocument()
     expect(screen.queryByText('Product Manager Workbench')).not.toBeInTheDocument()
   })
 
   it('should ignore previewRole in the daily dashboard dispatcher', async () => {
-    mockUserInfo(UserRole.DEVELOPER)
+    mockUserInfo('DEVELOPER')
     render(<Dashboard />)
     expect(await screen.findByText('Developer Workbench')).toBeInTheDocument()
 
     act(() => {
-      useScopeStore.setState({ previewRole: UserRole.PROJECT_MANAGER })
+      useScopeStore.setState({ previewRole: 'PROJECT_MANAGER' })
     })
     expect(screen.getByText('Developer Workbench')).toBeInTheDocument()
     expect(screen.queryByText('PM Workbench')).not.toBeInTheDocument()

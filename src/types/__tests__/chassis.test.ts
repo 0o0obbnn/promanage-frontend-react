@@ -1,6 +1,6 @@
 /**
  * chassis 类型单元测试
- * @see docs/05-design/specs/2026-05-22-multi-role-product-uiux-plan.md 附录 E §0
+ * @see ../docs/history/vue-frontend/archive/合并来源/2026-06-18-设计规格/2026-05-22-multi-role-product-uiux-plan.md 附录 E §0
  */
 import { describe, it, expect } from 'vitest'
 import type {
@@ -11,7 +11,6 @@ import type {
   BreadcrumbCrumb,
   AuditEntry,
 } from '../chassis'
-import { UserRole } from '../global'
 
 describe('chassis 类型', () => {
   describe('ThemeMode', () => {
@@ -76,7 +75,7 @@ describe('chassis 类型', () => {
         ],
       }
       expect(item.children).toHaveLength(1)
-      expect(item.children![0].key).toBe('child')
+      expect(item.children?.[0]?.key).toBe('child')
     })
 
     it('包含 meta with roles', () => {
@@ -84,11 +83,11 @@ describe('chassis 类型', () => {
         key: 'exec',
         label: 'Exec',
         meta: {
-          roles: [UserRole.EXECUTIVE],
+          roles: ['EXECUTIVE'],
           auditTag: 'exec.dashboard',
         },
       }
-      expect(item.meta?.roles).toContain(UserRole.EXECUTIVE)
+      expect(item.meta?.roles).toContain('EXECUTIVE')
       expect(item.meta?.auditTag).toBe('exec.dashboard')
     })
   })
@@ -113,10 +112,10 @@ describe('chassis 类型', () => {
         shortcut: 'g p',
         icon: 'AppstoreOutlined',
         perform: () => {},
-        visible: (role) => role !== UserRole.EXTERNAL_CUSTOMER,
+        visible: (role) => role !== 'EXTERNAL_CUSTOMER',
       }
       expect(action.shortcut).toBe('g p')
-      expect(action.visible!(UserRole.DEVELOPER)).toBe(true)
+      expect(action.visible?.('DEVELOPER')).toBe(true)
     })
 
     it('perform 可以返回 Promise', async () => {
@@ -149,19 +148,19 @@ describe('chassis 类型', () => {
     it('包含必需字段', () => {
       const entry: AuditEntry = {
         traceId: '123e4567-e89b-12d3-a456-426614174000',
-        role: UserRole.EXECUTIVE,
+        role: 'EXECUTIVE',
         scope: 'risk-approval',
         action: 'write',
         timestamp: '2026-05-22T10:00:00.000Z',
       }
-      expect(entry.role).toBe(UserRole.EXECUTIVE)
+      expect(entry.role).toBe('EXECUTIVE')
       expect(entry.action).toBe('write')
     })
 
     it('包含可选字段', () => {
       const entry: AuditEntry = {
         traceId: '123e4567-e89b-12d3-a456-426614174000',
-        role: UserRole.QA,
+        role: 'QA',
         scope: 'test-matrix',
         action: 'read',
         timestamp: '2026-05-22T10:00:00.000Z',

@@ -3,26 +3,11 @@
  */
 
 /**
- * 用户角色枚举
- *
- * Only roles with a real UI surface + permission mapping.
- * Deleted: VIEWER (ghost role), TESTER (duplicate of QA).
- * For Zod-validated version, see schemas/auth.ts.
- * For role normalization (backend roleCode → this set), see lib/role-adapter.ts.
+ * UserRole 从 schemas/auth 唯一导入(canonical source)。
+ * 此处 re-export 保持历史导入路径 `@/types/global` 向后兼容。
+ * 画像轴:仅用于默认工作台视图,不参与 gating。
  */
-export const UserRole = {
-  SUPER_ADMIN: 'SUPER_ADMIN',
-  PROJECT_MANAGER: 'PROJECT_MANAGER',
-  EXECUTIVE: 'EXECUTIVE',
-  PRODUCT_MANAGER: 'PRODUCT_MANAGER',
-  DEVELOPER: 'DEVELOPER',
-  QA: 'QA',
-  EXTERNAL_VENDOR: 'EXTERNAL_VENDOR',
-  EXTERNAL_AUDITOR: 'EXTERNAL_AUDITOR',
-  EXTERNAL_CUSTOMER: 'EXTERNAL_CUSTOMER',
-} as const
-
-export type UserRole = typeof UserRole[keyof typeof UserRole]
+export type { UserRole } from '@/schemas/auth'
 
 /**
  * 用户角色信息
