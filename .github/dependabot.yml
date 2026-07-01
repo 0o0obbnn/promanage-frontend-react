@@ -1,0 +1,18 @@
+# Dependabot 前端依赖安全更新配置（G11 依赖扫描门禁）
+# 文档：docs/current/07-standards/CI门禁规格.md G11
+
+version: 2
+
+updates:
+  # React 前端 npm 依赖
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "frontend"
+    commit-message:
+      prefix: "deps(frontend)"
