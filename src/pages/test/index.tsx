@@ -47,6 +47,7 @@ import { TestPlanFormModal } from './components/TestPlanFormModal'
 import { BugList } from './bugs'
 import { toast } from 'sonner'
 import { AuthImage } from '@/components/common/AuthImage'
+import { Can } from '@/components/common/Can'
 
 const FILTER_TYPE_MAP: Record<string, TestCaseType | 'ALL'> = {
   'ALL': 'ALL',
@@ -662,13 +663,17 @@ ${schemes.map(s => `
               {selectedCaseIds.length > 0 && (
                 <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-lg text-xs animate-in fade-in duration-200">
                   <span className="text-zinc-400">已选 {selectedCaseIds.length} 项:</span>
-                  <button onClick={handleBatchCopy} className="text-indigo-400 hover:text-indigo-300 font-semibold">
-                    批量复制
-                  </button>
+                  <Can permission="testcase:create" fallback={<span className="text-zinc-600">无权限</span>}>
+                    <button onClick={handleBatchCopy} className="text-indigo-400 hover:text-indigo-300 font-semibold">
+                      批量复制
+                    </button>
+                  </Can>
                   <span className="text-zinc-700">|</span>
-                  <button onClick={handleBatchDelete} className="text-rose-400 hover:text-rose-300 font-semibold">
-                    批量删除
-                  </button>
+                  <Can permission="testcase:delete" fallback={<span className="text-zinc-600">无权限</span>}>
+                    <button onClick={handleBatchDelete} className="text-rose-400 hover:text-rose-300 font-semibold">
+                      批量删除
+                    </button>
+                  </Can>
                 </div>
               )}
 
@@ -681,14 +686,16 @@ ${schemes.map(s => `
                   onChange={handleImportFileChange}
                   className="hidden"
                 />
-                <Button
-                  variant="outline"
-                  onClick={() => document.getElementById('csv-import')?.click()}
-                  className="bg-zinc-900/40 hover:bg-zinc-900 border-zinc-800 hover:border-zinc-700 text-zinc-300 text-sm flex items-center gap-1.5 rounded-lg"
-                >
-                  <Upload className="w-4 h-4" />
-                  导入用例
-                </Button>
+                <Can permission="testcase:create" fallback={null}>
+                  <Button
+                    variant="outline"
+                    onClick={() => document.getElementById('csv-import')?.click()}
+                    className="bg-zinc-900/40 hover:bg-zinc-900 border-zinc-800 hover:border-zinc-700 text-zinc-300 text-sm flex items-center gap-1.5 rounded-lg"
+                  >
+                    <Upload className="w-4 h-4" />
+                    导入用例
+                  </Button>
+                </Can>
               </div>
 
               <Button
@@ -700,16 +707,18 @@ ${schemes.map(s => `
                 导出用例
               </Button>
 
-              <Button
-                onClick={() => {
-                  setSelectedCaseForEdit(undefined)
-                  setCaseFormOpen(true)
-                }}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 text-sm flex items-center gap-1 rounded-lg"
-              >
-                <Plus className="w-4 h-4" />
-                新建用例
-              </Button>
+              <Can permission="testcase:create" fallback={null}>
+                <Button
+                  onClick={() => {
+                    setSelectedCaseForEdit(undefined)
+                    setCaseFormOpen(true)
+                  }}
+                  className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 text-sm flex items-center gap-1 rounded-lg"
+                >
+                  <Plus className="w-4 h-4" />
+                  新建用例
+                </Button>
+              </Can>
             </div>
 
           </div>
@@ -855,43 +864,51 @@ ${schemes.map(s => `
                             {tc.assignee?.name ?? '-'}
                           </td>
                           <td className="py-3.5 px-4 text-right space-x-1.5" onClick={(e) => e.stopPropagation()}>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => handleExecute(e, tc)}
-                              className="h-8 px-2.5 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-950/30 rounded-md text-xs"
-                            >
-                              <Play className="w-3.5 h-3.5 mr-0.5 fill-indigo-400/20" />
-                              执行
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => handleEditCase(e, tc)}
-                              className="h-8 px-2.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-md text-xs"
-                            >
-                              编辑
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => handleCopyCase(e, tc.id)}
-                              className="h-8 w-8 p-0 text-zinc-500 hover:text-zinc-300 rounded-md flex items-center justify-center"
-                            >
-                              <Copy className="w-3.5 h-3.5" />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => handleDeleteCase(e, tc.id)}
-                              className="h-8 w-8 p-0 text-zinc-500 hover:text-rose-400 rounded-md flex items-center justify-center"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
+                            <Can permission="testcase:execute" fallback={null}>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => handleExecute(e, tc)}
+                                className="h-8 px-2.5 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-950/30 rounded-md text-xs"
+                              >
+                                <Play className="w-3.5 h-3.5 mr-0.5 fill-indigo-400/20" />
+                                执行
+                              </Button>
+                            </Can>
+                            <Can permission="testcase:update" fallback={null}>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => handleEditCase(e, tc)}
+                                className="h-8 px-2.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-md text-xs"
+                              >
+                                编辑
+                              </Button>
+                            </Can>
+                            <Can permission="testcase:create" fallback={null}>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => handleCopyCase(e, tc.id)}
+                                className="h-8 w-8 p-0 text-zinc-500 hover:text-zinc-300 rounded-md flex items-center justify-center"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </Button>
+                            </Can>
+                            <Can permission="testcase:delete" fallback={null}>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => handleDeleteCase(e, tc.id)}
+                                className="h-8 w-8 p-0 text-zinc-500 hover:text-rose-400 rounded-md flex items-center justify-center"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </Can>
                           </td>
                         </tr>
                       )
@@ -953,7 +970,7 @@ ${schemes.map(s => `
                         </span>
                       </div>
                       
-                      {/* Plan actions dropdown mock or simple buttons */}
+                      {/* Plan edit/delete actions */}
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
                           onClick={(e) => handleEditPlan(e, plan)}

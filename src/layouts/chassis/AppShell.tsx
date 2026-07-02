@@ -39,7 +39,7 @@ export const AppShell = ({
 
   // Determine resolved theme
   const resolvedTheme: 'dark' | 'light' = theme !== 'auto'
-    ? (theme as 'dark' | 'light')
+    ? theme
     : (effectiveRole.startsWith('EXTERNAL_') ? 'light' : 'dark')
 
   // Initialize theme on mount

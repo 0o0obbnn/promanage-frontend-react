@@ -1,7 +1,12 @@
 import { create } from 'zustand'
 
 export type LocaleType = 'zh-CN' | 'en-US'
+const VALID_LOCALES: readonly LocaleType[] = ['zh-CN', 'en-US']
 const LOCALE_STORAGE_KEY = 'promanage-locale'
+
+function isLocale(value: string): value is LocaleType {
+  return VALID_LOCALES.some((l) => l === value)
+}
 
 interface LocaleState {
   locale: LocaleType
@@ -16,8 +21,8 @@ export const useLocaleStore = create<LocaleState>((set) => ({
     set({ locale: newLocale })
   },
   initLocale: () => {
-    const saved = localStorage.getItem(LOCALE_STORAGE_KEY) as LocaleType | null
-    if (saved && ['zh-CN', 'en-US'].includes(saved)) {
+    const saved = localStorage.getItem(LOCALE_STORAGE_KEY)
+    if (saved && isLocale(saved)) {
       set({ locale: saved })
     } else {
       const navLang = navigator.language

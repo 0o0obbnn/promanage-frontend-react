@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { z } from 'zod'
 import { projectApi } from '@/api/modules/project'
 import type { Project, ProjectDetail, ProjectQueryParams, CreateProjectRequest, UpdateProjectRequest, ProjectMember } from '@/types/project'
 import {
@@ -15,17 +14,8 @@ import {
   toDomainProjectMember,
   toDomainProjectStatistics,
 } from '@/lib/project-adapter'
+import { PageResultSchema } from '@/lib/pagination'
 import type { PageResult } from '@/types/global'
-
-// Validation envelope helper
-const PageResultSchema = <T extends z.ZodTypeAny>(itemSchema: T) =>
-  z.object({
-    list: z.array(itemSchema),
-    total: z.number(),
-    page: z.number().optional().default(1),
-    pageSize: z.number().optional().default(10),
-    totalPages: z.number().optional().default(1),
-  })
 
 /**
  * Query hook for projects list

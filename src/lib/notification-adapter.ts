@@ -2,11 +2,30 @@ import { NotificationType, NotificationPriority } from '@/types/notification'
 import type { Notification, NotificationSettings, NotificationRule } from '@/types/notification'
 import type { NotificationDto, NotificationSettingsDto, NotificationRuleDto } from '@/schemas/notification'
 
+const NOTIFICATION_TYPE_VALUES: readonly NotificationType[] = Object.values(NotificationType)
+const NOTIFICATION_PRIORITY_VALUES: readonly NotificationPriority[] = Object.values(NotificationPriority)
+
+function isNotificationType(value: string): value is NotificationType {
+  return NOTIFICATION_TYPE_VALUES.some((t) => t === value)
+}
+
+function isNotificationPriority(value: string): value is NotificationPriority {
+  return NOTIFICATION_PRIORITY_VALUES.some((p) => p === value)
+}
+
+function toNotificationType(value: unknown): NotificationType {
+  return typeof value === 'string' && isNotificationType(value) ? value : NotificationType.SYSTEM
+}
+
+function toNotificationPriority(value: unknown): NotificationPriority {
+  return typeof value === 'string' && isNotificationPriority(value) ? value : NotificationPriority.NORMAL
+}
+
 export function adaptNotification(dto: NotificationDto): Notification {
   return {
     id: dto.id,
-    type: (dto.type as NotificationType) || NotificationType.SYSTEM,
-    priority: (dto.priority as NotificationPriority) || NotificationPriority.NORMAL,
+    type: toNotificationType(dto.type),
+    priority: toNotificationPriority(dto.priority),
     title: dto.title,
     content: dto.content,
     isRead: dto.isRead ?? dto.is_read ?? false,
@@ -20,17 +39,37 @@ export function adaptNotification(dto: NotificationDto): Notification {
 }
 
 export function adaptNotificationSettings(dto: NotificationSettingsDto): NotificationSettings {
-  const types: Record<string, boolean> = {}
+  const types: { [key in NotificationType]?: boolean } = {}
   if (dto.types) {
     Object.entries(dto.types).forEach(([key, val]) => {
-      types[key] = val
+      if (isNotificationType(key)) {
+        types[key] = val
+      }
     })
   }
   return {
     emailEnabled: dto.emailEnabled ?? dto.email_enabled ?? false,
     pushEnabled: dto.pushEnabled ?? dto.push_enabled ?? false,
-    types: types as Record<NotificationType, boolean>
+    types
   }
+}
+
+type RuleField = 'priority' | 'type' | 'projectName'
+type RuleOperator = 'EQUALS' | 'CONTAINS'
+const RULE_FIELDS: readonly RuleField[] = ['priority', 'type', 'projectName']
+const RULE_OPERATORS: readonly RuleOperator[] = ['EQUALS', 'CONTAINS']
+
+function isRuleField(value: string): value is RuleField {
+  return RULE_FIELDS.some((f) => f === value)
+}
+function isRuleOperator(value: string): value is RuleOperator {
+  return RULE_OPERATORS.some((o) => o === value)
+}
+function toRuleField(value: string): RuleField {
+  return isRuleField(value) ? value : 'type'
+}
+function toRuleOperator(value: string): RuleOperator {
+  return isRuleOperator(value) ? value : 'EQUALS'
 }
 
 export function adaptNotificationRule(dto: NotificationRuleDto): NotificationRule {
@@ -51,8 +90,8 @@ export function adaptNotificationRule(dto: NotificationRuleDto): NotificationRul
     id: String(dto.id),
     name: dto.name ?? dto.eventType ?? dto.event_type ?? '未命名规则',
     trigger: dto.trigger ? {
-      field: dto.trigger.field as 'priority' | 'type' | 'projectName',
-      operator: dto.trigger.operator as 'EQUALS' | 'CONTAINS',
+      field: toRuleField(dto.trigger.field),
+      operator: toRuleOperator(dto.trigger.operator),
       value: dto.trigger.value
     } : {
       field: 'type',

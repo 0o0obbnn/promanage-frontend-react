@@ -13,6 +13,8 @@ const getTranslation = (key: string): string => {
   let current: unknown = zhCN;
   for (const part of parts) {
     if (current && typeof current === 'object' && part in current) {
+      // 已守卫为对象;按记录取键。
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       current = (current as Record<string, unknown>)[part];
     } else {
       return key;

@@ -2,7 +2,7 @@
 
 This file guides Claude Code (and the team) when working in `promanage-frontend-react`.
 
-> This is the **React rewrite** of `../promanage-frontend` (Vue 3 + ant-design-vue). The rewrite has already ported most of the old skeleton — **including several of the old version's worst designs** (see "Ported debt" below). The full audit, with `file:line` evidence and a phased roadmap, is in **`docs/ARCHITECTURE-REVIEW.md`** — read it before large changes.
+> This is the **active React frontend**. The legacy Vue 3 + ant-design-vue frontend is at `../promanage-frontend` (kept for feature reference only). The rewrite has already ported most of the old skeleton — **including several of the old version's worst designs** (see "Ported debt" below). The full audit, with `file:line` evidence and a phased roadmap, is in **`docs/ARCHITECTURE-REVIEW.md`** — read it before large changes.
 > Communicate with the user in **Chinese (中文)**.
 
 ## Commands

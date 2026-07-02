@@ -126,9 +126,20 @@ export function getAuditLogDetail(logId: number) {
   return get<AuditLogDetail>(`/api/v1/admin/audit-logs/${logId}`)
 }
 
+
+export function addOrganizationMember(orgId: number, data: { userId: number; roleCode: string }) {
+  return post(`/api/v1/organizations/${orgId}/members`, data)
+}
+
+export function removeOrganizationMember(orgId: number, userId: number) {
+  return del(`/api/v1/organizations/${orgId}/members/${userId}`)
+}
+
 export const systemApi = {
   getOrganizationMembers,
   updateOrganizationMemberStatus,
+  addOrganizationMember,
+  removeOrganizationMember,
   getRoleList,
   getRolePermissions,
   updateRolePermissions,
@@ -137,7 +148,7 @@ export const systemApi = {
   updatePolicy,
   updatePolicyStatus,
   getAuditLogs,
-  getAuditLogDetail
+  getAuditLogDetail,
 }
 
 export default systemApi

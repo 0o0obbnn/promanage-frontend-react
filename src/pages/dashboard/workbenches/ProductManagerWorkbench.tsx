@@ -22,7 +22,7 @@ import {
   X,
   Loader2
 } from 'lucide-react'
-import { useAgentStore } from '@/stores/useAgentStore'
+import { useCopilotStore } from '@/stores/useCopilotStore'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { getPmFeedbackAggregate } from '@/api/modules/dashboard'
@@ -38,7 +38,7 @@ export const ProductManagerWorkbench = () => {
   const locale = i18n.language
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
-  const agentStore = useAgentStore()
+  const agentStore = useCopilotStore()
   const userInfo = useAuthStore((state) => state.userInfo)
 
   const [loading, setLoading] = useState(true)
@@ -102,7 +102,7 @@ export const ProductManagerWorkbench = () => {
     setRefreshingBrief(true)
     try {
       await new Promise((resolve) => setTimeout(resolve, 800))
-      useAgentStore.setState({
+      useCopilotStore.setState({
         dailyPulseBrief:
           'Demo 模式：简报已基于模拟数据刷新。今天项目整体健康度为 96%，AI 在前端沙箱内演示回归 a11y 对比度用例。'
       })
@@ -149,7 +149,7 @@ export const ProductManagerWorkbench = () => {
           ? `Demo 模式：正在为主题 [${topic}] 准备 AI 需求拆解`
           : `Demo: Preparing AI requirement split for [${topic}]`
       )
-      await agentStore.triggerRequirementSplit(topic, `需求分解: ${topic}`)
+      await agentStore.runRequirementSplit(topic, `需求分解: ${topic}`)
     } catch (error) {
       showAgentDemoWarning(error)
     }
@@ -159,7 +159,7 @@ export const ProductManagerWorkbench = () => {
     if (!ensureAgentDemoMode()) return
     try {
       toast.info(locale === 'zh-CN' ? 'Demo 模式：正在生成周报草稿预览' : 'Demo: Generating weekly report draft...')
-      await agentStore.triggerWeeklyReport()
+      await agentStore.runWeeklyReport()
     } catch (error) {
       showAgentDemoWarning(error)
     }
@@ -169,7 +169,7 @@ export const ProductManagerWorkbench = () => {
     if (!ensureAgentDemoMode()) return
     try {
       toast.info(locale === 'zh-CN' ? 'Demo 模式：正在请求 CPM 甘特关键路径排期预览' : 'Demo: Requesting CPM simulation...')
-      await agentStore.triggerWhatIfSimulation('what-if-sim', '核心支付接口延期模拟')
+      await agentStore.runWhatIfSimulation('what-if-sim', '核心支付接口延期模拟')
     } catch (error) {
       showAgentDemoWarning(error)
     }

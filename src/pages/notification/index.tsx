@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState } from 'react'
 import {
   Bell,
   Mail,
@@ -15,15 +15,10 @@ import {
   Calendar,
   Settings,
   Sliders,
-  Play,
   FileCheck,
-  AlertCircle,
   Loader2,
-  Lock,
-  ArrowRight,
   ShieldCheck,
-  XCircle,
-  RefreshSlide
+  XCircle
 } from 'lucide-react'
 import {
   useNotifications,
@@ -46,8 +41,9 @@ import {
   useBatchArchiveInboxItems
 } from '@/hooks/useInbox'
 import { NotificationType, NotificationPriority } from '@/types/notification'
-import type { InboxItem, ApprovalItem } from '@/api/modules/inbox'
+import type { ApprovalItem } from '@/api/modules/inbox'
 import { Button } from '@/components/ui/button'
+import { Can } from '@/components/common/Can'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -217,24 +213,28 @@ export function NotificationsPage() {
         {/* Global actions */}
         {activeTab === 'notifications' && notificationsData && notificationsData.list.length > 0 && (
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => markAllReadMutation.mutate()}
-              className="text-xs border-zinc-800 hover:border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-300"
-            >
-              <Check className="w-3.5 h-3.5 mr-1" />
-              全部标为已读
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => clearReadMutation.mutate()}
-              className="text-xs border-zinc-800 hover:border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
-            >
-              <Trash2 className="w-3.5 h-3.5 mr-1" />
-              清除已读
-            </Button>
+            <Can permission="notification:update" fallback={null}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => markAllReadMutation.mutate()}
+                className="text-xs border-zinc-800 hover:border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-300"
+              >
+                <Check className="w-3.5 h-3.5 mr-1" />
+                全部标为已读
+              </Button>
+            </Can>
+            <Can permission="notification:delete" fallback={null}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => clearReadMutation.mutate()}
+                className="text-xs border-zinc-800 hover:border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
+              >
+                <Trash2 className="w-3.5 h-3.5 mr-1" />
+                清除已读
+              </Button>
+            </Can>
           </div>
         )}
       </div>
@@ -336,10 +336,10 @@ export function NotificationsPage() {
               >
                 全部
               </button>
-              {(Object.keys(NotificationType) as Array<keyof typeof NotificationType>).map((k) => (
+              {Object.values(NotificationType).map((k) => (
                 <button
                   key={k}
-                  onClick={() => setNotiFilterType(NotificationType[k])}
+                  onClick={() => setNotiFilterType(k)}
                   className={`px-2.5 py-1 rounded cursor-pointer ${
                     notiFilterType === NotificationType[k] ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
                   }`}
@@ -417,13 +417,15 @@ export function NotificationsPage() {
                           <Check className="w-3.5 h-3.5" />
                         </button>
                       )}
-                      <button
-                        onClick={() => deleteNotiMutation.mutate(item.id)}
-                        className="w-7 h-7 bg-zinc-900 hover:bg-zinc-850/80 border border-zinc-800 rounded flex items-center justify-center text-zinc-500 hover:text-pink-400 transition-colors"
-                        title="删除通知"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <Can permission="notification:delete" fallback={null}>
+                        <button
+                          onClick={() => deleteNotiMutation.mutate(item.id)}
+                          className="w-7 h-7 bg-zinc-900 hover:bg-zinc-850/80 border border-zinc-800 rounded flex items-center justify-center text-zinc-500 hover:text-pink-400 transition-colors"
+                          title="删除通知"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </Can>
                     </div>
                   </div>
                 ))}

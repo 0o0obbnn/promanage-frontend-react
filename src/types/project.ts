@@ -143,8 +143,8 @@ export interface ProjectMember {
   roleCode?: string
   /** 加入时间 */
   joinedAt: string
-  /** 成员状态 */
-  status?: number
+  /** 成员状态（后端 UserStatus 枚举 String） */
+  status?: 'DISABLED' | 'ACTIVE' | 'LOCKED'
 }
 
 /**

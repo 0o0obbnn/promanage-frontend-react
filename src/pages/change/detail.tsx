@@ -8,6 +8,7 @@ import { ChangeStatusBadge } from './components/ChangeStatusBadge'
 import { ImpactPanel } from './components/ImpactPanel'
 import { ApprovalPanel } from './components/ApprovalPanel'
 import { Button } from '@/components/ui/button'
+import { Can } from '@/components/common/Can'
 import { format } from 'date-fns'
 
 export const ProjectChangeDetail = () => {
@@ -254,41 +255,47 @@ export const ProjectChangeDetail = () => {
               <div className="space-y-3 pt-1">
                 {/* Cancel Request (For Draft/Submitted/Under Review) */}
                 {['DRAFT', 'SUBMITTED', 'UNDER_REVIEW'].includes(change.status) && (
-                  <Button
-                    id="btn-cancel-change"
-                    variant="outline"
-                    onClick={handleCancel}
-                    disabled={cancelMutation.isPending}
-                    className="w-full bg-transparent border-red-500/20 text-red-400 hover:bg-red-500/10 hover:text-red-300 text-xs py-2"
-                  >
-                    {cancelMutation.isPending ? '正在取消...' : '取消变更申请'}
-                  </Button>
+                  <Can permission="change:update" fallback={null}>
+                    <Button
+                      id="btn-cancel-change"
+                      variant="outline"
+                      onClick={handleCancel}
+                      disabled={cancelMutation.isPending}
+                      className="w-full bg-transparent border-red-500/20 text-red-400 hover:bg-red-500/10 hover:text-red-300 text-xs py-2"
+                    >
+                      {cancelMutation.isPending ? '正在取消...' : '取消变更申请'}
+                    </Button>
+                  </Can>
                 )}
 
                 {/* Start Implementing (For APPROVED status) */}
                 {change.status === 'APPROVED' && (
-                  <Button
-                    id="btn-start-implement"
-                    onClick={handleImplement}
-                    disabled={implementMutation.isPending}
-                    className="w-full bg-indigo-600 border border-indigo-500 text-white hover:bg-indigo-550 flex items-center justify-center gap-1.5 text-xs py-2"
-                  >
-                    <PlayCircle size={14} />
-                    {implementMutation.isPending ? '启动中...' : '开始实施'}
-                  </Button>
+                  <Can permission="change:approve" fallback={null}>
+                    <Button
+                      id="btn-start-implement"
+                      onClick={handleImplement}
+                      disabled={implementMutation.isPending}
+                      className="w-full bg-indigo-600 border border-indigo-500 text-white hover:bg-indigo-550 flex items-center justify-center gap-1.5 text-xs py-2"
+                    >
+                      <PlayCircle size={14} />
+                      {implementMutation.isPending ? '启动中...' : '开始实施'}
+                    </Button>
+                  </Can>
                 )}
 
                 {/* Complete Implementation (For IMPLEMENTING status) */}
                 {change.status === 'IMPLEMENTING' && (
-                  <Button
-                    id="btn-complete-implement"
-                    onClick={handleComplete}
-                    disabled={completeMutation.isPending}
-                    className="w-full bg-emerald-600 border border-emerald-500 text-white hover:bg-emerald-550 flex items-center justify-center gap-1.5 text-xs py-2"
-                  >
-                    <CheckCircle2 size={14} />
-                    {completeMutation.isPending ? '正在完成...' : '确认完成'}
-                  </Button>
+                  <Can permission="change:approve" fallback={null}>
+                    <Button
+                      id="btn-complete-implement"
+                      onClick={handleComplete}
+                      disabled={completeMutation.isPending}
+                      className="w-full bg-emerald-600 border border-emerald-500 text-white hover:bg-emerald-550 flex items-center justify-center gap-1.5 text-xs py-2"
+                    >
+                      <CheckCircle2 size={14} />
+                      {completeMutation.isPending ? '正在完成...' : '确认完成'}
+                    </Button>
+                  </Can>
                 )}
 
                 {/* Default text if no operations available */}

@@ -1,14 +1,14 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Trash2, Check, Loader2 } from 'lucide-react'
-import { useAgentStore } from '@/stores/useAgentStore'
+import { useCopilotStore } from '@/stores/useCopilotStore'
 import { toast } from 'sonner'
 
 export const AIDraftActionGroup = () => {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
 
-  const agentStore = useAgentStore()
+  const agentStore = useCopilotStore()
   const isThinking = agentStore.copilotState === 'thinking'
 
   const getStatusText = (state: string) => {

@@ -2,7 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import * as notificationApi from '@/api/modules/notification'
-import type { Notification, NotificationQueryParams, UnreadCount, NotificationSettings, NotificationRule } from '@/types/notification'
+import type { Notification, NotificationQueryParams, UnreadCount, NotificationSettings, NotificationRule, NotificationType } from '@/types/notification'
+import { NotificationType as NotificationTypeEnum } from '@/types/notification'
 import {
   NotificationDtoSchema,
   UnreadCountDtoSchema,
@@ -14,22 +15,17 @@ import {
   adaptNotificationSettings,
   adaptNotificationRule
 } from '@/lib/notification-adapter'
+import { PageResultSchema } from '@/lib/pagination'
 import type { PageResult } from '@/types/global'
 
-const NotificationPageResultSchema = z.object({
-  list: z.array(NotificationDtoSchema),
-  total: z.number(),
-  page: z.number().optional().default(1),
-  pageSize: z.number().optional().default(10),
-  totalPages: z.number().optional().default(1)
-})
+const NOTIFICATION_TYPE_VALUES: readonly NotificationType[] = Object.values(NotificationTypeEnum)
 
 export function useNotifications(params?: NotificationQueryParams, enabled = true) {
   return useQuery({
     queryKey: ['notifications', params],
     queryFn: async (): Promise<PageResult<Notification>> => {
       const raw = await notificationApi.getNotifications(params)
-      const parsed = NotificationPageResultSchema.parse(raw)
+      const parsed = PageResultSchema(NotificationDtoSchema).parse(raw)
       return {
         ...parsed,
         list: parsed.list.map(adaptNotification)
@@ -47,16 +43,19 @@ export function useNotificationUnreadCount(enabled = true) {
       const raw = await notificationApi.getUnreadCount()
       const parsed = UnreadCountDtoSchema.parse(raw)
       
-      const byType: Record<string, number> = {}
+      const byType: { [key in NotificationType]?: number } = {}
       if (parsed.byType) {
         Object.entries(parsed.byType).forEach(([k, v]) => {
-          byType[k] = v
+          const matched = NOTIFICATION_TYPE_VALUES.find((t) => t === k)
+          if (matched) {
+            byType[matched] = v
+          }
         })
       }
 
       return {
         total: parsed.total,
-        byType: byType as any
+        byType
       }
     },
     enabled,
@@ -126,7 +125,7 @@ export function useUpdateNotificationSettings() {
   return useMutation({
     mutationFn: (settings: Partial<NotificationSettings>) => {
       // Map to snake_case if backend requires it
-      const payload: any = {}
+      const payload: Record<string, unknown> = {}
       if (settings.emailEnabled !== undefined) payload.email_enabled = settings.emailEnabled
       if (settings.pushEnabled !== undefined) payload.push_enabled = settings.pushEnabled
       if (settings.types !== undefined) payload.types = settings.types

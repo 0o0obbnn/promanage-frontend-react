@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { z } from 'zod'
 import { toast } from 'sonner'
 import { changeApi } from '@/api/modules/change'
 import type {
@@ -17,17 +16,8 @@ import {
   adaptChangeRequest,
   adaptChangeStatistics
 } from '@/lib/change-adapter'
+import { PageResultSchema } from '@/lib/pagination'
 import type { PageResult } from '@/types/global'
-
-// Validation envelope helper
-const PageResultSchema = <T extends z.ZodTypeAny>(itemSchema: T) =>
-  z.object({
-    list: z.array(itemSchema),
-    total: z.number(),
-    page: z.number().optional().default(1),
-    pageSize: z.number().optional().default(10),
-    totalPages: z.number().optional().default(1),
-  })
 
 /**
  * Query key factory for change requests

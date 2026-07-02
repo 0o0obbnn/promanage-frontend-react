@@ -18,7 +18,8 @@ export interface RoleInfo {
   roleCode: string
   description?: string
   sort?: number
-  status?: number
+  /** 角色状态（后端 RoleStatus 枚举 String） */
+  status?: 'DISABLED' | 'ACTIVE'
   createTime?: string
   updateTime?: string
 }
@@ -34,7 +35,8 @@ export interface UserInfo {
   phone?: string
   realName?: string
   avatar?: string
-  status: number
+  /** 用户状态（后端 UserStatus 枚举 String） */
+  status: 'DISABLED' | 'ACTIVE' | 'LOCKED'
   bio?: string
   department?: string
   position?: string
@@ -73,6 +75,27 @@ export interface ApiResponse<T = unknown> {
   message: string
   data: T
   timestamp: number
+}
+
+/**
+ * RFC 9457 Problem Details 错误响应（扩展）。
+ *
+ * 对齐 治理版API设计.md §三 / 后端 ProblemDetailFactory：
+ * type/title/status/detail/instance 为 RFC 9457 标准字段；
+ * code/traceId/errors 为 ProManage 扩展字段。
+ */
+export interface ProblemDetail {
+  type?: string
+  title?: string
+  status?: number
+  detail?: string
+  instance?: string
+  /** 扩展：ResultCode 内部码 */
+  code?: number
+  /** 扩展：链路追踪标识 */
+  traceId?: string
+  /** 扩展：422 语义校验失败的字段级错误列表 */
+  errors?: Array<{ field: string; message: string }>
 }
 
 /**

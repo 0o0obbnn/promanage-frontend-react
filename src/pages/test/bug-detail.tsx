@@ -170,7 +170,7 @@ export function BugDetail() {
   const [statusModalOpen, setStatusModalOpen] = useState(false)
   const [targetStatus, setTargetStatus] = useState<BugStatus | ''>('')
   const [statusScreenshotUrl, setStatusScreenshotUrl] = useState<string | null>(null)
-  const [isUploading, setIsUploading] = useState(false)
+  const [, setIsUploading] = useState(false)
 
   const handleUploadFile = async (file: File): Promise<string> => {
     setIsUploading(true)
@@ -182,7 +182,7 @@ export function BugDetail() {
       formData.append('description', '证据截图')
       
       const res = await uploadDocument(formData)
-      return res.url || (res as any).fileUrl || ''
+      return res.url
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : '未知错误'
       toast.error(`图片上传失败: ${errMsg}`)

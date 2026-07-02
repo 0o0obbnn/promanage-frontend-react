@@ -1,14 +1,14 @@
 import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Trash2, Plus, Zap, AlertTriangle, Info, Terminal, User } from 'lucide-react'
-import { useAgentStore } from '@/stores/useAgentStore'
+import { useCopilotStore } from '@/stores/useCopilotStore'
 import { toast } from 'sonner'
 
 export const AIDraftPreviewCard = () => {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
 
-  const agentStore = useAgentStore()
+  const agentStore = useCopilotStore()
   const [isExecutiveView, setIsExecutiveView] = useState(false)
 
   const isThinking = agentStore.copilotState === 'thinking'
@@ -26,13 +26,13 @@ export const AIDraftPreviewCard = () => {
     setIsExecutiveView(exec)
     try {
       if (exec) {
-        await agentStore.triggerPromptCorrection(
+        await agentStore.correctPrompt(
           locale === 'zh-CN'
             ? '请帮我把周报切换成简练的高管汇报视角'
             : 'Please help me switch the weekly report to a concise executive view'
         )
       } else {
-        await agentStore.triggerPromptCorrection(
+        await agentStore.correctPrompt(
           locale === 'zh-CN'
             ? '请帮我切换回详细工程视角'
             : 'Please help me switch back to the detailed engineering view'

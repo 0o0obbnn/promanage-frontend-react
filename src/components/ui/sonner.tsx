@@ -9,13 +9,21 @@ import { useTheme } from "next-themes"
 import { Toaster as Sonner } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
+type SonnerTheme = NonNullable<ToasterProps["theme"]>
+const VALID_THEMES: readonly SonnerTheme[] = ["light", "dark", "system"]
+function isSonnerTheme(theme: string): theme is SonnerTheme {
+  return VALID_THEMES.some((t) => t === theme)
+}
+function asSonnerTheme(theme: string): SonnerTheme {
+  return isSonnerTheme(theme) ? theme : "system"
+}
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={asSonnerTheme(theme)}
       className="toaster group"
       icons={{
         success: <CircleCheck className="h-4 w-4" />,

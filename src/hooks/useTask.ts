@@ -3,18 +3,9 @@ import { z } from 'zod';
 import { taskApi } from '@/api/modules/task';
 import { adaptBackendTask } from '@/lib/task-adapter';
 import { taskDtoSchema, subTaskDtoSchema, taskCommentDtoSchema } from '@/schemas/task';
+import { PageResultSchema } from '@/lib/pagination';
 import type { TaskQueryParams, TaskFormData, TaskStatus, Task, TaskComment, SubTask } from '@/types/task';
 import type { PageResult } from '@/types/global';
-
-// Envelope helper for paginated lists
-const PageResultSchema = <T extends z.ZodTypeAny>(itemSchema: T) =>
-  z.object({
-    list: z.array(itemSchema).nullable().optional().transform(val => val ?? []),
-    total: z.number().default(0),
-    page: z.number().nullable().optional().default(1),
-    pageSize: z.number().nullable().optional().default(10),
-    totalPages: z.number().nullable().optional().default(1),
-  });
 
 export function useTasks(projectId?: number, params?: TaskQueryParams) {
   return useQuery({
@@ -38,7 +29,10 @@ export function useTaskDetail(id?: number) {
   return useQuery({
     queryKey: ['task', id],
     queryFn: async (): Promise<Task> => {
-      const raw = await taskApi.getTaskDetail(id!);
+      if (id === undefined) {
+        throw new Error('useTaskDetail requires an id')
+      }
+      const raw = await taskApi.getTaskDetail(id);
       const parsed = taskDtoSchema.parse(raw);
       return adaptBackendTask(parsed);
     },

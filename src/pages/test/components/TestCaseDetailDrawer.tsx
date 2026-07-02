@@ -23,8 +23,7 @@ import {
   XCircle,
   FileText,
   Workflow,
-  X,
-  Bug
+  X
 } from 'lucide-react'
 import { AuthImage } from '@/components/common/AuthImage'
 

@@ -26,18 +26,8 @@ import {
   adaptDocumentFolder,
   adaptDocumentStats
 } from '@/lib/document-adapter'
+import { PageResultSchema } from '@/lib/pagination'
 import type { PageResult } from '@/types/global'
-
-// Validation envelope helper
-const PageResultSchema = <T extends z.ZodTypeAny>(itemSchema: T) =>
-  z.object({
-    list: z.array(itemSchema).optional(),
-    data: z.array(itemSchema).optional(),
-    total: z.number(),
-    page: z.number().optional().default(1),
-    pageSize: z.number().optional().default(10),
-    totalPages: z.number().optional().default(1),
-  })
 
 /**
  * Query key factory for document center
@@ -57,6 +47,9 @@ export const documentKeys = {
 
 /**
  * Query hook for document list
+ *
+ * 注意：文档端点的 data→list 归一化在 API 模块（documentApi.getDocumentList）
+ * 完成，此处直接用共享 PageResultSchema 解析。
  */
 export function useDocumentList(params?: DocumentQueryParams) {
   return useQuery({
@@ -64,9 +57,8 @@ export function useDocumentList(params?: DocumentQueryParams) {
     queryFn: async (): Promise<PageResult<Document>> => {
       const raw = await documentApi.getDocumentList(params || { page: 1, pageSize: 10 })
       const parsed = PageResultSchema(DocumentDtoSchema).parse(raw)
-      const items = parsed.list ?? parsed.data ?? []
       return {
-        list: items.map(adaptDocument),
+        list: parsed.list.map(adaptDocument),
         total: parsed.total,
         page: parsed.page,
         pageSize: parsed.pageSize,

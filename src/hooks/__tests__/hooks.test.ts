@@ -47,6 +47,8 @@ describe('useWebSocket Hook', () => {
     const onSpy = vi.fn()
     const offSpy = vi.fn()
     
+    // 测试替身:仅实现 on/off,其余按 WebSocketClient 解释。
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const mockClient = {
       on: onSpy,
       off: offSpy

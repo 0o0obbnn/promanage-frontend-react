@@ -10,8 +10,8 @@
  * Error presentation lives in lib/query-client.ts (QueryCache.onError).
  */
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosError } from 'axios'
-import { ApiError } from '@/lib/errors'
-import type { ApiResponse } from '@/types/global'
+import { ApiError, type FieldError } from '@/lib/errors'
+import type { ApiResponse, ProblemDetail } from '@/types/global'
 import { SecureStorage } from '@/utils/storage'
 import {
   getToken,
@@ -64,9 +64,61 @@ service.interceptors.request.use((config) => {
   return config
 })
 
+// ── Problem Details (RFC 9457) 解析 ──
+// 后端非 2xx 响应统一为 application/problem+json（ADR 0004 / 治理版API设计.md §三）。
+// 容错：Content-Type 不可靠时，仍按 body 结构（含 type/title/status 之一）识别。
+function isProblemLike(body: unknown): body is ProblemDetail {
+  if (typeof body !== 'object' || body === null) return false
+  const p = body
+  // 拒绝成功信封（含 code/data），避免把 200 信封误判为 problem
+  if ('code' in p && 'data' in p) return false
+  return 'type' in p || 'title' in p || 'status' in p || 'detail' in p || 'errors' in p
+}
+
+/**
+ * 从 HTTP 错误响应体解析 problem+json，构造携带 title/detail/errors 的 ApiError。
+ * 兼容三种 body 形态：① RFC 9457 problem ② 旧信封 ApiResponse ③ 纯文本/无 body。
+ *
+ * 导出以供单元测试直接覆盖解析分支（不发起真实 HTTP）。
+ */
+export function toApiError(error: AxiosError): ApiError {
+  const status = error.response?.status ?? 0
+  const body = error.response?.data
+  const fallback = error.message || '网络错误'
+
+  // ① RFC 9457 problem+json（isProblemLike 的类型谓词已把 body 收窄为 ProblemDetail）
+  if (isProblemLike(body)) {
+    const problem = body
+    const display = problem.title || problem.detail || fallback
+    const fieldErrors: FieldError[] | undefined =
+      Array.isArray(problem.errors) && problem.errors.length > 0
+        ? problem.errors.map((e) => ({ field: e.field, message: e.message }))
+        : undefined
+    return new ApiError(display, status, problem.code != null ? String(problem.code) : undefined, {
+      title: problem.title,
+      detail: problem.detail,
+      fieldErrors,
+      traceId: problem.traceId,
+    })
+  }
+
+  // ② 旧 Result 信封（过渡期兼容）
+  // 网络边界:错误响应体结构不可静态保证。
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  const envelope = body as ApiResponse | undefined
+  if (envelope && typeof envelope.code === 'number' && typeof envelope.message === 'string') {
+    return new ApiError(envelope.message || fallback, status, String(envelope.code))
+  }
+
+  // ③ 纯文本/无 body
+  return new ApiError(fallback, status)
+}
+
 // ── Response Interceptor ──
 service.interceptors.response.use(
   (response) => {
+    // 网络边界:response.data 是未经校验的 HTTP 响应体,按信封结构解释。
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const { code, message: msg, data } = response.data as ApiResponse
     if (code === 200) {
       return data
@@ -75,6 +127,8 @@ service.interceptors.response.use(
     throw new ApiError(msg || '请求失败', code, String(code))
   },
   async (error: AxiosError) => {
+    // Axios config 扩展字段(_retry),网络边界,无法静态收窄。
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean }
 
     // Ignore cancelled requests
@@ -110,11 +164,8 @@ service.interceptors.response.use(
       }
     }
 
-    // Non-401 or retried-401 → normalize to ApiError
-    const status = error.response?.status
-    const respData = error.response?.data as ApiResponse | undefined
-    const message = respData?.message || error.message || '网络错误'
-    throw new ApiError(message, status ?? 0)
+    // Non-401 or retried-401 → 解析 problem+json（或兼容旧信封）→ ApiError
+    throw toApiError(error)
   },
 )
 

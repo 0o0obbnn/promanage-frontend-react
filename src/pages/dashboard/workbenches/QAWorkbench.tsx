@@ -20,7 +20,7 @@ import {
   Zap,
   Loader2
 } from 'lucide-react'
-import { useAgentStore } from '@/stores/useAgentStore'
+import { useCopilotStore } from '@/stores/useCopilotStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { getQaLab } from '@/api/modules/dashboard'
@@ -36,7 +36,7 @@ export const QAWorkbench = () => {
   const locale = i18n.language
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
-  const agentStore = useAgentStore()
+  const agentStore = useCopilotStore()
   const workspaceStore = useWorkspaceStore()
 
   const [loading, setLoading] = useState(true)
@@ -175,7 +175,7 @@ export const QAWorkbench = () => {
           ? `Demo 模式：正在预览超时流水线 #${pipe.id} 的诊断追踪`
           : `Demo: Waking up diagnostics for #${pipe.id}`
       )
-      await agentStore.triggerPipelineScan(pipe.id, pipe.title)
+      await agentStore.runPipelineScan(pipe.id, pipe.title)
     } catch (error) {
       showAgentDemoWarning(error)
     } finally {

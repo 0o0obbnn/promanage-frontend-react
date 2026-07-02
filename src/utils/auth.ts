@@ -68,6 +68,21 @@ interface JwtPayload extends Record<string, unknown> {
   exp?: number
 }
 
+/**
+ * Node Buffer 最小形状(浏览器无此全局,仅作类型占位)。
+ */
+interface BufferLike {
+  from: (input: string, encoding: string) => { toString: (encoding: string) => string }
+}
+
+declare global {
+  var Buffer: BufferLike | undefined
+}
+
+function getBuffer(): BufferLike | undefined {
+  return globalThis.Buffer
+}
+
 export function parseJWT(token: string): JwtPayload | null {
   try {
     if (!token || typeof token !== 'string') return null
@@ -75,12 +90,17 @@ export function parseJWT(token: string): JwtPayload | null {
     if (!base64Url) return null
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
     const paddedBase64 = base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=')
-    const nodeBuffer = (globalThis as { Buffer?: { from: (input: string, encoding: string) => { toString: (encoding: string) => string } } }).Buffer
-    let decodedPayload = typeof atob === 'function'
-      ? atob(paddedBase64)
-      : nodeBuffer!.from(paddedBase64, 'base64').toString('binary')
-    if (!decodedPayload && nodeBuffer) {
+    const nodeBuffer = getBuffer()
+    let decodedPayload: string
+    if (typeof atob === 'function') {
+      decodedPayload = atob(paddedBase64)
+    } else if (nodeBuffer) {
       decodedPayload = nodeBuffer.from(paddedBase64, 'base64').toString('binary')
+    } else {
+      return null
+    }
+    if (!decodedPayload) {
+      return null
     }
     const jsonPayload = decodeURIComponent(
       decodedPayload
@@ -88,6 +108,8 @@ export function parseJWT(token: string): JwtPayload | null {
         .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
         .join('')
     )
+    // JWT payload 结构运行时不可静态保证;JwtPayload 已声明可选字段,按其解释。
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     return JSON.parse(jsonPayload) as JwtPayload
   } catch (error) {
     console.error('Failed to parse JWT:', error)

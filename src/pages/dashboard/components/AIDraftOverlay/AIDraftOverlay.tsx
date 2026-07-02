@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
-import { useAgentStore } from '@/stores/useAgentStore'
+import { useCopilotStore } from '@/stores/useCopilotStore'
 import { AIDraftPreviewCard } from './AIDraftPreviewCard'
 import { AIDraftPromptInput } from './AIDraftPromptInput'
 import { AIDraftActionGroup } from './AIDraftActionGroup'
@@ -10,7 +10,7 @@ export const AIDraftOverlay = () => {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
 
-  const agentStore = useAgentStore()
+  const agentStore = useCopilotStore()
   const chatEndRef = useRef<HTMLDivElement>(null)
 
   const isVisible = !!agentStore.activeDraftType

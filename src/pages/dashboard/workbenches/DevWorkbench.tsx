@@ -18,7 +18,7 @@ import {
   Bolt,
   Loader2
 } from 'lucide-react'
-import { useAgentStore } from '@/stores/useAgentStore'
+import { useCopilotStore } from '@/stores/useCopilotStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { getDevTaskFlow } from '@/api/modules/dashboard'
@@ -34,7 +34,7 @@ export const DevWorkbench = () => {
   const locale = i18n.language
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
-  const agentStore = useAgentStore()
+  const agentStore = useCopilotStore()
   const workspaceStore = useWorkspaceStore()
 
   const [loading, setLoading] = useState(true)
@@ -93,7 +93,7 @@ export const DevWorkbench = () => {
           ? `Demo 模式：正在唤醒自愈 Agent 排查 #${bug.id}`
           : `Demo: Waking up self-healing Agent for #${bug.id}`
       )
-      await agentStore.triggerSelfHeal(String(bug.id), bug.title)
+      await agentStore.runSelfHeal(String(bug.id), bug.title)
     } catch (error) {
       showAgentDemoWarning(error)
     }

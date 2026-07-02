@@ -22,7 +22,7 @@ export function useInboxItems(params: InboxItemQueryParams, enabled = true) {
   })
 }
 
-export function useInboxApprovals(params: { page: number; pageSize: number; riskLevel?: any }, enabled = true) {
+export function useInboxApprovals(params: { page: number; pageSize: number; riskLevel?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' }, enabled = true) {
   return useQuery({
     queryKey: ['inbox-approvals', params],
     queryFn: async (): Promise<PageResult<ApprovalItem>> => {

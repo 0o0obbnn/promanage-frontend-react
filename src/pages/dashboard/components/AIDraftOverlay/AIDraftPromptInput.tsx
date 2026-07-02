@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Send, Zap, Loader2 } from 'lucide-react'
-import { useAgentStore } from '@/stores/useAgentStore'
+import { useCopilotStore } from '@/stores/useCopilotStore'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -12,7 +12,7 @@ export const AIDraftPromptInput = ({ onSendSuccess }: AIDraftPromptInputProps) =
   const { i18n } = useTranslation()
   const locale = i18n.language
 
-  const agentStore = useAgentStore()
+  const agentStore = useCopilotStore()
   const [inputPrompt, setInputPrompt] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -54,7 +54,7 @@ export const AIDraftPromptInput = ({ onSendSuccess }: AIDraftPromptInputProps) =
     if (!prompt || isThinking) return
 
     try {
-      await agentStore.triggerPromptCorrection(prompt)
+      await agentStore.correctPrompt(prompt)
       if (onSendSuccess) {
         onSendSuccess()
       }

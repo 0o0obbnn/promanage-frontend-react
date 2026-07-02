@@ -1,6 +1,5 @@
 import React, { Suspense } from 'react'
 import { useEffectiveRole } from '@/hooks/useEffectiveRole'
-import { UserRole } from '@/types/global'
 
 const PMWorkbench = React.lazy(() =>
   import('./workbenches/PMWorkbench').then((m) => ({ default: m.PMWorkbench }))
@@ -34,23 +33,23 @@ export const Dashboard = () => {
 
   const renderWorkbench = () => {
     switch (role) {
-      case UserRole.PROJECT_MANAGER:
+      case 'PROJECT_MANAGER':
         return <PMWorkbench />
-      case UserRole.DEVELOPER:
+      case 'DEVELOPER':
         return <DevWorkbench />
-      case UserRole.QA:
+      case 'QA':
         return <QAWorkbench />
-      case UserRole.EXECUTIVE:
+      case 'EXECUTIVE':
         return <ExecWorkbench />
-      case UserRole.PRODUCT_MANAGER:
+      case 'PRODUCT_MANAGER':
         return <ProductManagerWorkbench />
-      case UserRole.SUPER_ADMIN:
+      case 'SUPER_ADMIN':
         return <AdminWorkbench />
-      case UserRole.EXTERNAL_AUDITOR:
+      case 'EXTERNAL_AUDITOR':
         return <ExtAuditorWorkbench />
-      case UserRole.EXTERNAL_CUSTOMER:
+      case 'EXTERNAL_CUSTOMER':
         return <ExtCustomerWorkbench />
-      case UserRole.EXTERNAL_VENDOR:
+      case 'EXTERNAL_VENDOR':
         return <ExtVendorWorkbench />
       default:
         return (

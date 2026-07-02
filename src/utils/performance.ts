@@ -3,9 +3,33 @@
  */
 import { useState, useEffect } from 'react'
 
+/** 非标准 navigator.connection / deviceMemory 的最小形状。 */
+interface NetworkInformation {
+  effectiveType?: string
+  saveData?: boolean
+  addEventListener?: (type: 'change', listener: () => void) => void
+  removeEventListener?: (type: 'change', listener: () => void) => void
+}
+interface ExtendedNavigator extends Navigator {
+  connection?: NetworkInformation
+  mozConnection?: NetworkInformation
+  webkitConnection?: NetworkInformation
+  deviceMemory?: number
+}
+
+function getExtendedNavigator(): ExtendedNavigator {
+  // DOM 边界:navigator 的非标准扩展字段(connection/deviceMemory)无标准类型。
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  return navigator as ExtendedNavigator
+}
+
+function getConnection(): NetworkInformation | undefined {
+  const nav = getExtendedNavigator()
+  return nav.connection || nav.mozConnection || nav.webkitConnection
+}
+
 // 防抖函数
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function debounce<T extends (...args: any[]) => any>(
+export function debounce<T extends (...args: never[]) => unknown>(
   func: T,
   wait: number
 ): (...args: Parameters<T>) => void {
@@ -20,8 +44,7 @@ export function debounce<T extends (...args: any[]) => any>(
 }
 
 // 节流函数
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function throttle<T extends (...args: any[]) => any>(
+export function throttle<T extends (...args: never[]) => unknown>(
   func: T,
   limit: number
 ): (...args: Parameters<T>) => void {
@@ -63,9 +86,7 @@ export function useNetworkStatus() {
     }
     
     const updateConnectionType = () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const nav = navigator as any
-      const connection = nav.connection || nav.mozConnection || nav.webkitConnection
+      const connection = getConnection()
       if (connection) {
         setConnectionType(connection.effectiveType || 'unknown')
       }
@@ -74,18 +95,18 @@ export function useNetworkStatus() {
     window.addEventListener('online', updateOnlineStatus)
     window.addEventListener('offline', updateOnlineStatus)
     
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const nav = navigator as any
-    if (nav.connection) {
-      nav.connection.addEventListener('change', updateConnectionType)
+    const nav = getExtendedNavigator()
+    const connection = nav.connection
+    if (connection?.addEventListener) {
+      connection.addEventListener('change', updateConnectionType)
       updateConnectionType()
     }
 
     return () => {
       window.removeEventListener('online', updateOnlineStatus)
       window.removeEventListener('offline', updateOnlineStatus)
-      if (nav.connection) {
-        nav.connection.removeEventListener('change', updateConnectionType)
+      if (connection?.removeEventListener) {
+        connection.removeEventListener('change', updateConnectionType)
       }
     }
   }, [])
@@ -98,10 +119,9 @@ export function useNetworkStatus() {
 
 // 检测设备性能
 export function getDevicePerformance() {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const nav = navigator as any
-  const connection = nav.connection || nav.mozConnection || nav.webkitConnection
+  const connection = getConnection()
   const hardwareConcurrency = navigator.hardwareConcurrency || 4
+  const nav = getExtendedNavigator()
   const deviceMemory = nav.deviceMemory || 4
   
   return {
@@ -209,7 +229,9 @@ export function monitorPagePerformance() {
   
   // 监控页面加载时间
   window.addEventListener('load', () => {
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming
+    const entry = performance.getEntriesByType('navigation')[0]
+    if (!(entry instanceof PerformanceNavigationTiming)) return
+    const navigation = entry
     
     if (navigation) {
       monitor.record('domContentLoaded', navigation.domContentLoadedEventEnd - navigation.domContentLoadedEventStart)
@@ -222,14 +244,15 @@ export function monitorPagePerformance() {
 
 // 监控组件渲染性能
 export function measureRenderPerformance(componentName: string) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (target: any, propertyKey: string, descriptor: PropertyDescriptor) => {
+  return (target: object, propertyKey: string, descriptor: PropertyDescriptor) => {
     const originalMethod = descriptor.value
     
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    descriptor.value = async function (...args: any[]) {
+    descriptor.value = async function (this: unknown, ...args: unknown[]) {
       const start = performance.now()
-      const result = await originalMethod.apply(this, args)
+      // descriptor.value 类型为 any,装饰器边界无法静态收窄。
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      const fn = originalMethod as (...a: unknown[]) => unknown
+      const result = await fn.apply(this, args)
       const end = performance.now()
       
       const monitor = PerformanceMonitor.getInstance()

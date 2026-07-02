@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { RequireAuth as ProtectedRoute, PublicOnly as PublicRoute, RequirePermissions } from './composable-guards'
 import { AuthLayout } from '../layouts/AuthLayout'
@@ -20,15 +19,19 @@ import { BugDetail } from '@/pages/test/bug-detail'
 import { TaskWorkspace } from '@/pages/task/index'
 import { SearchPage } from '@/pages/search/index'
 import { NotificationsPage } from '@/pages/notification/index'
-
-const NotFoundPlaceholder = () => <div>404 Not Found</div>
-
-const ForbiddenPage = () => (
-  <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3 text-zinc-100">
-    <h1 className="text-2xl font-bold font-mono text-indigo-400">403 // FORBIDDEN</h1>
-    <p className="text-zinc-500 text-xs font-mono">ACCESS_DENIED: INSUFFICIENT_PERMISSIONS</p>
-  </div>
-)
+import { AdminLayout } from '@/pages/admin/AdminLayout'
+import { AdminUsers } from '@/pages/admin/users'
+import { AdminRoles } from '@/pages/admin/roles'
+import { AdminOrganizations } from '@/pages/admin/organizations'
+import { AdminPolicies } from '@/pages/admin/policies'
+import { AdminAuditLogs } from '@/pages/admin/audit-logs'
+import { SettingsPage } from '@/pages/settings'
+import { InboxPage } from '@/pages/inbox'
+import { UserProfilePage } from '@/pages/user'
+import { FeedPage } from '@/pages/feed'
+import { NotFoundPage } from '@/pages/error/NotFound'
+import { ForbiddenPage } from '@/pages/error/Forbidden'
+import { ServerErrorPage } from '@/pages/error/ServerError'
 
 export const router = createBrowserRouter([
   {
@@ -106,8 +109,44 @@ export const router = createBrowserRouter([
         element: <NotificationsPage />,
       },
       {
+        path: 'inbox',
+        element: <InboxPage />,
+      },
+      {
+        path: 'feed',
+        element: <FeedPage />,
+      },
+      {
+        path: 'user',
+        element: <UserProfilePage />,
+      },
+      {
+        path: 'settings',
+        element: <SettingsPage />,
+      },
+      {
+        path: 'admin',
+        element: (
+          <RequirePermissions permissions={['user:view', 'role:view', 'org:view', 'policy:view', 'audit:view']}>
+            <AdminLayout />
+          </RequirePermissions>
+        ),
+        children: [
+          { path: 'users', element: <RequirePermissions permissions={['user:view']}><AdminUsers /></RequirePermissions> },
+          { path: 'roles', element: <RequirePermissions permissions={['role:view']}><AdminRoles /></RequirePermissions> },
+          { path: 'organizations', element: <RequirePermissions permissions={['org:view']}><AdminOrganizations /></RequirePermissions> },
+          { path: 'policies', element: <RequirePermissions permissions={['policy:view']}><AdminPolicies /></RequirePermissions> },
+          { path: 'audit-logs', element: <RequirePermissions permissions={['audit:view']}><AdminAuditLogs /></RequirePermissions> },
+          { path: '', element: <Navigate to="users" replace /> },
+        ],
+      },
+      {
         path: '403',
         element: <ForbiddenPage />,
+      },
+      {
+        path: '500',
+        element: <ServerErrorPage />,
       },
       {
         path: '',
@@ -117,7 +156,6 @@ export const router = createBrowserRouter([
   },
   {
     path: '*',
-    element: <NotFoundPlaceholder />,
+    element: <NotFoundPage />,
   },
 ])
-

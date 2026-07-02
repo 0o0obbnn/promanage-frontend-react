@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { useAuthStore } from './useAuthStore'
-import type { UserRole } from '@/schemas/auth'
+import { getPrimaryRole } from '@/lib/role-adapter'
+import type { UserInfo, UserRole } from '@/schemas/auth'
 import type { AuditEntry } from '@/types/chassis'
 
 interface ScopeState {
@@ -25,7 +26,8 @@ export const useScopeStore = create<ScopeState>((set, get) => ({
 
   enterPreview: (role) => {
     const authStore = useAuthStore.getState()
-    const realRole = authStore.userRole()
+    const userInfo: UserInfo | null = authStore.userInfo
+    const realRole = getPrimaryRole(userInfo)
     if (realRole !== 'SUPER_ADMIN') {
       console.warn('[useScopeStore] Only SUPER_ADMIN can enter preview mode')
       return
@@ -34,7 +36,7 @@ export const useScopeStore = create<ScopeState>((set, get) => ({
 
     get().pushAudit({
       traceId: crypto.randomUUID(),
-      role: realRole as UserRole,
+      role: realRole,
       scope: 'role-preview',
       action: 'preview',
       timestamp: new Date().toISOString(),

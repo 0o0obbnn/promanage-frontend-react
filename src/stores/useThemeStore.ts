@@ -2,7 +2,12 @@ import { create } from 'zustand'
 import type { UserRole } from '@/types/global'
 
 export type ThemeMode = 'dark' | 'light' | 'system'
+const VALID_THEMES: readonly ThemeMode[] = ['dark', 'light', 'system']
 const THEME_STORAGE_KEY = 'promanage-theme'
+
+function isThemeMode(value: string): value is ThemeMode {
+  return VALID_THEMES.some((t) => t === value)
+}
 
 function getSystemPreference(): 'dark' | 'light' {
   if (typeof window !== 'undefined' && window.matchMedia) {
@@ -54,8 +59,8 @@ export const useThemeStore = create<ThemeState>((set, get) => {
       applyThemeAttr()
     },
     initTheme: () => {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null
-      if (saved && ['dark', 'light', 'system'].includes(saved)) {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY)
+      if (saved && isThemeMode(saved)) {
         set({ theme: saved })
       }
       applyThemeAttr()

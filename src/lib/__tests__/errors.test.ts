@@ -29,4 +29,25 @@ describe('ApiError', () => {
     expect(isApiError('string')).toBe(false)
     expect(isApiError(42)).toBe(false)
   })
+
+  it('携带 RFC 9457 扩展字段（title/detail/fieldErrors/traceId）', () => {
+    const err = new ApiError('项目名称已存在', 409, '4002', {
+      title: '项目名称已存在',
+      detail: "名称 'X' 已被使用",
+      fieldErrors: [{ field: 'name', message: '已存在' }],
+      traceId: 'a1b2c3',
+    })
+    expect(err.title).toBe('项目名称已存在')
+    expect(err.detail).toBe("名称 'X' 已被使用")
+    expect(err.fieldErrors).toEqual([{ field: 'name', message: '已存在' }])
+    expect(err.traceId).toBe('a1b2c3')
+  })
+
+  it('无扩展字段时新字段为 undefined（向后兼容）', () => {
+    const err = new ApiError('错误', 500)
+    expect(err.title).toBeUndefined()
+    expect(err.detail).toBeUndefined()
+    expect(err.fieldErrors).toBeUndefined()
+    expect(err.traceId).toBeUndefined()
+  })
 })

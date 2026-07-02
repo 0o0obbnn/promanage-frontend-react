@@ -1,0 +1,88 @@
+/**
+ * 内容流页（M3-09）。
+ * 展示订阅内容流，接真实 /api/v1/feed。
+ */
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { FileText, CheckSquare, FolderGit2, GitPullRequest } from 'lucide-react'
+import { feedApi } from '@/api/modules/feed'
+import type { FeedType } from '@/api/modules/feed'
+import { usePagination } from '@/lib/pagination'
+import { Pagination } from '@/components/common/Pagination'
+
+const TYPE_ICON: Record<FeedType, typeof FileText> = {
+  project: FolderGit2,
+  document: FileText,
+  task: CheckSquare,
+  change: GitPullRequest,
+}
+
+export function FeedPage() {
+  const { page, pageSize, setPage } = usePagination(20)
+  const [typeFilter, setTypeFilter] = useState<FeedType | 'all'>('all')
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['feed', { page, pageSize, type: typeFilter }],
+    queryFn: () => feedApi.list({ page, pageSize, type: typeFilter }),
+  })
+
+  const list = data?.list ?? []
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-lg font-semibold text-zinc-100">内容流</h1>
+        <p className="text-xs text-zinc-500 mt-0.5">订阅的项目动态与协作活动</p>
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        {(['all', 'project', 'task', 'document', 'change'] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => { setTypeFilter(t); setPage(1) }}
+            className={`px-3 py-1 rounded-full text-xs transition-colors capitalize ${typeFilter === t ? 'bg-indigo-600 text-white' : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'}`}
+          >
+            {t === 'all' ? '全部' : t}
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-2">
+        {isLoading ? (
+          <div className="text-center py-10 text-zinc-600 text-xs">加载中...</div>
+        ) : list.length === 0 ? (
+          <div className="text-center py-10 text-zinc-600 text-xs border border-dashed border-zinc-800 rounded-xl">暂无动态</div>
+        ) : (
+          list.map((item) => {
+            const Icon = TYPE_ICON[item.type] ?? FileText
+            return (
+              <div key={item.id} className="flex items-start gap-3 bg-zinc-900/40 border border-zinc-800 rounded-lg px-4 py-3 hover:border-zinc-700">
+                <div className="w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
+                  <Icon size={14} className="text-zinc-400" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs text-zinc-200">
+                    <span className="font-medium">{item.creator.name}</span>
+                    <span className="text-zinc-500 mx-1">{item.action}</span>
+                    <span className="text-indigo-300">{item.title}</span>
+                  </div>
+                  {item.content && <p className="text-[10px] text-zinc-600 mt-1 line-clamp-2">{item.content}</p>}
+                  <div className="text-[10px] text-zinc-600 mt-1">{item.createdAt}</div>
+                </div>
+              </div>
+            )
+          })
+        )}
+      </div>
+
+      <Pagination
+        total={data?.total ?? 0}
+        page={page}
+        pageSize={pageSize}
+        totalPages={data?.totalPages}
+        onPrev={() => setPage(p => p - 1)}
+        onNext={() => setPage(p => p + 1)}
+      />
+    </div>
+  )
+}

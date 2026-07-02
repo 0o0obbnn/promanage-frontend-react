@@ -66,6 +66,8 @@ const MockWebSocketConstructor = vi.fn(function(url: string, protocols?: string 
 })
 
 // Mock global WebSocket constructor
+// 测试替身:MockWebSocketConstructor 仅实现子集,按真实 WebSocket 解释。
+// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 global.WebSocket = MockWebSocketConstructor as unknown as typeof WebSocket
 
 // Mock console methods to avoid noise in tests

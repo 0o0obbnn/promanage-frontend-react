@@ -7,6 +7,7 @@ import { useChangeList, useChangeStatistics } from '@/hooks/useChange'
 import { useProjects } from '@/hooks/useProject'
 import { ChangeStatusBadge } from './components/ChangeStatusBadge'
 import { ChangeFormModal } from './components/ChangeFormModal'
+import { Can } from '@/components/common/Can'
 import type { ChangeStatus, ChangePriority } from '@/types/change'
 import { format } from 'date-fns'
 
@@ -170,14 +171,16 @@ export const ProjectChangeList = () => {
           </div>
         </div>
 
-        <Button
-          id="btn-new-change"
-          onClick={() => setFormOpen(true)}
-          className="bg-indigo-650 hover:bg-indigo-700 text-white gap-1.5 shrink-0"
-        >
-          <Plus size={16} />
-          发起变更申请
-        </Button>
+        <Can permission="change:create" fallback={null}>
+          <Button
+            id="btn-new-change"
+            onClick={() => setFormOpen(true)}
+            className="bg-indigo-650 hover:bg-indigo-700 text-white gap-1.5 shrink-0"
+          >
+            <Plus size={16} />
+            发起变更申请
+          </Button>
+        </Can>
       </div>
 
       {/* Content Area */}
@@ -192,12 +195,14 @@ export const ProjectChangeList = () => {
           <p className="text-xs text-zinc-500 mb-6 max-w-sm text-center leading-relaxed">
             没有找到与过滤条件相匹配的变更申请，点击下方按钮发起您的第一个变更申请。
           </p>
-          <Button
-            onClick={() => setFormOpen(true)}
-            className="bg-zinc-850 border border-zinc-750 text-zinc-350 hover:bg-zinc-800 transition-colors"
-          >
-            立即发起
-          </Button>
+          <Can permission="change:create" fallback={null}>
+            <Button
+              onClick={() => setFormOpen(true)}
+              className="bg-zinc-850 border border-zinc-750 text-zinc-350 hover:bg-zinc-800 transition-colors"
+            >
+              立即发起
+            </Button>
+          </Can>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

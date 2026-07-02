@@ -19,6 +19,8 @@ import { AIInsightPanel } from './components/AIInsightPanel'
 import { ActivityTimeline } from './components/ActivityTimeline'
 import { ExecPortfolioView } from './components/ExecPortfolioView'
 import { ProjectFormModal } from './components/ProjectFormModal'
+import { Pagination } from '@/components/common/Pagination'
+import { usePagination } from '@/lib/pagination'
 import {
   calculateMetrics,
   mockAIInsights,
@@ -38,9 +40,8 @@ export const ProjectList = () => {
   const [currentView, setCurrentView] = useState<'list' | 'portfolio'>('list')
   const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'completed'>('all')
 
-  // Pagination & filter state
-  const [page, setPage] = useState(1)
-  const pageSize = 12
+  // Pagination & filter state（统一分页 hook）
+  const { page, pageSize, setPage } = usePagination(12)
 
   // Dialog State
   const [formOpen, setFormOpen] = useState(false)
@@ -247,30 +248,15 @@ export const ProjectList = () => {
               <RiskAlertCard riskProject={riskProject} />
             )}
 
-            {/* Pagination Controls */}
-            {projectPage && projectPage.total > pageSize && (
-              <div className="flex justify-between items-center py-4 border-t border-zinc-900 text-xs text-zinc-500 font-mono">
-                <span>共 {projectPage.total} 条数据</span>
-                <div className="flex gap-2">
-                  <Button
-                    disabled={page === 1}
-                    onClick={() => setPage(p => p - 1)}
-                    variant="outline"
-                    className="border-zinc-850 text-zinc-400 disabled:opacity-40 py-1 px-3 h-8 text-xs cursor-pointer"
-                  >
-                    上一页
-                  </Button>
-                  <Button
-                    disabled={page * pageSize >= projectPage.total}
-                    onClick={() => setPage(p => p + 1)}
-                    variant="outline"
-                    className="border-zinc-850 text-zinc-400 disabled:opacity-40 py-1 px-3 h-8 text-xs cursor-pointer"
-                  >
-                    下一页
-                  </Button>
-                </div>
-              </div>
-            )}
+            {/* Pagination Controls（统一组件） */}
+            <Pagination
+              total={projectPage?.total ?? 0}
+              page={page}
+              pageSize={pageSize}
+              totalPages={projectPage?.totalPages}
+              onPrev={() => setPage(p => p - 1)}
+              onNext={() => setPage(p => p + 1)}
+            />
           </div>
 
           {/* Right Panel: AI Insights & Activity Timeline */}

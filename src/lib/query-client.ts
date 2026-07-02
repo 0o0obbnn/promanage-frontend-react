@@ -14,7 +14,13 @@ import { toast } from 'sonner'
 function onError(error: unknown) {
   if (isApiError(error)) {
     if (error.status === 401) return // handled by token refresh / redirect in request.ts
-    toast.error(error.message)
+    // problem+json：优先展示 title（摘要），detail 仅在显著不同时附加
+    const display = error.title || error.message
+    if (error.detail && error.detail !== display) {
+      toast.error(display, { description: error.detail })
+    } else {
+      toast.error(display)
+    }
   } else if (error instanceof Error) {
     toast.error(error.message)
   }

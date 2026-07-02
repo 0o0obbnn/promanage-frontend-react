@@ -31,12 +31,14 @@ export function computeLineDiff(oldText: string, newText: string): AlignedDiffRe
 
   for (let i = 1; i <= lenA; i++) {
     const oldLine = oldLines[i - 1] ?? ''
+    const dpI = dp[i] ?? []
+    const dpPrev = dp[i - 1] ?? []
     for (let j = 1; j <= lenB; j++) {
       const newLine = newLines[j - 1] ?? ''
       if (oldLine === newLine) {
-        dp[i]![j] = (dp[i - 1]![j - 1] ?? 0) + 1
+        dpI[j] = (dpPrev[j - 1] ?? 0) + 1
       } else {
-        dp[i]![j] = Math.max(dp[i - 1]![j] ?? 0, dp[i]![j - 1] ?? 0)
+        dpI[j] = Math.max(dpPrev[j] ?? 0, dpI[j - 1] ?? 0)
       }
     }
   }

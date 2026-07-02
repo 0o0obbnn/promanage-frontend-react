@@ -35,17 +35,8 @@ import {
   mapTestCaseFormDataToWire,
   mapBugFormDataToWire
 } from '@/lib/test-adapter'
+import { PageResultSchema } from '@/lib/pagination'
 import type { PageResult } from '@/types/global'
-
-// Validation envelope helper
-const PageResultSchema = <T extends z.ZodTypeAny>(itemSchema: T) =>
-  z.object({
-    list: z.array(itemSchema),
-    total: z.number(),
-    page: z.number().optional().default(1),
-    pageSize: z.number().optional().default(10),
-    totalPages: z.number().optional().default(1),
-  })
 
 interface QueryError {
   message?: string

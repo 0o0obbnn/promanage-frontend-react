@@ -21,7 +21,7 @@ import {
   Check,
   X
 } from 'lucide-react'
-import { useAgentStore } from '@/stores/useAgentStore'
+import { useCopilotStore } from '@/stores/useCopilotStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { changeApi } from '@/api/modules/change'
@@ -37,7 +37,7 @@ export const PMWorkbench = () => {
   const locale = i18n.language
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
-  const agentStore = useAgentStore()
+  const agentStore = useCopilotStore()
   const workspaceStore = useWorkspaceStore()
 
   const [agentInput, setAgentInput] = useState('')

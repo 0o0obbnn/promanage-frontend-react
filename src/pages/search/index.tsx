@@ -16,20 +16,27 @@ import {
 } from 'lucide-react'
 import { useSearch, useSearchSuggestions } from '@/hooks/useSearch'
 import { SearchType } from '@/types/search'
+import type { SearchType as SearchTypeEnum } from '@/types/search'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 
+const SEARCH_TYPE_VALUES: readonly SearchTypeEnum[] = Object.values(SearchType)
+function isSearchType(value: string): value is SearchTypeEnum {
+  return SEARCH_TYPE_VALUES.some((v) => v === value)
+}
+
 export function SearchPage() {
-  const { t } = useTranslation()
+  useTranslation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
   // Keyword and query states
   const keywordParam = searchParams.get('keyword') || ''
-  const typeParam = (searchParams.get('type') as SearchType) || SearchType.ALL
+  const rawType = searchParams.get('type')
+  const typeParam: SearchTypeEnum = rawType && isSearchType(rawType) ? rawType : SearchType.ALL
 
   const [keyword, setKeyword] = useState(keywordParam)
   const [activeType, setActiveType] = useState<SearchType>(typeParam)
@@ -262,8 +269,7 @@ export function SearchPage() {
 
       {/* Tabs list for categories */}
       <div className="flex border-b border-zinc-800 gap-1 overflow-x-auto">
-        {(Object.keys(SearchType) as Array<keyof typeof SearchType>).map((key) => {
-          const type = SearchType[key]
+        {SEARCH_TYPE_VALUES.map((type) => {
           const active = activeType === type
           return (
             <button

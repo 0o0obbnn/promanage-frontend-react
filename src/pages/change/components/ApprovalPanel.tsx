@@ -3,6 +3,7 @@ import type { ChangeApproval, ChangeStatus } from '@/types/change'
 import { useEffectiveRole } from '@/hooks/useEffectiveRole'
 import { CheckSquare, User, CheckCircle2, XCircle, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Can } from '@/components/common/Can'
 import { format } from 'date-fns'
 
 interface ApprovalPanelProps {
@@ -131,25 +132,27 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
               className="w-full min-h-[90px] text-sm text-zinc-200 bg-zinc-950/40 border border-zinc-800 focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/50 rounded-lg p-3 outline-none transition-all resize-none placeholder-zinc-600 font-sans"
             />
             <div className="flex items-center justify-end gap-3">
-              <Button
-                id="btn-reject-confirm"
-                variant="outline"
-                size="sm"
-                onClick={handleReject}
-                disabled={isPending}
-                className="bg-transparent border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
-              >
-                驳回
-              </Button>
-              <Button
-                id="btn-approve-confirm"
-                size="sm"
-                onClick={handleApprove}
-                disabled={isPending}
-                className="bg-emerald-600 border border-emerald-500 text-white hover:bg-emerald-550 transition-colors"
-              >
-                通过
-              </Button>
+              <Can permission="change:approve" fallback={<span className="text-xs text-zinc-600">无审批权限</span>}>
+                <Button
+                  id="btn-reject-confirm"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleReject}
+                  disabled={isPending}
+                  className="bg-transparent border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
+                >
+                  驳回
+                </Button>
+                <Button
+                  id="btn-approve-confirm"
+                  size="sm"
+                  onClick={handleApprove}
+                  disabled={isPending}
+                  className="bg-emerald-600 border border-emerald-500 text-white hover:bg-emerald-550 transition-colors"
+                >
+                  通过
+                </Button>
+              </Can>
             </div>
           </div>
         </div>

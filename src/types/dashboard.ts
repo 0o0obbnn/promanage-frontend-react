@@ -1,6 +1,6 @@
 /**
  * Dashboard 工作台数据类型
- * @see docs/05-design/specs/2026-05-22-multi-role-product-uiux-plan.md 附录 F §3
+ * @see ../docs/history/vue-frontend/archive/合并来源/2026-06-18-设计规格/2026-05-22-multi-role-product-uiux-plan.md 附录 F §3
  */
 
 export interface ExecPortfolio {

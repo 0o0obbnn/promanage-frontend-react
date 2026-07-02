@@ -56,4 +56,25 @@ describe('getPrimaryRole', () => {
     const user: UserInfo = { ...makeUser('ROLE_DEVELOPER'), roles: [] }
     expect(getPrimaryRole(user)).toBeNull()
   })
+
+  it('prioritizes SUPER_ADMIN if present in any of the roles', () => {
+    const user: UserInfo = {
+      ...makeUser('ROLE_DEVELOPER'),
+      roles: [
+        { id: 1, roleName: 'Developer', roleCode: 'ROLE_DEVELOPER' },
+        { id: 2, roleName: 'Super Admin', roleCode: 'ROLE_SUPER_ADMIN' }
+      ]
+    }
+    expect(getPrimaryRole(user)).toBe('SUPER_ADMIN')
+  })
+
+  it('returns null if all roles are unrecognized', () => {
+    const user: UserInfo = {
+      ...makeUser('ROLE_DEVELOPER'),
+      roles: [
+        { id: 1, roleName: 'Ghost', roleCode: 'ROLE_GHOST' }
+      ]
+    }
+    expect(getPrimaryRole(user)).toBeNull()
+  })
 })

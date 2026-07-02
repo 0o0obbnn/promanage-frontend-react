@@ -23,6 +23,27 @@ import {
   TestStatisticsDto
 } from '@/schemas/test'
 
+interface AttachmentLike {
+  id?: number
+  name?: string
+  url?: string
+  size?: number
+}
+
+/** 从 unknown 安全提取附件字段(运行时形状不可静态保证)。 */
+function toAttachmentObject(item: unknown): AttachmentLike {
+  if (typeof item !== 'object' || item === null) return {}
+  // 已守卫为 object;按记录解释字段。
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+  const rec = item as Record<string, unknown>
+  return {
+    id: typeof rec.id === 'number' ? rec.id : undefined,
+    name: typeof rec.name === 'string' ? rec.name : undefined,
+    url: typeof rec.url === 'string' ? rec.url : undefined,
+    size: typeof rec.size === 'number' ? rec.size : undefined
+  }
+}
+
 // Status mapping helpers
 const STATUS_DTO_TO_DOMAIN: Record<number | string, TestCaseStatus> = {
   0: TestCaseStatus.DRAFT,
@@ -255,7 +276,7 @@ export function adaptTestExecution(dto: TestExecutionDto): TestExecution {
 
   let adaptedAttachments: { id: number; name: string; url: string; size: number }[] | undefined = undefined
   if (Array.isArray(parsedAttachments)) {
-    adaptedAttachments = (parsedAttachments as unknown[]).map((item, index) => {
+    adaptedAttachments = parsedAttachments.map((item, index) => {
       if (typeof item === 'string') {
         const parts = item.split('/')
         const name = parts[parts.length - 1] || `attachment-${index}`
@@ -266,7 +287,7 @@ export function adaptTestExecution(dto: TestExecutionDto): TestExecution {
           size: 0
         }
       }
-      const obj = item as { id?: number; name?: string; url?: string; size?: number }
+      const obj = toAttachmentObject(item)
       return {
         id: obj.id ?? index + 1,
         name: obj.name ?? `attachment-${index}`,

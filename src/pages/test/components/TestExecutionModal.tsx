@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label'
 import { TestCase, BugSeverity, TestExecutionData } from '@/types/test'
 import { useExecuteTestCase, useCreateBug } from '@/hooks/useTest'
 import { useProjectMembers } from '@/hooks/useProject'
-import { CheckCircle, XCircle, AlertCircle, Play, Bug as BugIcon, Upload, X } from 'lucide-react'
+import { CheckCircle, XCircle, AlertCircle, Play, Bug as BugIcon, X } from 'lucide-react'
 import { uploadDocument } from '@/api/modules/document'
 import { toast } from 'sonner'
 import { AuthImage } from '@/components/common/AuthImage'
@@ -41,11 +41,14 @@ const STATUS_MAP: Record<string, 'PASSED' | 'FAILED' | 'BLOCKED' | 'SKIPPED'> = 
 }
 
 export function TestExecutionModal({ open, onClose, projectId, testCase, testPlanId }: TestExecutionModalProps) {
+  // 执行开始时间（用于计算真实耗时）
+  const [startedAt] = useState(() => Date.now())
+
   // Execution configuration states
   const [status, setStatus] = useState<'PASSED' | 'FAILED' | 'BLOCKED' | 'SKIPPED'>('PASSED')
   const [environment, setEnvironment] = useState('Chrome 120 / macOS')
   const [notes, setNotes] = useState('')
-  
+
   // Steps execution status and actual results
   const [stepExecutions, setStepExecutions] = useState<{
     stepId: number
@@ -127,7 +130,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
       formData.append('description', '测试执行截图')
       
       const res = await uploadDocument(formData)
-      return res.url || (res as any).fileUrl || ''
+      return res.url
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : '未知错误'
       toast.error(`图片上传失败: ${errMsg}`)
@@ -159,39 +162,6 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
         }
       }
     }
-  }
-
-  const handleFileChange = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    callback: (url: string) => void
-  ) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      const toastId = toast.loading('正在上传文件...')
-      try {
-        const url = await handleUploadFile(file)
-        callback(url)
-        toast.success('文件上传成功', { id: toastId })
-      } catch {
-        toast.error('文件上传失败', { id: toastId })
-      }
-    }
-  }
-
-  const handleStepScreenshotChange = (index: number, url: string) => {
-    setStepExecutions(prev => {
-      const next = [...prev]
-      next[index] = { ...next[index], screenshot: url }
-      return next
-    })
-  }
-
-  const handleRemoveStepScreenshot = (index: number) => {
-    setStepExecutions(prev => {
-      const next = [...prev]
-      next[index] = { ...next[index], screenshot: undefined }
-      return next
-    })
   }
 
   const handleAddGlobalScreenshot = (url: string) => {
@@ -264,7 +234,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
         actualResult: s.actualResult.trim() || undefined
       })),
       attachments: allScreenshots,
-      duration: Math.floor(Math.random() * 30) + 10 // Mock a duration in seconds
+      duration: Math.max(1, Math.round((Date.now() - startedAt) / 1000))
     }
 
     if (createBug && status === 'FAILED') {

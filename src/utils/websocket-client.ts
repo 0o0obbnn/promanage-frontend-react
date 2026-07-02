@@ -121,7 +121,12 @@ export class WebSocketClient {
     if (!this.messageHandlers.has(messageType)) {
       this.messageHandlers.set(messageType, []);
     }
-    this.messageHandlers.get(messageType)!.push(handler as (message: WebSocketMessage) => void);
+    const handlers = this.messageHandlers.get(messageType);
+    if (handlers) {
+      // 泛型擦除边界:WebSocketMessage<T> → WebSocketMessage(默认 unknown)。
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      handlers.push(handler as (message: WebSocketMessage) => void);
+    }
   }
 
   /**
@@ -130,6 +135,8 @@ export class WebSocketClient {
   off<T = unknown>(messageType: WebSocketMessageType, handler: (message: WebSocketMessage<T>) => void): void {
     const handlers = this.messageHandlers.get(messageType);
     if (handlers) {
+      // 泛型擦除边界,同上。
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       const idx = handlers.indexOf(handler as (message: WebSocketMessage) => void);
       if (idx !== -1) {
         handlers.splice(idx, 1);

@@ -55,9 +55,18 @@ function normalizeDocumentVersions(payload: unknown): DocumentVersion[] {
 
 /**
  * 获取文档列表
+ *
+ * 注意：文档端点暂以 `data` 而非 `list` 作为分页数组键返回（M2 契约偏差，
+ * 待后端对齐）。此处做归一化 data→list，使前端统一消费 PageResult。
  */
-export function getDocumentList(params: DocumentQueryParams) {
-  return get<PageResult<Document>>('/api/v1/documents', { params })
+export async function getDocumentList(params: DocumentQueryParams) {
+  const raw = await get<PageResult<Document> & { data?: unknown }>('/api/v1/documents', { params })
+  // 后端用 data 数组时，归一化为 list
+  if (!('list' in raw) && 'data' in raw && Array.isArray(raw.data)) {
+    const { data, ...rest } = raw
+    return { ...rest, list: data }
+  }
+  return raw
 }
 
 /**
