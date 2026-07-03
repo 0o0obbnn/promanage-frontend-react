@@ -141,13 +141,11 @@ export interface Task {
   comments?: TaskComment[]
   commentCount: number
   activities?: TaskActivity[]
-  /** @deprecated 用 createTime（对齐后端契约）；保留兼容旧消费方 */
   createTime?: string
-  /** alias for createTime，新代码请用 createTime */
+  /** @deprecated 用 createTime（对齐后端契约）；保留兼容旧消费方 */
   createdAt: string
-  /** @deprecated 用 updateTime（对齐后端契约）；保留兼容旧消费方 */
   updateTime?: string
-  /** alias for updateTime，新代码请用 updateTime */
+  /** @deprecated 用 updateTime（对齐后端契约）；保留兼容旧消费方 */
   updatedAt: string
 }
 
