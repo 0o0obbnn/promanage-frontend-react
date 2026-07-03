@@ -2,6 +2,11 @@
  * 任务管理类型定义
  */
 
+import type { components } from '@/api/generated/api-types'
+
+/** 后端 TaskResponse 的契约类型（codegen 生成，作为字段权威来源）。 */
+export type TaskContract = components['schemas']['TaskResponse']
+
 /**
  * 任务状态枚举
  */
@@ -136,7 +141,13 @@ export interface Task {
   comments?: TaskComment[]
   commentCount: number
   activities?: TaskActivity[]
+  /** @deprecated 用 createTime（对齐后端契约）；保留兼容旧消费方 */
+  createTime?: string
+  /** alias for createTime，新代码请用 createTime */
   createdAt: string
+  /** @deprecated 用 updateTime（对齐后端契约）；保留兼容旧消费方 */
+  updateTime?: string
+  /** alias for updateTime，新代码请用 updateTime */
   updatedAt: string
 }
 
