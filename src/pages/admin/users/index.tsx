@@ -159,14 +159,14 @@ function AssignRolesDialog({ user, open, onClose }: { user: User | null; open: b
   })
 
   const assignMutation = useMutation({
-    mutationFn: () => {
-      // 这里需要调用角色分配 API，假设 userApi 有 assignRoles 方法
-      return Promise.resolve()
-    },
+    mutationFn: () => userApi.assignRoles(user!.id, selectedRoleIds),
     onSuccess: () => {
       toast.success('角色已分配')
       qc.invalidateQueries({ queryKey: ['admin-users'] })
       onClose()
+    },
+    onError: () => {
+      toast.error('角色分配失败')
     },
   })
 
