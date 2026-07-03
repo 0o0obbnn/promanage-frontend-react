@@ -16,7 +16,10 @@ const COLUMNS = [
   { id: TaskStatus.TODO, title: '待办', color: 'border-t-zinc-500/70', bg: 'bg-zinc-500/10' },
   { id: TaskStatus.IN_PROGRESS, title: '进行中', color: 'border-t-indigo-500', bg: 'bg-indigo-500/10' },
   { id: TaskStatus.TESTING, title: '测试中', color: 'border-t-amber-500', bg: 'bg-amber-500/10' },
+  { id: TaskStatus.BLOCKED, title: '受阻', color: 'border-t-amber-500', bg: 'bg-amber-500/10' },
   { id: TaskStatus.DONE, title: '已完成', color: 'border-t-emerald-500', bg: 'bg-emerald-500/10' },
+  { id: TaskStatus.CANCELLED, title: '已取消', color: 'border-t-zinc-500', bg: 'bg-zinc-500/10' },
+  { id: TaskStatus.CLOSED, title: '已关闭', color: 'border-t-slate-500', bg: 'bg-slate-500/10' },
 ];
 
 const PRIORITY_LABELS: Record<TaskPriority, string> = {
@@ -57,7 +60,7 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4 pt-4">
       {COLUMNS.map((col) => {
         const colTasks = tasks.filter(t => t.status === col.id);
         return (
@@ -73,7 +76,10 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
                   col.id === TaskStatus.TODO ? 'bg-zinc-500/70' :
                   col.id === TaskStatus.IN_PROGRESS ? 'bg-indigo-500' :
                   col.id === TaskStatus.TESTING ? 'bg-amber-500' :
-                  'bg-emerald-500'
+                  col.id === TaskStatus.BLOCKED ? 'bg-amber-500' :
+                  col.id === TaskStatus.DONE ? 'bg-emerald-500' :
+                  col.id === TaskStatus.CANCELLED ? 'bg-zinc-500' :
+                  'bg-slate-500'
                 }`} />
                 <h4 className="font-bold text-sm text-zinc-300">{col.title}</h4>
               </div>
