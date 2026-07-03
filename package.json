@@ -9,7 +9,9 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test": "vitest",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "gen:api": "openapi-typescript ../promanage-backend/promanage-api/src/main/resources/openapi.json -o src/api/generated/api-types.ts",
+    "gen:api:check": "openapi-typescript ../promanage-backend/promanage-api/src/main/resources/openapi.json -o src/api/generated/api-types.ts.check && diff src/api/generated/api-types.ts src/api/generated/api-types.ts.check && rm src/api/generated/api-types.ts.check"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.12",
@@ -63,6 +65,7 @@
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.16",
     "jsdom": "^25.0.1",
+    "openapi-typescript": "^7.13.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.8.2",
