@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Trash2, Plus, Zap, AlertTriangle, Info, Terminal, User } from 'lucide-react'
 import { useCopilotStore } from '@/stores/useCopilotStore'
+import { sanitizeHtml } from '@/utils/security'
 import { toast } from 'sonner'
 
 export const AIDraftPreviewCard = () => {
@@ -15,11 +16,16 @@ export const AIDraftPreviewCard = () => {
 
   const formattedReportHtml = useMemo(() => {
     if (!agentStore.draftWeeklyReport) return ''
-    return agentStore.draftWeeklyReport
+    const raw = agentStore.draftWeeklyReport
       .replace(/^### (.*$)/gim, '<h3 class="text-sm font-bold text-zinc-100 border-b border-zinc-800 pb-2 mt-4 mb-2 first:mt-0">$1</h3>')
       .replace(/^- \*\*(.*?)\*\*：(.*$)/gim, '<li class="my-1.5 ml-4 list-square text-zinc-300"><strong>$1</strong>: $2</li>')
       .replace(/^- (.*$)/gim, '<li class="my-1.5 ml-4 list-square text-zinc-300">$1</li>')
       .replace(/\n/g, '<br/>')
+    // 用 DOMPurify 净化后再注入，防止 AI 草稿中的 <script> / onerror 等 stored XSS
+    return sanitizeHtml(raw, {
+      ALLOWED_TAGS: ['h3', 'li', 'strong', 'br', 'b', 'i', 'em', 'p', 'ul', 'ol'],
+      ALLOWED_ATTR: ['class'],
+    })
   }, [agentStore.draftWeeklyReport])
 
   const toggleReportView = async (exec: boolean) => {
