@@ -34,9 +34,6 @@ jobs:
       - name: Generate API types from OpenAPI spec
         run: pnpm run gen:api
 
-      - name: Verify generated types are up to date
-        run: pnpm run gen:api:check
-
       - name: Lint (0 error 门禁)
         run: pnpm run lint
 

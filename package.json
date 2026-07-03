@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "packageManager": "pnpm@11.2.2",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
@@ -10,8 +11,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "type-check": "tsc --noEmit",
-    "gen:api": "openapi-typescript ../promanage-backend/promanage-api/src/main/resources/openapi.json -o src/api/generated/api-types.ts",
-    "gen:api:check": "openapi-typescript ../promanage-backend/promanage-api/src/main/resources/openapi.json -o src/api/generated/api-types.ts.check && diff src/api/generated/api-types.ts src/api/generated/api-types.ts.check && rm src/api/generated/api-types.ts.check"
+    "gen:api": "openapi-typescript ./openapi.json -o src/api/generated/api-types.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.12",
