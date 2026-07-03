@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { adaptBackendTask, normalizeTaskPayload } from '../task-adapter';
+import { adaptBackendTask, normalizeTaskPayload, STATUS_TO_BACKEND } from '../task-adapter';
 import { TaskStatus, TaskPriority } from '@/types/task';
 import { taskDtoSchema } from '@/schemas/task';
 
@@ -30,4 +30,26 @@ describe('Task Adapter', () => {
     expect(normalized.status).toBe(3);
     expect(normalized.priority).toBe(4);
   });
+
+  it('STATUS_TO_BACKEND: CLOSED 与 BLOCKED 不应碰撞（CLOSED=6, BLOCKED=5）', () => {
+    expect(STATUS_TO_BACKEND[TaskStatus.BLOCKED]).toBe(5)
+    expect(STATUS_TO_BACKEND[TaskStatus.CLOSED]).toBe(6)
+    expect(STATUS_TO_BACKEND[TaskStatus.CLOSED]).not.toBe(STATUS_TO_BACKEND[TaskStatus.BLOCKED])
+  })
+
+  it('STATUS_TO_BACKEND 是确定性双射（无两个枚举映射到同一值）', () => {
+    const values = Object.values(STATUS_TO_BACKEND)
+    const unique = new Set(values)
+    expect(values.length).toBe(unique.size)
+  })
+
+  it('normalizeTaskPayload: CLOSED 任务发送正确状态码 6', () => {
+    const payload = normalizeTaskPayload({
+      title: 't',
+      status: TaskStatus.CLOSED,
+      priority: TaskPriority.MEDIUM,
+      projectId: 1,
+    })
+    expect(payload.status).toBe(6)
+  })
 });

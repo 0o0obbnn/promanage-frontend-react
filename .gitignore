@@ -31,3 +31,6 @@ dist-ssr
 # Ad-hoc screenshots at repo root
 /*.png
 
+# OpenAPI codegen 产物（由 gen:api 生成，不提交）
+src/api/generated/
+

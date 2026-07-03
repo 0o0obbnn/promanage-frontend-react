@@ -35,26 +35,12 @@ function collectChecked(nodes: RolePermissionNode[], acc: string[] = []): string
   return acc
 }
 
-// 新建角色弹窗
+// 新建角色弹窗（后端 POST /roles 接口尚未实现 → 创建按钮诚实禁用）
 function CreateRoleDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const qc = useQueryClient()
   const [form, setForm] = useState({
     roleCode: '',
     roleName: '',
     description: '',
-  })
-
-  const createMutation = useMutation({
-    mutationFn: () => {
-      // 需要调用创建角色 API
-      return Promise.resolve()
-    },
-    onSuccess: () => {
-      toast.success('角色已创建')
-      qc.invalidateQueries({ queryKey: ['admin-roles'] })
-      onClose()
-      setForm({ roleCode: '', roleName: '', description: '' })
-    },
   })
 
   return (
@@ -96,11 +82,11 @@ function CreateRoleDialog({ open, onClose }: { open: boolean; onClose: () => voi
         <DialogFooter>
           <Button variant="outline" onClick={onClose} className="h-8 text-xs">取消</Button>
           <Button
-            onClick={() => createMutation.mutate()}
-            disabled={!form.roleCode || !form.roleName || createMutation.isPending}
+            disabled
+            title="功能开发中（后端接口待实现）"
             className="bg-indigo-600 hover:bg-indigo-500 text-white h-8 text-xs"
           >
-            {createMutation.isPending ? '创建中...' : '创建'}
+            创建
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -138,18 +124,6 @@ export function AdminRoles() {
     },
   })
 
-  const deleteMutation = useMutation({
-    mutationFn: (_roleId: number) => {
-      // 需要调用删除角色 API
-      return Promise.resolve()
-    },
-    onSuccess: () => {
-      toast.success('角色已删除')
-      qc.invalidateQueries({ queryKey: ['admin-roles'] })
-      setSelectedRoleId(null)
-    },
-  })
-
   const handleToggle = (targetCode: string) => {
     const checkedSet = new Set(collectChecked(effectiveTree))
     const next = effectiveTree.map((node) => {
@@ -165,12 +139,6 @@ export function AdminRoles() {
   const handleSave = () => {
     if (selectedRoleId == null) return
     updateMutation.mutate({ roleId: selectedRoleId, codes: collectChecked(effectiveTree) })
-  }
-
-  const handleDelete = (roleId: number, roleName: string) => {
-    if (confirm(`确认删除角色 "${roleName}"？此操作不可逆。`)) {
-      deleteMutation.mutate(roleId)
-    }
   }
 
   // 过滤权限树
@@ -193,7 +161,11 @@ export function AdminRoles() {
           <p className="text-xs text-zinc-500 mt-0.5">管理系统角色及其权限分配</p>
         </div>
         <Can permission="permission:create" fallback={null}>
-          <Button onClick={() => setShowCreateDialog(true)} className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 gap-1.5">
+          <Button
+            disabled
+            title="功能开发中（后端接口待实现）"
+            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 gap-1.5"
+          >
             <Plus size={14} />
             新建角色
           </Button>
@@ -232,9 +204,10 @@ export function AdminRoles() {
                   {r.type !== 'SYSTEM' && (
                     <Can permission="permission:delete" fallback={null}>
                       <button
-                        onClick={(e) => { e.stopPropagation(); handleDelete(r.id, r.roleName) }}
-                        title="删除角色"
-                        className="w-6 h-6 rounded hover:bg-rose-500/10 hover:text-rose-400 text-zinc-600 inline-flex items-center justify-center transition-colors"
+                        disabled
+                        title="功能开发中（后端接口待实现）"
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-6 h-6 rounded text-zinc-700 inline-flex items-center justify-center cursor-not-allowed"
                       >
                         <Trash2 size={12} />
                       </button>

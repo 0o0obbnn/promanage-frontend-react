@@ -107,3 +107,11 @@ export function searchUsers(keyword: string) {
     }
   }).then(res => res.list || [])
 }
+
+/**
+ * 给用户分配角色（替换用户所有角色）。
+ * 后端: PUT /api/v1/users/{userId}/roles, body { roleIds }。
+ */
+export function assignRoles(userId: number, roleIds: number[]) {
+  return put(`/api/v1/users/${userId}/roles`, { roleIds })
+}

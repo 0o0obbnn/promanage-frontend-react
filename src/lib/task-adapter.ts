@@ -13,7 +13,7 @@ export const STATUS_TO_BACKEND: Record<string, number> = {
   DONE: 3,
   CANCELLED: 4,
   BLOCKED: 5,
-  CLOSED: 5
+  CLOSED: 6
 };
 
 export const PRIORITY_TO_BACKEND: Record<string, number> = {

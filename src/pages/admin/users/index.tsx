@@ -2,7 +2,7 @@
  * 用户管理（M3-05b 增强版）。
  * 接真实 /api/v1/users CRUD + 角色分配 + 详情页，按 user: 权限码渲染写操作。
  */
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { UserPlus, Trash2, KeyRound, Search, Edit, ShieldCheck } from 'lucide-react'
 import * as userApi from '@/api/modules/user'
@@ -28,7 +28,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
     status: 'NORMAL' as const,
   })
   // 当 user 变化时更新表单
-  useState(() => {
+  useEffect(() => {
     if (user) {
       setForm({
         realName: user.realName ?? '',
@@ -38,7 +38,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
         status: user.status ?? 'NORMAL',
       })
     }
-  })
+  }, [user])
 
   const updateMutation = useMutation({
     mutationFn: (data: Partial<User>) => {
@@ -146,11 +146,11 @@ function AssignRolesDialog({ user, open, onClose }: { user: User | null; open: b
   const qc = useQueryClient()
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([])
 
-  useState(() => {
+  useEffect(() => {
     if (user) {
-      setSelectedRoleIds(user.roles?.map(r => r.id) ?? [])
+      setSelectedRoleIds(user.roles?.map((r: { id: number }) => r.id) ?? [])
     }
-  })
+  }, [user])
 
   const { data: roles } = useQuery({
     queryKey: ['admin-roles'],
@@ -160,13 +160,16 @@ function AssignRolesDialog({ user, open, onClose }: { user: User | null; open: b
 
   const assignMutation = useMutation({
     mutationFn: () => {
-      // 这里需要调用角色分配 API，假设 userApi 有 assignRoles 方法
-      return Promise.resolve()
+      if (!user) throw new Error('未选择用户')
+      return userApi.assignRoles(user.id, selectedRoleIds)
     },
     onSuccess: () => {
       toast.success('角色已分配')
       qc.invalidateQueries({ queryKey: ['admin-users'] })
       onClose()
+    },
+    onError: () => {
+      toast.error('角色分配失败')
     },
   })
 
