@@ -15,46 +15,7 @@ import type {
   TaskStatus
 } from '@/types/task'
 import type { PageResult } from '@/types/global'
-
-const STATUS_TO_BACKEND: Record<string, number> = {
-  TODO: 0,
-  IN_PROGRESS: 1,
-  TESTING: 2,
-  DONE: 3,
-  CANCELLED: 4,
-  BLOCKED: 5,
-  CLOSED: 5
-}
-
-const PRIORITY_TO_BACKEND: Record<string, number> = {
-  LOW: 1,
-  MEDIUM: 2,
-  HIGH: 3,
-  URGENT: 4
-}
-
-function normalizeTaskPayload(data: Partial<TaskFormData>) {
-  const payload: Record<string, unknown> = { ...data }
-
-  if (typeof payload.status === 'string') {
-    payload.status = STATUS_TO_BACKEND[payload.status] ?? payload.status
-  }
-  if (typeof payload.priority === 'string') {
-    payload.priority = PRIORITY_TO_BACKEND[payload.priority] ?? payload.priority
-  }
-
-  if (Array.isArray(payload.tags)) {
-    payload.labels = payload.tags
-    payload.tags = payload.tags.join(',')
-  }
-
-  if (payload.parentId !== undefined) {
-    payload.parentTaskId = payload.parentId
-    delete payload.parentId
-  }
-
-  return payload
-}
+import { STATUS_TO_BACKEND, normalizeTaskPayload } from '@/lib/task-adapter'
 
 /**
  * 获取项目任务列表
