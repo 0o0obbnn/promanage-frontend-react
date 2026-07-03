@@ -653,6 +653,7 @@ export const ProjectDetail = () => {
           open={!!activeTaskId}
           onClose={() => setActiveTaskId(null)}
           task={selectedTask}
+          onSelectTask={setActiveTaskId}
         />
       )}
     </div>

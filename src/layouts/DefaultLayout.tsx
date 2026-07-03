@@ -1,5 +1,6 @@
 import React from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { User, Settings as SettingsIcon, LogOut } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -16,7 +17,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 export const DefaultLayout = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  
+  const location = useLocation()
+
   const userInfo = useAuthStore((state) => state.userInfo)
   const logout = useAuthStore((state) => state.logout)
 
@@ -50,7 +52,18 @@ export const DefaultLayout = () => {
         />
       }
     >
-      <Outlet />
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="flex-1 flex flex-col"
+        >
+          <Outlet />
+        </motion.div>
+      </AnimatePresence>
     </AppShell>
   )
 }

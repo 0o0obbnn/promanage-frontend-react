@@ -19,6 +19,8 @@ export interface NavItem {
   badge?: number | string
   disabled?: boolean
   permissions?: string[]
+  group?: 'workspace' | 'admin'
+  shortcut?: string
   /** feature flag:该菜单项仅在对应 flag 开启时显示。未实现页面挂此字段。 */
   featureFlag?: FeatureKey
   meta?: {

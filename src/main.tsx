@@ -4,6 +4,7 @@ import './index.css'
 import './locales'
 import App from './App.tsx'
 import { useAuthStore } from './stores/useAuthStore'
+import { MotionConfigProvider } from './components/common/MotionConfigProvider'
 
 // 恢复登录状态
 useAuthStore.getState().restoreFromLocalStorage()
@@ -15,7 +16,9 @@ if (!rootEl) {
 
 createRoot(rootEl).render(
   <StrictMode>
-    <App />
+    <MotionConfigProvider>
+      <App />
+    </MotionConfigProvider>
   </StrictMode>,
 )
 

@@ -123,7 +123,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
                           </div>
                           <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden mt-1.5">
                             <div
-                              className="h-full bg-indigo-500 rounded-full transition-all duration-400"
+                              className="h-full bg-indigo-500 rounded-full transition-all duration-500"
                               style={{ width: `${p.progressPct}%` }}
                             />
                           </div>
@@ -139,7 +139,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
                           </div>
                           <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden mt-1.5">
                             <div
-                              className="h-full bg-sky-500 rounded-full transition-all duration-400"
+                              className="h-full bg-sky-500 rounded-full transition-all duration-500"
                               style={{ width: `${p.budgetUsedPct}%` }}
                             />
                           </div>

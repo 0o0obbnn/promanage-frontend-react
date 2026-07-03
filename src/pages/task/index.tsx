@@ -108,6 +108,7 @@ export const TaskWorkspace: React.FC = () => {
           open={!!activeTaskId}
           onClose={() => setActiveTaskId(null)}
           task={selectedTask}
+          onSelectTask={setActiveTaskId}
         />
       )}
     </div>

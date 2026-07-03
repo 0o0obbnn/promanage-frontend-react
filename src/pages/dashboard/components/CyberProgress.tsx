@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { animate } from 'framer-motion'
 
 interface CyberProgressProps {
   value: number // 0 to 100
@@ -12,6 +13,18 @@ export const CyberProgress = ({
   color = 'indigo'
 }: CyberProgressProps) => {
   const clampedValue = Math.min(100, Math.max(0, value))
+
+  // Mount animation: start at 0, animate to target on first render
+  const [animatedWidth, setAnimatedWidth] = useState(0)
+
+  useEffect(() => {
+    const controls = animate(0, clampedValue, {
+      duration: 0.8,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setAnimatedWidth(v),
+    })
+    return () => controls.stop()
+  }, [clampedValue])
 
   const colorMap = {
     indigo: {
@@ -43,14 +56,14 @@ export const CyberProgress = ({
       {(label || value !== undefined) && (
         <div className="flex items-center justify-between text-xs">
           {label && <span className="text-zinc-400 font-medium">{label}</span>}
-          <span className="font-mono text-zinc-300 font-semibold">{clampedValue}%</span>
+          <span className="font-mono text-zinc-300 font-semibold tabular-nums">{clampedValue}%</span>
         </div>
       )}
 
       <div className={`relative h-2 w-full rounded-full border overflow-hidden ${selectedColor.track}`}>
         <div
-          className={`h-full rounded-full shadow-lg transition-all duration-500 ease-out ${selectedColor.bar}`}
-          style={{ width: `${clampedValue}%` }}
+          className={`h-full rounded-full shadow-lg ${selectedColor.bar}`}
+          style={{ width: `${animatedWidth}%` }}
         />
       </div>
     </div>

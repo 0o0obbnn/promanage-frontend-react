@@ -1371,7 +1371,7 @@ ${schemes.map(s => `
 
       {/* Test Execution History Drawer */}
       {historyDrawerOpen && historyCaseId && (
-        <div className="fixed inset-y-0 right-0 w-full md:w-[500px] bg-zinc-950 border-l border-zinc-800 shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-250">
+        <div className="fixed inset-y-0 right-0 w-full md:w-[500px] bg-zinc-950 border-l border-zinc-800 shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-200">
           {/* Header */}
           <div className="p-6 border-b border-zinc-850 flex items-center justify-between bg-zinc-900/40">
             <div>
