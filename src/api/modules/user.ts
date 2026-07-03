@@ -22,6 +22,19 @@ export interface User {
 }
 
 /**
+ * 创建用户载荷（含密码，仅用于 POST 创建）。
+ */
+export interface UserCreate {
+  username: string
+  password: string
+  realName?: string
+  email?: string
+  phone?: string
+  department?: string
+  position?: string
+}
+
+/**
  * 用户查询参数
  */
 export interface UserQueryParams {
@@ -49,7 +62,7 @@ export function getUserDetail(id: number) {
 /**
  * 创建用户
  */
-export function createUser(data: Partial<User>) {
+export function createUser(data: UserCreate) {
   return post<User>('/api/v1/users', data)
 }
 

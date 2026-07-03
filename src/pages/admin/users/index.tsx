@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { CreateUserDialog } from './CreateUserDialog'
 
 // 编辑用户弹窗
 function EditUserDialog({ user, open, onClose }: { user: User | null; open: boolean; onClose: () => void }) {
@@ -225,6 +226,7 @@ export function AdminUsers() {
   const [statusFilter, setStatusFilter] = useState<string>('')
   const [editingUser, setEditingUser] = useState<User | null>(null)
   const [assigningUser, setAssigningUser] = useState<User | null>(null)
+  const [createOpen, setCreateOpen] = useState(false)
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-users', { page, pageSize, keyword, status: statusFilter }],
@@ -277,7 +279,10 @@ export function AdminUsers() {
             <option value="DISABLED">已禁用</option>
           </select>
           <Can permission="user:create" fallback={null}>
-            <Button className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 gap-1.5">
+            <Button
+              onClick={() => setCreateOpen(true)}
+              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 gap-1.5"
+            >
               <UserPlus size={14} />
               新建用户
             </Button>
@@ -395,6 +400,9 @@ export function AdminUsers() {
 
       {/* 角色分配弹窗 */}
       <AssignRolesDialog user={assigningUser} open={!!assigningUser} onClose={() => setAssigningUser(null)} />
+
+      {/* 创建用户弹窗 */}
+      <CreateUserDialog open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
   )
 }
