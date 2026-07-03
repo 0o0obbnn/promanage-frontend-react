@@ -17833,6 +17833,26 @@
             "description": "标签，多个标签用逗号分隔",
             "example": "UI,用户体验,前端"
           },
+          "rollbackPlan": {
+            "type": "string",
+            "description": "回滚计划",
+            "example": "1.恢复数据库备份 2.切回旧版本镜像"
+          },
+          "testStrategy": {
+            "type": "string",
+            "description": "测试策略",
+            "example": "在预发环境演练升级+回滚全流程"
+          },
+          "impactAnalysis": {
+            "type": "string",
+            "description": "影响分析",
+            "example": "影响核心交易链路，需低峰期执行"
+          },
+          "changeType": {
+            "type": "string",
+            "description": "变更类型",
+            "example": "DATABASE"
+          },
           "status": {
             "type": "string",
             "description": "变更状态 (DRAFT-草稿, SUBMITTED-已提交, UNDER_REVIEW-审核中, APPROVED-已批准, REJECTED-已拒绝, IMPLEMENTED-已实施, CLOSED-已关闭)"
@@ -17966,6 +17986,26 @@
             "type": "string",
             "description": "标签，多个标签用逗号分隔",
             "example": "UI,用户体验,前端"
+          },
+          "rollbackPlan": {
+            "type": "string",
+            "description": "回滚计划",
+            "example": "1.恢复数据库备份 2.切回旧版本镜像"
+          },
+          "testStrategy": {
+            "type": "string",
+            "description": "测试策略",
+            "example": "在预发环境演练升级+回滚全流程"
+          },
+          "impactAnalysis": {
+            "type": "string",
+            "description": "影响分析",
+            "example": "影响核心交易链路，需低峰期执行"
+          },
+          "changeType": {
+            "type": "string",
+            "description": "变更类型",
+            "example": "DATABASE"
           },
           "submittedAt": {
             "type": "string",
@@ -19601,6 +19641,26 @@
             "type": "string",
             "description": "标签，多个标签用逗号分隔",
             "example": "UI,用户体验,前端"
+          },
+          "rollbackPlan": {
+            "type": "string",
+            "description": "回滚计划",
+            "example": "1.恢复数据库备份 2.切回旧版本镜像"
+          },
+          "testStrategy": {
+            "type": "string",
+            "description": "测试策略",
+            "example": "在预发环境演练升级+回滚全流程"
+          },
+          "impactAnalysis": {
+            "type": "string",
+            "description": "影响分析",
+            "example": "影响核心交易链路，需低峰期执行"
+          },
+          "changeType": {
+            "type": "string",
+            "description": "变更类型",
+            "example": "DATABASE"
           }
         },
         "required": [
