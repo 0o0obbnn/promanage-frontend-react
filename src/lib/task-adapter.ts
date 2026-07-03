@@ -75,6 +75,9 @@ export function adaptBackendTask(raw: TaskDto): Task {
     completedSubtasks: typeof raw.completedSubtasks === 'number' ? raw.completedSubtasks : 0,
     attachmentCount: typeof raw.attachmentCount === 'number' ? raw.attachmentCount : 0,
     commentCount: typeof raw.commentCount === 'number' ? raw.commentCount : 0,
+    dependencies: Array.isArray(raw.dependencies)
+      ? raw.dependencies.map((d: TaskDto) => adaptBackendTask(d))
+      : undefined,
     createdAt: raw.createdAt || raw.createTime || '',
     updatedAt: raw.updatedAt || raw.updateTime || ''
   };

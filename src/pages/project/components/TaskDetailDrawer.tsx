@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckSquare, Plus, MessageSquare, Send, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { X, CheckSquare, Plus, MessageSquare, Send, Trash2, Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -38,6 +39,7 @@ interface TaskDetailDrawerProps {
   task: Task;
   onUpdateStatus?: (status: TaskStatus) => void;
   onUpdatePriority?: (priority: TaskPriority) => void;
+  onSelectTask?: (id: number) => void;
 }
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
@@ -130,6 +132,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
   task,
   onUpdateStatus,
   onUpdatePriority,
+  onSelectTask,
 }) => {
   // Live queries
   const { data: freshTask } = useTaskDetail(task.id);
@@ -181,7 +184,8 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     };
   }, [previewUrl]);
 
-  if (!open) return null;
+  // Note: AnimatePresence in the parent JSX handles mount/unmount animation.
+  // The `open` prop gates rendering below via the conditional in the return.
 
   // Description save
   const handleSaveDescription = async () => {
@@ -343,12 +347,27 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
   };
 
   return (
-    <>
+    <AnimatePresence>
+      {open && (
+        <>
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 transition-opacity" onClick={onClose} />
+      <motion.div
+        className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40"
+        onClick={onClose}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+      />
 
       {/* Drawer Container */}
-      <div className="fixed inset-y-0 right-0 w-full md:w-[650px] bg-zinc-950 border-l border-zinc-800 shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-250">
+      <motion.div
+        className="fixed inset-y-0 right-0 w-full md:w-[650px] bg-zinc-950 border-l border-zinc-800 shadow-2xl z-50 flex flex-col"
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        exit={{ x: '100%' }}
+        transition={{ type: 'tween', duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      >
         {/* Header */}
         <div className="p-5 border-b border-zinc-850 flex items-center justify-between bg-zinc-900/40">
           <div>
@@ -581,6 +600,32 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
           </div>
 
+          {/* Relationships Section */}
+          {currentTask.dependencies && currentTask.dependencies.length > 0 && (
+            <div className="border-t border-zinc-850/60 pt-6">
+              <Label className="text-sm font-bold text-zinc-300 flex items-center gap-2">
+                <Link2 className="w-4 h-4 text-indigo-400" />
+                前置依赖任务 (Blocked By)
+              </Label>
+              <div className="flex flex-wrap gap-2 mt-3">
+                {currentTask.dependencies.map((dep) => (
+                  <button
+                    key={dep.id}
+                    type="button"
+                    onClick={() => onSelectTask?.(dep.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900/40 hover:bg-zinc-900 border border-zinc-850 hover:border-zinc-800 rounded-lg text-xs text-zinc-300 hover:text-zinc-100 transition-all font-mono group cursor-pointer"
+                  >
+                    <span className="text-indigo-400 font-bold group-hover:text-indigo-300">#{dep.id}</span>
+                    <span className="max-w-[150px] truncate">{dep.title}</span>
+                    <span className="px-1.5 py-0.2 bg-zinc-850 rounded text-[9px] text-zinc-500 group-hover:text-zinc-400">
+                      {STATUS_LABELS[dep.status] || dep.status}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Comments Section */}
           <div className="border-t border-zinc-850/60 pt-6">
             <Label className="text-sm font-bold text-zinc-300 flex items-center gap-2">
@@ -665,7 +710,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </form>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Lightbox fullscreen overlay */}
       {previewUrl && (
@@ -697,6 +742,8 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           </div>
         </div>
       )}
-    </>
+        </>
+      )}
+    </AnimatePresence>
   );
 };

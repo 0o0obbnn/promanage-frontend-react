@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { animate } from 'framer-motion'
 import { ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react'
 
 interface Trend {
@@ -13,12 +14,31 @@ interface MetricValueProps {
   icon?: React.ReactNode
 }
 
+/** Count-up hook: animates from 0 to the numeric value on mount and on change. */
+function useCountUp(target: number, duration = 0.8) {
+  const [display, setDisplay] = useState(0)
+
+  useEffect(() => {
+    const controls = animate(0, target, {
+      duration,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplay(v),
+    })
+    return () => controls.stop()
+  }, [target, duration])
+
+  return Math.round(display)
+}
+
 export const MetricValue = ({
   value,
   label,
   trend,
   icon
 }: MetricValueProps) => {
+  const isNumeric = typeof value === 'number'
+  const animatedValue = useCountUp(isNumeric ? value : 0)
+
   return (
     <div className="flex flex-col h-full justify-between">
       <div className="flex items-center justify-between gap-4">
@@ -33,10 +53,10 @@ export const MetricValue = ({
       </div>
 
       <div className="mt-2 flex items-baseline gap-2">
-        <span className="text-2xl font-bold tracking-tight text-zinc-100">
-          {value}
+        <span className="text-2xl font-bold tracking-tight text-zinc-100 tabular-nums">
+          {isNumeric ? animatedValue : value}
         </span>
-        
+
         {trend && (
           <span className={`inline-flex items-center gap-0.5 text-xs font-medium px-1.5 py-0.5 rounded ${
             trend.direction === 'up'

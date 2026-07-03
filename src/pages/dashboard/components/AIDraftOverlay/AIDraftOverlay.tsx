@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
 import { useCopilotStore } from '@/stores/useCopilotStore'
@@ -40,18 +41,31 @@ export const AIDraftOverlay = () => {
     return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`
   }
 
-  if (!isVisible) return null
+  // Note: AnimatePresence handles mount/unmount animation.
+  // isVisible gates rendering via the conditional in the return.
 
   return (
+    <AnimatePresence>
+      {isVisible && (
     <div className="fixed inset-0 z-50 flex items-center justify-center select-none">
       {/* Backdrop */}
-      <div
+      <motion.div
         onClick={handleClose}
-        className="absolute inset-0 bg-zinc-950/70 backdrop-blur-md transition-opacity duration-300"
+        className="absolute inset-0 bg-zinc-950/70 backdrop-blur-md"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
       />
 
       {/* Main Container Card */}
-      <div className="relative z-10 w-[95vw] max-w-[1200px] h-[85vh] bg-zinc-900/90 border border-indigo-500/25 rounded-2xl shadow-2xl shadow-indigo-500/10 flex flex-col overflow-hidden animate-warp backdrop-blur-2xl">
+      <motion.div
+        className="relative z-10 w-[95vw] max-w-[1200px] h-[85vh] bg-zinc-900/90 border border-indigo-500/25 rounded-2xl shadow-2xl shadow-indigo-500/10 flex flex-col overflow-hidden backdrop-blur-2xl"
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        transition={{ type: 'tween', duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-zinc-800/80 bg-zinc-950/20">
           <div className="flex items-center gap-3">
@@ -160,8 +174,10 @@ export const AIDraftOverlay = () => {
 
         {/* Footer Actions */}
         <AIDraftActionGroup />
-      </div>
+      </motion.div>
     </div>
+      )}
+    </AnimatePresence>
   )
 }
 export default AIDraftOverlay

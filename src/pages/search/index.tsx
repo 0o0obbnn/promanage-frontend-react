@@ -171,6 +171,37 @@ export function SearchPage() {
                   <Loader2 className="w-4 h-4 animate-spin text-indigo-500" />
                 </span>
               )}
+
+              {/* Real-time search suggestions drop-down */}
+              {debouncedKeyword.trim().length >= 2 && suggestions.length > 0 && (
+                <div className="absolute left-0 right-0 mt-1 bg-zinc-950 border border-zinc-850 rounded-lg shadow-2xl z-50 overflow-hidden divide-y divide-zinc-850/50">
+                  <div className="px-3 py-1.5 bg-zinc-900/60 text-[10px] text-zinc-500 font-semibold tracking-wider flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    联想搜索建议
+                  </div>
+                  {suggestions.map((item) => (
+                    <button
+                      key={`${item.type}-${item.id}`}
+                      type="button"
+                      onClick={() => {
+                        setKeyword(item.title)
+                        setSearchParams({ keyword: item.title, type: item.type })
+                      }}
+                      className="w-full text-left px-4 py-2.5 hover:bg-zinc-900 flex items-center justify-between text-xs transition-colors group"
+                    >
+                      <div className="flex items-center gap-2 overflow-hidden mr-4">
+                        {renderIcon(item.type)}
+                        <span className="text-zinc-300 group-hover:text-zinc-100 truncate font-medium">
+                          {item.title}
+                        </span>
+                      </div>
+                      <span className="text-[10px] px-2 py-0.5 bg-zinc-900 rounded-full border border-zinc-850 text-zinc-500 group-hover:text-zinc-400">
+                        {getTypeLabel(item.type)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <Button
               type="submit"
@@ -235,36 +266,6 @@ export function SearchPage() {
             </div>
           )}
         </form>
-
-        {/* Real-time search suggestions drop-down */}
-        {debouncedKeyword.trim().length >= 2 && suggestions.length > 0 && (
-          <div className="absolute left-0 right-0 mt-1 mx-4 max-w-4xl bg-zinc-950 border border-zinc-850 rounded-lg shadow-2xl z-50 overflow-hidden divide-y divide-zinc-850/50">
-            <div className="px-3 py-1.5 bg-zinc-900/60 text-[10px] text-zinc-500 font-semibold tracking-wider flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              联想搜索建议
-            </div>
-            {suggestions.map((item) => (
-              <button
-                key={`${item.type}-${item.id}`}
-                onClick={() => {
-                  setKeyword(item.title)
-                  setSearchParams({ keyword: item.title, type: item.type })
-                }}
-                className="w-full text-left px-4 py-2.5 hover:bg-zinc-900 flex items-center justify-between text-xs transition-colors group"
-              >
-                <div className="flex items-center gap-2 overflow-hidden mr-4">
-                  {renderIcon(item.type)}
-                  <span className="text-zinc-300 group-hover:text-zinc-100 truncate font-medium">
-                    {item.title}
-                  </span>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 bg-zinc-900 rounded-full border border-zinc-850 text-zinc-500 group-hover:text-zinc-400">
-                  {getTypeLabel(item.type)}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Tabs list for categories */}

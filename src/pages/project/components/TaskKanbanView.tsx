@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, User } from 'lucide-react';
 import type { Task } from '@/types/task';
 import { TaskStatus, TaskPriority } from '@/types/task';
@@ -87,13 +88,19 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
                   拖拽任务到此处
                 </div>
               ) : (
-                colTasks.map((task) => (
-                  <div
+                <AnimatePresence mode="popLayout">
+                {colTasks.map((task) => (
+                  <motion.div
                     key={task.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                     draggable={canUpdateTask}
                     onDragStart={(e) => handleDragStart(e, task.id)}
                     onClick={() => onSelectTask(task.id)}
-                    className={`bg-zinc-900/40 border-t-2 ${col.color} border-x border-b border-zinc-850 hover:border-zinc-700/80 rounded-xl p-4 shadow-lg ${canUpdateTask ? 'cursor-grab active:cursor-grabbing' : ''} hover:shadow-indigo-950/10 transition-all duration-200 group`}
+                    className={`bg-zinc-900/40 border-t-2 ${col.color} border-x border-b border-zinc-850 hover:border-zinc-700/80 rounded-xl p-4 shadow-lg ${canUpdateTask ? 'cursor-grab active:cursor-grabbing' : ''} hover:shadow-indigo-950/10 transition-[border-color,box-shadow] duration-200 group`}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <span className="font-mono text-[10px] text-zinc-500 font-bold group-hover:text-zinc-400 transition-colors">
@@ -127,8 +134,9 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
                         {task.assignee?.name || '未指派'}
                       </span>
                     </div>
-                  </div>
-                ))
+                  </motion.div>
+                ))}
+                </AnimatePresence>
               )}
             </div>
           </div>

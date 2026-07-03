@@ -82,6 +82,7 @@ export const taskDtoSchema = z.object({
   updatedAt: z.string().nullable().optional(),
   createTime: z.string().nullable().optional(),
   updateTime: z.string().nullable().optional(),
+  dependencies: z.array(z.any()).nullable().optional(),
 });
 
 // Domain task schema for validating adapted domain objects (used inside frontend components/tests)
@@ -120,4 +121,5 @@ export const taskSchema = z.object({
   completedSubtasks: z.number().default(0),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
+  dependencies: z.array(z.any()).optional(),
 });

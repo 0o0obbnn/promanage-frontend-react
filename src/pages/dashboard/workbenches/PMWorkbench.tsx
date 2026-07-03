@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps, @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useMemo } from 'react'
+import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import {
   Fullscreen,
@@ -318,13 +319,15 @@ export const PMWorkbench = () => {
             const isDragged = card.id === draggedCardId
 
             return (
-              <div
+              <motion.div
                 key={card.id}
+                layout
+                transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                 draggable
                 onDragStart={() => handleDragStart(card.id)}
                 onDragOver={(e) => handleDragOver(e, card.id)}
                 onDragEnd={handleDragEnd}
-                className={`bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-5 shadow-xl transition-all duration-300 relative ${
+                className={`bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-5 shadow-xl transition-[border-color,opacity] duration-200 relative ${
                   isDragged ? 'opacity-30 border-dashed border-indigo-500' : 'hover:border-zinc-700/80 cursor-grab active:cursor-grabbing'
                 }`}
               >
@@ -378,7 +381,7 @@ export const PMWorkbench = () => {
                     </div>
                   </div>
                 )}
-              </div>
+              </motion.div>
             )
           })}
         </div>

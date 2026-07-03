@@ -141,6 +141,7 @@ export interface Task {
   comments?: TaskComment[]
   commentCount: number
   activities?: TaskActivity[]
+  dependencies?: Task[]
   createTime?: string
   /** @deprecated 用 createTime（对齐后端契约）；保留兼容旧消费方 */
   createdAt: string
