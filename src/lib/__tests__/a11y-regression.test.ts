@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { execSync } from 'child_process'
+import { readFileSync } from 'fs'
 
 describe('a11y 回归断言 (Layer C)', () => {
   it('src/pages + src/components 不应含 text-zinc-500（对比度不足 WCAG 1.4.3 AA）', () => {
@@ -10,5 +11,16 @@ describe('a11y 回归断言 (Layer C)', () => {
   it('src/pages + src/components 不应含 text-zinc-600（对比度不足）', () => {
     const out = execSync("grep -rn 'text-zinc-600' src/pages/ src/components/ || true", { cwd: process.cwd() }).toString()
     expect(out.trim()).toBe('')
+  })
+
+  it('src/index.css 应含全局 :focus-visible 规则 (WCAG 2.4.7 AA)', () => {
+    const css = readFileSync('src/index.css', 'utf-8')
+    expect(css).toMatch(/:focus-visible\s*{/)
+    expect(css).toMatch(/outline.*#818cf8|outline.*indigo/i)
+  })
+
+  it('src/index.css 的 prefers-reduced-motion 规则应归零 animation (WCAG 2.3.3)', () => {
+    const css = readFileSync('src/index.css', 'utf-8')
+    expect(css).toMatch(/prefers-reduced-motion[\s\S]*animation-duration/)
   })
 })
