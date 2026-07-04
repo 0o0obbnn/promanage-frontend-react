@@ -532,7 +532,7 @@ export function NotificationsPage() {
                             size="sm"
                             disabled
                             title="功能开发中（后端接口待实现）"
-                            className="h-8 px-3 text-xs border-zinc-800 text-zinc-500"
+                            className="h-8 px-3 text-xs border-zinc-800 text-zinc-400"
                           >
                             <Pause className="w-3.5 h-3.5 mr-1" />
                             挂起
