@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, Calendar, User, Clock, AlertTriangle, ShieldCheck, PlayCircle, CheckCircle2, XSquare, Send } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -9,7 +9,15 @@ import { ImpactPanel } from './components/ImpactPanel'
 import { ApprovalPanel } from './components/ApprovalPanel'
 import { Button } from '@/components/ui/button'
 import { Can } from '@/components/common/Can'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { format } from 'date-fns'
+
+interface ConfirmState {
+  open: boolean
+  message: string
+  action: () => void
+  variant?: 'danger' | 'default'
+}
 
 export const ProjectChangeDetail = () => {
   const { id } = useParams<{ id: string }>()
@@ -32,6 +40,8 @@ export const ProjectChangeDetail = () => {
   const isPmOrAdmin = effectiveRole && ['PROJECT_MANAGER', 'EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
   const canOperate = isOwner || isPmOrAdmin
 
+  const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} })
+
   const handleApprove = async (comment?: string) => {
     await approveMutation.mutateAsync({ status: 'APPROVED', comment })
   }
@@ -48,10 +58,13 @@ export const ProjectChangeDetail = () => {
     await completeMutation.mutateAsync()
   }
 
-  const handleCancel = async () => {
-    if (confirm('确认要取消此变更申请吗？')) {
-      await cancelMutation.mutateAsync()
-    }
+  const handleCancel = () => {
+    setConfirmState({
+      open: true,
+      message: '确认要取消此变更申请吗？',
+      action: () => { void cancelMutation.mutateAsync() },
+      variant: 'danger',
+    })
   }
 
   const handleSubmit = async () => {
@@ -330,6 +343,13 @@ export const ProjectChangeDetail = () => {
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant={confirmState.variant}
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
     </div>
   )
 }

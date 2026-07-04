@@ -47,6 +47,14 @@ import { TestPlanFormModal } from './components/TestPlanFormModal'
 import { BugList } from './bugs'
 import { toast } from 'sonner'
 import { AuthImage } from '@/components/common/AuthImage'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+
+interface ConfirmState {
+  open: boolean
+  message: string
+  action: () => void
+  variant?: 'danger' | 'default'
+}
 import { Can } from '@/components/common/Can'
 
 const FILTER_TYPE_MAP: Record<string, TestCaseType | 'ALL'> = {
@@ -167,6 +175,8 @@ export function TestCenter() {
 
   const [planFormOpen, setPlanFormOpen] = useState(false)
   const [selectedPlanForEdit, setSelectedPlanForEdit] = useState<TestPlan | undefined>(undefined)
+
+  const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} })
 
   // Queries
   const { data: casePage, isLoading: isCasesLoading } = useTestCases({
@@ -372,11 +382,14 @@ ${schemes.map(s => `
     await copyCaseMutation.mutateAsync(id)
   }
 
-  const handleDeleteCase = async (e: React.MouseEvent, id: number) => {
+  const handleDeleteCase = (e: React.MouseEvent, id: number) => {
     e.stopPropagation()
-    if (window.confirm('您确定要删除此测试用例吗？删除后将无法恢复。')) {
-      await deleteCaseMutation.mutateAsync(id)
-    }
+    setConfirmState({
+      open: true,
+      message: '您确定要删除此测试用例吗？删除后将无法恢复。',
+      action: () => { void deleteCaseMutation.mutateAsync(id) },
+      variant: 'danger',
+    })
   }
 
   const handleBatchCopy = async () => {
@@ -385,12 +398,16 @@ ${schemes.map(s => `
     setSelectedCaseIds([])
   }
 
-  const handleBatchDelete = async () => {
+  const handleBatchDelete = () => {
     if (selectedCaseIds.length === 0) return
-    if (window.confirm(`您确定要批量删除这 ${selectedCaseIds.length} 个测试用例吗？删除后将无法恢复。`)) {
-      await batchDeleteCaseMutation.mutateAsync(selectedCaseIds)
-      setSelectedCaseIds([])
-    }
+    setConfirmState({
+      open: true,
+      message: `您确定要批量删除这 ${selectedCaseIds.length} 个测试用例吗？删除后将无法恢复。`,
+      action: () => {
+        batchDeleteCaseMutation.mutateAsync(selectedCaseIds).then(() => setSelectedCaseIds([]))
+      },
+      variant: 'danger',
+    })
   }
 
   // Plan operations
@@ -400,11 +417,14 @@ ${schemes.map(s => `
     setPlanFormOpen(true)
   }
 
-  const handleDeletePlan = async (e: React.MouseEvent, id: number) => {
+  const handleDeletePlan = (e: React.MouseEvent, id: number) => {
     e.stopPropagation()
-    if (window.confirm('您确定要删除这个测试计划吗？删除后将无法恢复。')) {
-      await deletePlanMutation.mutateAsync(id)
-    }
+    setConfirmState({
+      open: true,
+      message: '您确定要删除这个测试计划吗？删除后将无法恢复。',
+      action: () => { void deletePlanMutation.mutateAsync(id) },
+      variant: 'danger',
+    })
   }
 
   // Statistics calculation fallbacks
@@ -1545,6 +1565,13 @@ ${schemes.map(s => `
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant={confirmState.variant}
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
     </div>
   )
 }

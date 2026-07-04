@@ -34,4 +34,18 @@ describe('a11y 回归断言 (Layer C)', () => {
     expect(src).toMatch(/role="progressbar"/)
     expect(src).toMatch(/aria-valuenow/)
   })
+
+  it('src/pages 不应含原生 alert() 调用 (Layer C6)', () => {
+    const out = execSync("grep -rn 'alert(' src/pages/ || true", { cwd: process.cwd() }).toString()
+    // 过滤掉测试文件与注释行, 剩余应为空
+    const lines = out.split('\n').filter((l) => l && !l.includes('.test.') && !l.trim().startsWith('//'))
+    expect(lines.join('\n').trim()).toBe('')
+  })
+
+  it('src/pages 不应含原生 confirm() 调用 (Layer C6)', () => {
+    const out = execSync("grep -rn 'confirm(' src/pages/ || true", { cwd: process.cwd() }).toString()
+    // 过滤掉测试文件与注释行, 剩余应为空
+    const lines = out.split('\n').filter((l) => l && !l.includes('.test.') && !l.trim().startsWith('//'))
+    expect(lines.join('\n').trim()).toBe('')
+  })
 })
