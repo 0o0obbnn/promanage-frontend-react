@@ -145,9 +145,9 @@ export const DevWorkbench = () => {
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/20 text-[10px] font-mono text-cyan-400 tracking-wider">
             DEV_TACTICAL_MODE // {locale === 'zh-CN' ? '战术协同控制台' : 'TACTICAL SYNC CONSOLE'}
           </span>
-          <h2 className="text-2xl font-semibold font-mono tracking-tight text-zinc-100 mt-2">
+          <h1 className="text-2xl font-semibold font-mono tracking-tight text-zinc-100 mt-2">
             OPERATOR WORKBENCH · {locale === 'zh-CN' ? '开发大盘' : 'DEV DASHBOARD'}
-          </h2>
+          </h1>
         </div>
         {!loading && devData && (
           <div className="flex items-center gap-4 text-xs font-mono text-zinc-400 select-none">

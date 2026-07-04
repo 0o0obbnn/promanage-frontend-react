@@ -27,6 +27,7 @@ import { DocumentFormModal } from './components/DocumentFormModal'
 import { DocumentUploadModal } from './components/DocumentUploadModal'
 import { FolderTree } from './components/FolderTree'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { Can } from '@/components/common/Can'
 import type { FileType, DocumentStatus } from '@/types/document'
 import { format } from 'date-fns'
 
@@ -276,24 +277,28 @@ export const DocumentCenter = () => {
             </Button>
           </div>
 
-          <Button
-            id="btn-upload-doc"
-            variant="outline"
-            onClick={() => setUploadOpen(true)}
-            className="border-zinc-800 bg-transparent text-zinc-300 hover:bg-zinc-900 hover:text-white gap-1.5"
-          >
-            <Upload size={14} />
-            上传文件
-          </Button>
+          <Can permission="document:create" fallback={null}>
+            <Button
+              id="btn-upload-doc"
+              variant="outline"
+              onClick={() => setUploadOpen(true)}
+              className="border-zinc-800 bg-transparent text-zinc-300 hover:bg-zinc-900 hover:text-white gap-1.5"
+            >
+              <Upload size={14} />
+              上传文件
+            </Button>
+          </Can>
 
-          <Button
-            id="btn-new-doc"
-            onClick={() => setFormOpen(true)}
-            className="bg-indigo-650 hover:bg-indigo-700 text-white gap-1.5"
-          >
-            <Plus size={16} />
-            新建 MD 文档
-          </Button>
+          <Can permission="document:create" fallback={null}>
+            <Button
+              id="btn-new-doc"
+              onClick={() => setFormOpen(true)}
+              className="bg-indigo-650 hover:bg-indigo-700 text-white gap-1.5"
+            >
+              <Plus size={16} />
+              新建 MD 文档
+            </Button>
+          </Can>
         </div>
       </div>
 
@@ -319,18 +324,22 @@ export const DocumentCenter = () => {
             没有找到与过滤条件相匹配的文档，点击下方按钮开始创建。
           </p>
           <div className="flex gap-4">
-            <Button
-              onClick={() => setUploadOpen(true)}
-              className="bg-zinc-850 border border-zinc-750 text-zinc-350 hover:bg-zinc-800 transition-colors"
-            >
-              上传文件
-            </Button>
-            <Button
-              onClick={() => setFormOpen(true)}
-              className="bg-indigo-650 hover:bg-indigo-700 text-white transition-colors"
-            >
-              新建 MD 文档
-            </Button>
+            <Can permission="document:create" fallback={null}>
+              <Button
+                onClick={() => setUploadOpen(true)}
+                className="bg-zinc-850 border border-zinc-750 text-zinc-350 hover:bg-zinc-800 transition-colors"
+              >
+                上传文件
+              </Button>
+            </Can>
+            <Can permission="document:create" fallback={null}>
+              <Button
+                onClick={() => setFormOpen(true)}
+                className="bg-indigo-650 hover:bg-indigo-700 text-white transition-colors"
+              >
+                新建 MD 文档
+              </Button>
+            </Can>
           </div>
         </div>
       ) : viewMode === 'grid' ? (
@@ -484,15 +493,17 @@ export const DocumentCenter = () => {
                             <Download size={14} />
                           </a>
                         )}
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={(e) => handleDelete(e, doc.id, doc.projectId)}
-                          className="h-6 w-6 p-0 hover:bg-zinc-800 text-zinc-400 hover:text-pink-400 transition-colors"
-                          title="删除文档"
-                        >
-                          <Trash2 size={14} />
-                        </Button>
+                        <Can permission="document:delete" fallback={null}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={(e) => handleDelete(e, doc.id, doc.projectId)}
+                            className="h-6 w-6 p-0 hover:bg-zinc-800 text-zinc-400 hover:text-pink-400 transition-colors"
+                            title="删除文档"
+                          >
+                            <Trash2 size={14} />
+                          </Button>
+                        </Can>
                       </div>
                     </td>
                   </tr>

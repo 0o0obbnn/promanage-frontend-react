@@ -200,6 +200,7 @@ export const PMWorkbench = () => {
 
   return (
     <div className="space-y-6 w-full text-zinc-100" data-role="project-manager">
+      <h1 className="sr-only">{locale === 'zh-CN' ? '项目经理工作台' : 'Project Manager Workbench'}</h1>
       {/* Telemetry Strips (Full Width) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="flex items-center gap-3 bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 shadow-md">
@@ -326,9 +327,9 @@ export const PMWorkbench = () => {
       {/* Dynamic Sortable Cards Section */}
       <div className="space-y-4">
         <div className="border-l-2 border-indigo-500 pl-3">
-          <h4 className="font-mono text-sm text-zinc-400 uppercase tracking-wider">
+          <h2 className="font-mono text-sm text-zinc-400 uppercase tracking-wider">
             {locale === 'zh-CN' ? '个性化工作台卡片' : 'Personalized Widgets'}
-          </h4>
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -435,7 +436,7 @@ export const PMWorkbench = () => {
               <span className="text-[10px] font-mono text-rose-400 uppercase tracking-wider">
                 {locale === 'zh-CN' ? '高危风险' : 'Critical Risk'}
               </span>
-              <h4 className="text-base font-semibold text-zinc-100 mt-1">Project Xenon</h4>
+              <h2 className="text-base font-semibold text-zinc-100 mt-1">Project Xenon</h2>
             </div>
             <span className="text-rose-500 p-1.5 bg-rose-500/10 border border-rose-500/20 rounded-lg">
               <AlertTriangle size={14} />
@@ -463,7 +464,7 @@ export const PMWorkbench = () => {
               <span className="text-[10px] font-mono text-amber-400 uppercase tracking-wider">
                 {locale === 'zh-CN' ? '中度风险' : 'Moderate Risk'}
               </span>
-              <h4 className="text-base font-semibold text-zinc-100 mt-1">Quantum Leap</h4>
+              <h2 className="text-base font-semibold text-zinc-100 mt-1">Quantum Leap</h2>
             </div>
             <span className="text-amber-500 p-1.5 bg-amber-500/10 border border-amber-500/20 rounded-lg">
               <Info size={14} />
@@ -490,7 +491,7 @@ export const PMWorkbench = () => {
               <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">
                 {locale === 'zh-CN' ? '健康运转' : 'Stable'}
               </span>
-              <h4 className="text-base font-semibold text-zinc-100 mt-1">Project Argon</h4>
+              <h2 className="text-base font-semibold text-zinc-100 mt-1">Project Argon</h2>
             </div>
             <span className="text-emerald-500 p-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
               <CheckCircle size={14} />
@@ -543,9 +544,9 @@ export const PMWorkbench = () => {
                     <div className="flex items-start gap-2.5">
                       <span className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${isBudget ? 'bg-rose-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'bg-zinc-600'}`} />
                       <div>
-                        <h5 className="text-xs font-semibold text-zinc-200">
+                        <h3 className="text-xs font-semibold text-zinc-200">
                           {translateApprovalType(app.type)}: {app.desc}
-                        </h5>
+                        </h3>
                         <p className="text-[10px] text-zinc-400 mt-0.5">
                           {locale === 'zh-CN'
                             ? `由 Operator 在 ${translateTime(app.time)} 提交`
@@ -592,9 +593,9 @@ export const PMWorkbench = () => {
                 <RefreshCw size={14} className="animate-spin" />
               </span>
               <div>
-                <h6 className="text-xs font-semibold text-zinc-200">
+                <h3 className="text-xs font-semibold text-zinc-200">
                   {locale === 'zh-CN' ? '核心数据库同步成功' : 'Database Sync Completed'}
-                </h6>
+                </h3>
                 <p className="text-[10px] text-zinc-400 mt-0.5 leading-relaxed">
                   {locale === 'zh-CN'
                     ? '已成功从 HERMES 中继同步了 12 个项目活动记录'
@@ -609,9 +610,9 @@ export const PMWorkbench = () => {
                 <Key size={14} />
               </span>
               <div>
-                <h6 className="text-xs font-semibold text-zinc-200">
+                <h3 className="text-xs font-semibold text-zinc-200">
                   {locale === 'zh-CN' ? '授权密钥轮换完成' : 'Key Rotation Initiated'}
-                </h6>
+                </h3>
                 <p className="text-[10px] text-zinc-400 mt-0.5 leading-relaxed">
                   {locale === 'zh-CN'
                     ? '根据零信任合规性协议，成功执行了 JWT 验证私钥轮换'
