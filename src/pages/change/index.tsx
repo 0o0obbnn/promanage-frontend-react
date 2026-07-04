@@ -82,7 +82,10 @@ export const ProjectChangeList = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
+        <div
+          onClick={() => setSelectedStatus('ALL')}
+          className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-colors hover:border-indigo-500/40 hover:bg-zinc-900/70" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}
+        >
           <span className="text-xs font-semibold text-zinc-400">总申请量</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-zinc-100">{statistics?.total ?? 0}</span>
@@ -90,7 +93,10 @@ export const ProjectChangeList = () => {
           </div>
         </div>
 
-        <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
+        <div
+          onClick={() => setSelectedStatus('SUBMITTED')}
+          className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-colors hover:border-indigo-500/40 hover:bg-zinc-900/70" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}
+        >
           <span className="text-xs font-semibold text-zinc-400">评审与待审批</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-indigo-400">{(statistics?.submitted ?? 0) + (statistics?.underReview ?? 0)}</span>
@@ -98,7 +104,10 @@ export const ProjectChangeList = () => {
           </div>
         </div>
 
-        <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
+        <div
+          onClick={() => setSelectedStatus('IMPLEMENTING')}
+          className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-colors hover:border-indigo-500/40 hover:bg-zinc-900/70" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}
+        >
           <span className="text-xs font-semibold text-zinc-400">实施中</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-cyan-400">{statistics?.implementing ?? 0}</span>
@@ -106,7 +115,10 @@ export const ProjectChangeList = () => {
           </div>
         </div>
 
-        <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
+        <div
+          onClick={() => setSelectedStatus('IMPLEMENTED')}
+          className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-colors hover:border-indigo-500/40 hover:bg-zinc-900/70" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}
+        >
           <span className="text-xs font-semibold text-zinc-400">已闭环</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-emerald-400">{statistics?.implemented ?? 0}</span>

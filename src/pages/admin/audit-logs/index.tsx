@@ -5,12 +5,35 @@
  */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Search, X, Clock, User, Activity, Database } from 'lucide-react'
+import { Search, X, Clock, User, Activity, Database, Eye } from 'lucide-react'
 import { systemApi } from '@/api/modules/system'
 import type { AuditLogItem } from '@/api/modules/system'
 import { usePagination } from '@/lib/pagination'
 import { Pagination } from '@/components/common/Pagination'
 import { Input } from '@/components/ui/input'
+
+
+// 操作类型英文码 → 中文映射（未知码原样回退）
+const ACTION_LABELS: Record<string, string> = {
+  CREATE: '创建',
+  UPDATE: '更新',
+  DELETE: '删除',
+  LOGIN: '登录',
+  LOGOUT: '登出',
+  READ: '查看',
+  EXPORT: '导出',
+  IMPORT: '导入',
+  APPROVE: '审批',
+  REJECT: '驳回',
+  SUBMIT: '提交',
+  ASSIGN: '分配',
+  TRANSFER: '转派',
+  CLOSE: '关闭',
+  REOPEN: '重新打开',
+}
+
+const actionLabel = (action?: string) =>
+  action && ACTION_LABELS[action] ? ACTION_LABELS[action] : (action ?? '-')
 
 
 // 审计详情抽屉
@@ -45,7 +68,7 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
               </div>
               <div className="flex justify-between">
                 <span className="text-zinc-400">操作</span>
-                <span className="text-zinc-200 font-mono">{log.action}</span>
+                <span className="text-zinc-200 font-mono">{actionLabel(log.action)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-zinc-400">资源</span>
@@ -276,7 +299,7 @@ export function AdminAuditLogs() {
                 >
                   <td className="py-2.5 px-4 text-zinc-400 font-mono whitespace-nowrap">{log.createdAt ?? '-'}</td>
                   <td className="py-2.5 px-4 text-zinc-200">{log.actorName ?? '-'}</td>
-                  <td className="py-2.5 px-4 text-zinc-300 font-mono">{log.action}</td>
+                  <td className="py-2.5 px-4 text-zinc-300 font-mono">{actionLabel(log.action)}</td>
                   <td className="py-2.5 px-4 text-zinc-400 font-mono">{log.resourceType}:{log.resourceId}</td>
                   <td className="py-2.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${log.result === 'FAILED' ? 'bg-rose-500/10 text-rose-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
