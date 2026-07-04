@@ -71,6 +71,13 @@ export const changeApi = {
   },
 
   /**
+   * 提交变更请求（DRAFT→SUBMITTED）。后端: POST /api/v1/change-requests/{id}/submit
+   */
+  submit(id: number): Promise<ChangeRequest> {
+    return post<ChangeRequest>(`/api/v1/change-requests/${id}/submit`)
+  },
+
+  /**
    * 获取变更影响分析
    */
   impactAnalysis(id: number): Promise<unknown> {

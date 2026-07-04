@@ -1,9 +1,9 @@
 import React from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Calendar, User, Clock, AlertTriangle, ShieldCheck, PlayCircle, CheckCircle2, XSquare } from 'lucide-react'
+import { ArrowLeft, Calendar, User, Clock, AlertTriangle, ShieldCheck, PlayCircle, CheckCircle2, XSquare, Send } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useEffectiveRole } from '@/hooks/useEffectiveRole'
-import { useChangeDetail, useApproveChange, useImplementChange, useCompleteChange, useCancelChange } from '@/hooks/useChange'
+import { useChangeDetail, useApproveChange, useImplementChange, useCompleteChange, useCancelChange, useSubmitChange } from '@/hooks/useChange'
 import { ChangeStatusBadge } from './components/ChangeStatusBadge'
 import { ImpactPanel } from './components/ImpactPanel'
 import { ApprovalPanel } from './components/ApprovalPanel'
@@ -25,6 +25,7 @@ export const ProjectChangeDetail = () => {
   const implementMutation = useImplementChange(changeId)
   const completeMutation = useCompleteChange(changeId)
   const cancelMutation = useCancelChange(changeId)
+  const submitMutation = useSubmitChange(changeId)
 
   // Permissions & Role Checks
   const isOwner = change?.requesterId === userInfo?.id
@@ -51,6 +52,10 @@ export const ProjectChangeDetail = () => {
     if (confirm('确认要取消此变更申请吗？')) {
       await cancelMutation.mutateAsync()
     }
+  }
+
+  const handleSubmit = async () => {
+    await submitMutation.mutateAsync()
   }
 
   const formatDateTime = (dateStr?: string) => {
@@ -253,6 +258,21 @@ export const ProjectChangeDetail = () => {
               </h3>
 
               <div className="space-y-3 pt-1">
+                {/* Submit for Review (For DRAFT status) */}
+                {change.status === 'DRAFT' && (
+                  <Can permission="change:update" fallback={null}>
+                    <Button
+                      id="btn-submit-change"
+                      onClick={handleSubmit}
+                      disabled={submitMutation.isPending}
+                      className="w-full bg-indigo-600 border border-indigo-500 text-white hover:bg-indigo-550 flex items-center justify-center gap-1.5 text-xs py-2"
+                    >
+                      <Send size={14} />
+                      {submitMutation.isPending ? '正在提交...' : '提交审核'}
+                    </Button>
+                  </Can>
+                )}
+
                 {/* Cancel Request (For Draft/Submitted/Under Review) */}
                 {['DRAFT', 'SUBMITTED', 'UNDER_REVIEW'].includes(change.status) && (
                   <Can permission="change:update" fallback={null}>
