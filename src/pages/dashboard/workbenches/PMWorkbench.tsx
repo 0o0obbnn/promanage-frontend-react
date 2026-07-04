@@ -20,6 +20,8 @@ import {
   TrendingUp,
   Activity,
   Check,
+  ChevronUp,
+  ChevronDown,
   X
 } from 'lucide-react'
 import { useCopilotStore } from '@/stores/useCopilotStore'
@@ -183,6 +185,19 @@ export const PMWorkbench = () => {
     await workspaceStore.saveCardOrder(cardOrder)
   }
 
+  // C4 (WCAG 2.1.1): keyboard alternative to drag — swap the card with its neighbour
+  // up/down the list. Performs the same reordering + persistence as drag.
+  const moveCard = async (id: string, direction: -1 | 1) => {
+    const currentIndex = cardOrder.indexOf(id)
+    if (currentIndex === -1) return
+    const targetIndex = currentIndex + direction
+    if (targetIndex < 0 || targetIndex >= cardOrder.length) return
+    const nextOrder = [...cardOrder]
+    ;[nextOrder[currentIndex], nextOrder[targetIndex]] = [nextOrder[targetIndex], nextOrder[currentIndex]]
+    setCardOrder(nextOrder)
+    await workspaceStore.saveCardOrder(nextOrder)
+  }
+
   return (
     <div className="space-y-6 w-full text-zinc-100" data-role="project-manager">
       {/* Telemetry Strips (Full Width) */}
@@ -317,7 +332,7 @@ export const PMWorkbench = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {orderedCards.map((card) => {
+          {orderedCards.map((card, cardIndex) => {
             const isDragged = card.id === draggedCardId
 
             return (
@@ -336,6 +351,28 @@ export const PMWorkbench = () => {
                 {/* L corners glow visual */}
                 <span className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-indigo-500/50 rounded-tl-lg" />
                 <span className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-indigo-500/50 rounded-br-lg" />
+
+                {/* C4 (WCAG 2.1.1): 键盘可达的上移/下移按钮,替代鼠标拖拽排序 */}
+                <div className="absolute top-2 right-2 flex gap-0.5">
+                  <button
+                    type="button"
+                    className="p-1 rounded bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    aria-label="上移卡片"
+                    disabled={cardIndex === 0}
+                    onClick={() => moveCard(card.id, -1)}
+                  >
+                    <ChevronUp size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="p-1 rounded bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                    aria-label="下移卡片"
+                    disabled={cardIndex === orderedCards.length - 1}
+                    onClick={() => moveCard(card.id, 1)}
+                  >
+                    <ChevronDown size={14} />
+                  </button>
+                </div>
 
                 {card.id === 'pm-projects' && (
                   <MetricValue
