@@ -151,9 +151,9 @@ export const ExtCustomerWorkbench = () => {
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-[10px] font-mono text-amber-400 tracking-wider">
             EXTERNAL_CUSTOMER_PORTAL // {locale === 'zh-CN' ? '客户协同中心' : 'CUSTOMER PORTAL'}
           </span>
-          <h2 className="text-2xl font-semibold font-serif tracking-tight text-zinc-100 mt-2">
+          <h1 className="text-2xl font-semibold font-serif tracking-tight text-zinc-100 mt-2">
             {locale === 'zh-CN' ? '项目健康度与协同确认大盘' : 'Customer Health & Collaboration Portal'}
-          </h2>
+          </h1>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -195,9 +195,9 @@ export const ExtCustomerWorkbench = () => {
                     <span className="text-[10px] font-mono text-amber-400 tracking-wider">
                       PROJECT_HEALTH_INDEX
                     </span>
-                    <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                    <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                       {proj.name} — {locale === 'zh-CN' ? '项目监控指标' : 'Project Metrics'}
-                    </h3>
+                    </h2>
                   </div>
                   <Activity className="text-zinc-400" size={18} />
                 </div>
@@ -303,9 +303,9 @@ export const ExtCustomerWorkbench = () => {
                   <span className="text-[10px] font-mono text-amber-400 tracking-wider">
                     PENDING_CHANGE_REQUESTS
                   </span>
-                  <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                  <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                     {locale === 'zh-CN' ? '待客户确认的变更请求' : 'Pending Change Approvals'}
-                  </h3>
+                  </h2>
                 </div>
                 <ThumbsUp className="text-zinc-400" size={18} />
               </div>
@@ -370,9 +370,9 @@ export const ExtCustomerWorkbench = () => {
                   <span className="text-[10px] font-mono text-amber-400 tracking-wider">
                     FEEDBACK_HISTORY
                   </span>
-                  <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                  <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                     {locale === 'zh-CN' ? '历史协同问题反馈' : 'Feedback History'}
-                  </h3>
+                  </h2>
                 </div>
                 <MessageSquare className="text-zinc-400" size={18} />
               </div>

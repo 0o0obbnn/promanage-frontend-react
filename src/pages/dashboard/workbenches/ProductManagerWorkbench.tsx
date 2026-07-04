@@ -437,7 +437,7 @@ export const ProductManagerWorkbench = () => {
                 <div className="space-y-4 mt-2">
                   {data.competitorRadar.map((comp) => (
                     <div key={comp.competitor} className="p-4 bg-zinc-950/20 border border-zinc-850 rounded-xl space-y-2.5">
-                      <h3 className="text-xs font-bold font-mono text-indigo-400">{comp.competitor}</h3>
+                      <h2 className="text-xs font-bold font-mono text-indigo-400">{comp.competitor}</h2>
                       <div className="space-y-2">
                         {comp.moves.map((move, moveIdx) => (
                           <div key={moveIdx} className="flex justify-between items-start text-xs border-b border-zinc-850/50 pb-2 last:border-0 last:pb-0 gap-3">

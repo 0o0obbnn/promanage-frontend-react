@@ -98,9 +98,9 @@ export const ExtAuditorWorkbench = () => {
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-[10px] font-mono text-indigo-400 tracking-wider">
             EXTERNAL_AUDITOR_REGULATORY // {locale === 'zh-CN' ? '外部合规审计控制台' : 'COMPLIANCE AUDIT PANEL'}
           </span>
-          <h2 className="text-2xl font-semibold font-serif tracking-tight text-zinc-100 mt-2">
+          <h1 className="text-2xl font-semibold font-serif tracking-tight text-zinc-100 mt-2">
             {locale === 'zh-CN' ? '合规审计与变更监管看板' : 'Regulatory Audit & Change Monitor'}
-          </h2>
+          </h1>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -138,9 +138,9 @@ export const ExtAuditorWorkbench = () => {
                   <span className="text-[10px] font-mono text-indigo-400 tracking-wider">
                     SENSITIVE_PERM_LOGS
                   </span>
-                  <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                  <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                     {locale === 'zh-CN' ? '敏感权限与配置变更历史' : 'Sensitive Permissions & Config Change History'}
-                  </h3>
+                  </h2>
                 </div>
                 <History className="text-zinc-400" size={18} />
               </div>
@@ -207,9 +207,9 @@ export const ExtAuditorWorkbench = () => {
                   <span className="text-[10px] font-mono text-indigo-400 tracking-wider">
                     COMPLIANCE_ALERTS
                   </span>
-                  <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                  <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                     {locale === 'zh-CN' ? '高危合规性警报' : 'Compliance Violations'}
-                  </h3>
+                  </h2>
                 </div>
                 <ShieldAlert className="text-zinc-400" size={18} />
               </div>
@@ -258,9 +258,9 @@ export const ExtAuditorWorkbench = () => {
                   <span className="text-[10px] font-mono text-indigo-400 tracking-wider">
                     POLICY_COMPLIANCE_MATRIX
                   </span>
-                  <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                  <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                     {locale === 'zh-CN' ? '企业合规政策矩阵' : 'Corporate Policy Matrix'}
-                  </h3>
+                  </h2>
                 </div>
                 <Scale className="text-zinc-400" size={18} />
               </div>
@@ -290,9 +290,9 @@ export const ExtAuditorWorkbench = () => {
                   <span className="text-[10px] font-mono text-indigo-400 tracking-wider">
                     LOGS_EXPORT_ONLY
                   </span>
-                  <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                  <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                     {locale === 'zh-CN' ? '监管审计工具箱' : 'Regulatory Toolbox'}
-                  </h3>
+                  </h2>
                 </div>
                 <Lock className="text-zinc-400" size={18} />
               </div>

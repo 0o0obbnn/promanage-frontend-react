@@ -169,9 +169,9 @@ export const ExtVendorWorkbench = () => {
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono text-emerald-400 tracking-wider">
             EXTERNAL_VENDOR_CONSOLE // {locale === 'zh-CN' ? '外部合作伙伴系统' : 'VENDOR COLLABORATION PANEL'}
           </span>
-          <h2 className="text-2xl font-semibold font-serif tracking-tight text-zinc-100 mt-2">
+          <h1 className="text-2xl font-semibold font-serif tracking-tight text-zinc-100 mt-2">
             {locale === 'zh-CN' ? '供应商协同与交付看板' : 'Vendor Collaboration & Deliverables'}
-          </h2>
+          </h1>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -210,9 +210,9 @@ export const ExtVendorWorkbench = () => {
                   <span className="text-[10px] font-mono text-emerald-400 tracking-wider">
                     PURCHASE_CONTRACTS
                   </span>
-                  <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                  <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                     {locale === 'zh-CN' ? '采销合同明细' : 'Purchase Contracts'}
-                  </h3>
+                  </h2>
                 </div>
                 <Briefcase className="text-zinc-400" size={18} />
               </div>
@@ -271,9 +271,9 @@ export const ExtVendorWorkbench = () => {
                   <span className="text-[10px] font-mono text-emerald-400 tracking-wider">
                     PAYMENT_SCHEDULE
                   </span>
-                  <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                  <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                     {locale === 'zh-CN' ? '付款排程与阶段里程碑' : 'Payment Schedule & Stages'}
-                  </h3>
+                  </h2>
                 </div>
                 <Coins className="text-zinc-400" size={18} />
               </div>
@@ -328,9 +328,9 @@ export const ExtVendorWorkbench = () => {
                   <span className="text-[10px] font-mono text-emerald-400 tracking-wider">
                     DELIVERABLES_LOG
                   </span>
-                  <h3 className="font-semibold text-zinc-100 font-serif text-base mt-1">
+                  <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
                     {locale === 'zh-CN' ? '交付物管理' : 'Deliverables Management'}
-                  </h3>
+                  </h2>
                 </div>
                 <FileText className="text-zinc-400" size={18} />
               </div>
