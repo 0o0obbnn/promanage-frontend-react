@@ -138,7 +138,6 @@ export const Login = () => {
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-300 transition-colors cursor-pointer bg-transparent border-none p-0"
               aria-label={showPassword ? '隐藏密码' : '显示密码'}
-              tabIndex={-1}
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>

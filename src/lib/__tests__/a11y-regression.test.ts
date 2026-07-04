@@ -23,4 +23,15 @@ describe('a11y 回归断言 (Layer C)', () => {
     const css = readFileSync('src/index.css', 'utf-8')
     expect(css).toMatch(/prefers-reduced-motion[\s\S]*animation-duration/)
   })
+
+  it('auth Login.tsx 不应含 tabIndex={-1} (WCAG 2.1.1 A)', () => {
+    const src = readFileSync('src/pages/auth/Login.tsx', 'utf-8')
+    expect(src).not.toMatch(/tabIndex=\{-1\}/)
+  })
+
+  it('CyberProgress 应含 role=progressbar + aria-valuenow (WCAG 4.1.2 A)', () => {
+    const src = readFileSync('src/pages/dashboard/components/CyberProgress.tsx', 'utf-8')
+    expect(src).toMatch(/role="progressbar"/)
+    expect(src).toMatch(/aria-valuenow/)
+  })
 })
