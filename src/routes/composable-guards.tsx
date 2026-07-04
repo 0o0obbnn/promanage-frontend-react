@@ -45,7 +45,7 @@ export const RequirePermissions = ({
   if (permissionLoadState === 'loading' || permissionLoadState === 'idle') {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="text-zinc-500 font-mono text-xs">Checking permissions...</div>
+        <div className="text-zinc-400 font-mono text-xs">Checking permissions...</div>
       </div>
     )
   }

@@ -3,13 +3,13 @@ import { execSync } from 'child_process'
 import { readFileSync } from 'fs'
 
 describe('a11y 回归断言 (Layer C)', () => {
-  it('src/pages + src/components 不应含 text-zinc-500（对比度不足 WCAG 1.4.3 AA）', () => {
-    const out = execSync("grep -rn 'text-zinc-500' src/pages/ src/components/ || true", { cwd: process.cwd() }).toString()
+  it('src/ 不应含 text-zinc-500（对比度不足 WCAG 1.4.3 AA）', () => {
+    const out = execSync("grep -rn 'text-zinc-500' src/ --include='*.tsx' --include='*.ts' | grep -v 'generated/' | grep -v '__tests__/' || true", { cwd: process.cwd() }).toString()
     expect(out.trim()).toBe('')
   })
 
-  it('src/pages + src/components 不应含 text-zinc-600（对比度不足）', () => {
-    const out = execSync("grep -rn 'text-zinc-600' src/pages/ src/components/ || true", { cwd: process.cwd() }).toString()
+  it('src/ 不应含 text-zinc-600（对比度不足）', () => {
+    const out = execSync("grep -rn 'text-zinc-600' src/ --include='*.tsx' --include='*.ts' | grep -v 'generated/' | grep -v '__tests__/' || true", { cwd: process.cwd() }).toString()
     expect(out.trim()).toBe('')
   })
 

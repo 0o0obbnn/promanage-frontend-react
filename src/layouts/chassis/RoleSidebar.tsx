@@ -167,7 +167,7 @@ export const RoleSidebar = ({
           </span>
         )}
         {isMenuTextVisible && item.shortcut && isHovered && (
-          <span className="text-[9px] font-mono text-zinc-500 bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-850 shrink-0 select-none animate-in fade-in duration-200">
+          <span className="text-[9px] font-mono text-zinc-400 bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-850 shrink-0 select-none animate-in fade-in duration-200">
             {item.shortcut}
           </span>
         )}
@@ -213,7 +213,7 @@ export const RoleSidebar = ({
           {workspaceItems.length > 0 && (
             <div className="flex flex-col gap-1">
               {isMenuTextVisible && (
-                <span className="text-[10px] text-zinc-500 uppercase tracking-[0.15em] font-semibold font-mono px-3 mb-1 mt-2 select-none">
+                <span className="text-[10px] text-zinc-400 uppercase tracking-[0.15em] font-semibold font-mono px-3 mb-1 mt-2 select-none">
                   Workspace
                 </span>
               )}
@@ -227,7 +227,7 @@ export const RoleSidebar = ({
               {!isMenuTextVisible ? (
                 <div className="border-t border-zinc-900/60 my-2.5 mx-3" />
               ) : (
-                <span className="text-[10px] text-zinc-500 uppercase tracking-[0.15em] font-semibold font-mono px-3 mb-1 mt-5 select-none">
+                <span className="text-[10px] text-zinc-400 uppercase tracking-[0.15em] font-semibold font-mono px-3 mb-1 mt-5 select-none">
                   Administration
                 </span>
               )}
@@ -253,16 +253,16 @@ export const RoleSidebar = ({
                 x: 2,
                 transition: { type: 'spring', stiffness: 500, damping: 25 }
               }}
-              className="group relative flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors duration-150 w-full text-left border bg-transparent outline-none select-none text-zinc-500 border-transparent hover:text-zinc-300"
+              className="group relative flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors duration-150 w-full text-left border bg-transparent outline-none select-none text-zinc-400 border-transparent hover:text-zinc-300"
               aria-label={isPinned ? '折叠侧边栏' : '展开侧边栏'}
               type="button"
             >
-              <span className="flex items-center justify-center shrink-0 w-5 text-zinc-500 group-hover:text-zinc-300 transition-colors">
+              <span className="flex items-center justify-center shrink-0 w-5 text-zinc-400 group-hover:text-zinc-300 transition-colors">
                 {isPinned ? <LucideIcons.PinOff size={18} /> : <LucideIcons.Pin size={18} />}
               </span>
               {isMenuTextVisible && <span className="flex-1 truncate">{isPinned ? '取消固定' : '固定侧边栏'}</span>}
               {isMenuTextVisible && hoveredKey === 'pin-sidebar' && (
-                <span className="text-[9px] font-mono text-zinc-500 bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-850 shrink-0 select-none animate-in fade-in duration-200">
+                <span className="text-[9px] font-mono text-zinc-400 bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-850 shrink-0 select-none animate-in fade-in duration-200">
                   Pin
                 </span>
               )}

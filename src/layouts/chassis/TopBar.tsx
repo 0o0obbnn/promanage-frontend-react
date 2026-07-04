@@ -66,14 +66,14 @@ export const TopBar = ({
             aria-label="搜索 (⌘/)"
             type="button"
           >
-            <span className="text-zinc-500 hover:text-zinc-400">
+            <span className="text-zinc-400 hover:text-zinc-400">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.35-4.35" />
               </svg>
             </span>
-            <span className="text-xs text-zinc-500">搜索…</span>
-            <span className="text-[10px] text-zinc-500 px-1 py-0.5 bg-zinc-950 rounded font-mono">⌘/</span>
+            <span className="text-xs text-zinc-400">搜索…</span>
+            <span className="text-[10px] text-zinc-400 px-1 py-0.5 bg-zinc-950 rounded font-mono">⌘/</span>
           </button>
         )}
 

@@ -65,7 +65,7 @@ export const AuthLayout = () => {
 
         {/* Trust badges */}
         <motion.p
-          className="mt-10 text-[11px] tracking-wider text-zinc-600 font-['JetBrains_Mono',ui-monospace,monospace]"
+          className="mt-10 text-[11px] tracking-wider text-zinc-400 font-['JetBrains_Mono',ui-monospace,monospace]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.7 }}
