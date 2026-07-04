@@ -44,6 +44,14 @@ import * as XLSX from 'xlsx'
 import { cn } from '@/utils/cn'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+
+interface ConfirmState {
+  open: boolean
+  message: string
+  action: () => void
+  variant?: 'danger' | 'default'
+}
 import {
   Dialog,
   DialogContent,
@@ -83,6 +91,7 @@ export const DocumentDetail = () => {
   
   // Diff selection state
   const [selectedVersions, setSelectedVersions] = useState<number[]>([])
+  const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} })
   
   // Version Upload State
   const [versionFile, setVersionFile] = useState<File | null>(null)
@@ -145,25 +154,27 @@ export const DocumentDetail = () => {
     : false
 
 
-  const handleRollback = async (versionId: number, verString: string) => {
-    if (window.confirm(`确定要将文档内容回滚到版本 V${verString} 吗？`)) {
-      try {
-        await rollbackMutation.mutateAsync(versionId)
-      } catch {
-        toast.error('回滚版本失败')
-      }
-    }
+  const handleRollback = (versionId: number, verString: string) => {
+    setConfirmState({
+      open: true,
+      message: `确定要将文档内容回滚到版本 V${verString} 吗？`,
+      action: () => {
+        rollbackMutation.mutateAsync(versionId).catch(() => toast.error('回滚版本失败'))
+      },
+    })
   }
 
-  const handleDocDelete = async () => {
-    if (window.confirm('确定要彻底删除该文档及其所有版本历史吗？')) {
-      try {
-        await deleteDocMutation.mutateAsync({ id: documentId, projectId: doc?.projectId })
-        navigate('/documents')
-      } catch {
-        toast.error('删除文档失败')
-      }
-    }
+  const handleDocDelete = () => {
+    setConfirmState({
+      open: true,
+      message: '确定要彻底删除该文档及其所有版本历史吗？',
+      action: () => {
+        deleteDocMutation.mutateAsync({ id: documentId, projectId: doc?.projectId })
+          .then(() => navigate('/documents'))
+          .catch(() => toast.error('删除文档失败'))
+      },
+      variant: 'danger',
+    })
   }
 
   const handleVersionUploadSubmit = async (e: React.FormEvent) => {
@@ -767,6 +778,13 @@ export const DocumentDetail = () => {
           toVersionName={sortedSelectedVersionObjects.to.version}
         />
       )}
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant={confirmState.variant}
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
     </div>
   )
 }

@@ -11,6 +11,14 @@ import { TaskFilterBar } from '../project/components/TaskFilterBar';
 import { TaskDetailDrawer } from '../project/components/TaskDetailDrawer';
 import { TaskStatus, TaskPriority } from '@/types/task';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+
+interface ConfirmState {
+  open: boolean;
+  message: string;
+  action: () => void;
+  variant?: 'danger' | 'default';
+}
 
 const TASK_STATUS_VALUES: readonly TaskStatus[] = Object.values(TaskStatus);
 const TASK_PRIORITY_VALUES: readonly TaskPriority[] = Object.values(TaskPriority);
@@ -30,6 +38,7 @@ export const TaskWorkspace: React.FC = () => {
   const [priority, setPriority] = useState('ALL');
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
+  const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} });
 
   // Queries
   const { data, isLoading } = useTasks(undefined, {
@@ -46,15 +55,17 @@ export const TaskWorkspace: React.FC = () => {
   const deleteTaskMutation = useDeleteTaskMutation();
   const updateStatusMutation = useUpdateTaskStatusMutationGeneral();
 
-  const handleDeleteTask = async (id: number) => {
-    if (window.confirm('您确定要删除这个任务吗？')) {
-      try {
-        await deleteTaskMutation.mutateAsync(id);
-        toast.success('任务删除成功');
-      } catch {
-        toast.error('任务删除失败');
-      }
-    }
+  const handleDeleteTask = (id: number) => {
+    setConfirmState({
+      open: true,
+      message: '您确定要删除这个任务吗？',
+      action: () => {
+        deleteTaskMutation.mutateAsync(id)
+          .then(() => toast.success('任务删除成功'))
+          .catch(() => toast.error('任务删除失败'));
+      },
+      variant: 'danger',
+    });
   };
 
   const handleUpdateTaskStatus = async (id: number, newStatus: TaskStatus) => {
@@ -111,6 +122,13 @@ export const TaskWorkspace: React.FC = () => {
           onSelectTask={setActiveTaskId}
         />
       )}
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant={confirmState.variant}
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })); }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
     </div>
   );
 };
