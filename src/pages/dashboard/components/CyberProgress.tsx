@@ -60,7 +60,14 @@ export const CyberProgress = ({
         </div>
       )}
 
-      <div className={`relative h-2 w-full rounded-full border overflow-hidden ${selectedColor.track}`}>
+      <div
+        className={`relative h-2 w-full rounded-full border overflow-hidden ${selectedColor.track}`}
+        role="progressbar"
+        aria-valuenow={Math.round(clampedValue)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={label || '进度'}
+      >
         <div
           className={`h-full rounded-full shadow-lg ${selectedColor.bar}`}
           style={{ width: `${animatedWidth}%` }}

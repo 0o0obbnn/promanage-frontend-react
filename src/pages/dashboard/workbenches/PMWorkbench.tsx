@@ -32,6 +32,7 @@ import { CyberProgress } from '../components/CyberProgress'
 import { toast } from 'sonner'
 import { AIDraftOverlay } from '../components/AIDraftOverlay/AIDraftOverlay'
 import { AIDraftButton } from '../components/AIDraftOverlay/AIDraftButton'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export const PMWorkbench = () => {
   const { t, i18n } = useTranslation()
@@ -44,6 +45,7 @@ export const PMWorkbench = () => {
   const [agentInput, setAgentInput] = useState('')
   const [approvingId, setApprovingId] = useState<string | null>(null)
   const [rejectingId, setRejectingId] = useState<string | null>(null)
+  const [confirmApproval, setConfirmApproval] = useState<{ type: 'approve' | 'reject'; id: string } | null>(null)
 
   // Drag and drop ordering of widgets
   const [cardOrder, setCardOrder] = useState<string[]>(['pm-projects', 'pm-health', 'pm-changes', 'pm-activities'])
@@ -518,14 +520,14 @@ export const PMWorkbench = () => {
                       {isBudget ? (
                         <>
                           <button
-                            onClick={() => doReject(app.id)}
+                            onClick={() => setConfirmApproval({ type: 'reject', id: app.id })}
                             disabled={rejectingId === app.id || approvingId === app.id}
                             className="p-1 px-2.5 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 text-[10px] font-semibold transition-all cursor-pointer bg-transparent disabled:opacity-50"
                           >
                             {rejectingId === app.id ? <RefreshCw size={10} className="animate-spin" /> : (locale === 'zh-CN' ? '拒绝' : 'Deny')}
                           </button>
                           <button
-                            onClick={() => doApprove(app.id)}
+                            onClick={() => setConfirmApproval({ type: 'approve', id: app.id })}
                             disabled={approvingId === app.id || rejectingId === app.id}
                             className="p-1 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition-all border-none cursor-pointer disabled:opacity-50"
                           >
@@ -648,6 +650,20 @@ export const PMWorkbench = () => {
           <AIDraftButton />
         </>
       )}
+
+      <ConfirmDialog
+        open={!!confirmApproval}
+        title={confirmApproval?.type === 'approve' ? '确认通过' : '确认驳回'}
+        message={confirmApproval?.type === 'approve' ? '确定要通过此审批吗？' : '确定要驳回此审批吗？'}
+        variant={confirmApproval?.type === 'reject' ? 'danger' : 'default'}
+        confirmText={confirmApproval?.type === 'approve' ? '通过' : '驳回'}
+        onConfirm={() => {
+          if (confirmApproval?.type === 'approve') doApprove(confirmApproval.id)
+          else if (confirmApproval?.type === 'reject') doReject(confirmApproval.id)
+          setConfirmApproval(null)
+        }}
+        onCancel={() => setConfirmApproval(null)}
+      />
     </div>
   )
 }

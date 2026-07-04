@@ -24,8 +24,16 @@ import { DocumentStatusBadge } from './components/DocumentStatusBadge'
 import { DocumentTypeIcon } from './components/DocumentTypeIcon'
 import { DocumentFormModal } from './components/DocumentFormModal'
 import { DocumentUploadModal } from './components/DocumentUploadModal'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import type { FileType, DocumentStatus } from '@/types/document'
 import { format } from 'date-fns'
+
+interface ConfirmState {
+  open: boolean
+  message: string
+  action: () => void
+  variant?: 'danger' | 'default'
+}
 
 export const DocumentCenter = () => {
   const navigate = useNavigate()
@@ -39,6 +47,7 @@ export const DocumentCenter = () => {
   
   // Modals state
   const [formOpen, setFormOpen] = useState(false)
+  const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} })
   const [uploadOpen, setUploadOpen] = useState(false)
 
   // API Queries
@@ -62,11 +71,14 @@ export const DocumentCenter = () => {
     navigate(`/documents/${id}`)
   }
 
-  const handleDelete = async (e: React.MouseEvent, id: number, projId?: number) => {
+  const handleDelete = (e: React.MouseEvent, id: number, projId?: number) => {
     e.stopPropagation()
-    if (window.confirm('您确定要删除这篇文档吗？删除后将无法恢复。')) {
-      await deleteMutation.mutateAsync({ id, projectId: projId })
-    }
+    setConfirmState({
+      open: true,
+      message: '您确定要删除这篇文档吗？删除后将无法恢复。',
+      action: () => { void deleteMutation.mutateAsync({ id, projectId: projId }) },
+      variant: 'danger',
+    })
   }
 
   const formatDateTime = (dateStr: string) => {
@@ -485,6 +497,13 @@ export const DocumentCenter = () => {
         open={uploadOpen}
         onOpenChange={setUploadOpen}
         projectId={selectedProjectId === 'ALL' ? undefined : selectedProjectId}
+      />
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant={confirmState.variant}
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
       />
     </div>
   )

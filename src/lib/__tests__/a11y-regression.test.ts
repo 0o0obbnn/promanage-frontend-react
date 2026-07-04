@@ -23,4 +23,29 @@ describe('a11y 回归断言 (Layer C)', () => {
     const css = readFileSync('src/index.css', 'utf-8')
     expect(css).toMatch(/prefers-reduced-motion[\s\S]*animation-duration/)
   })
+
+  it('auth Login.tsx 不应含 tabIndex={-1} (WCAG 2.1.1 A)', () => {
+    const src = readFileSync('src/pages/auth/Login.tsx', 'utf-8')
+    expect(src).not.toMatch(/tabIndex=\{-1\}/)
+  })
+
+  it('CyberProgress 应含 role=progressbar + aria-valuenow (WCAG 4.1.2 A)', () => {
+    const src = readFileSync('src/pages/dashboard/components/CyberProgress.tsx', 'utf-8')
+    expect(src).toMatch(/role="progressbar"/)
+    expect(src).toMatch(/aria-valuenow/)
+  })
+
+  it('src/pages 不应含原生 alert() 调用 (Layer C6)', () => {
+    const out = execSync("grep -rn 'alert(' src/pages/ || true", { cwd: process.cwd() }).toString()
+    // 过滤掉测试文件与注释行, 剩余应为空
+    const lines = out.split('\n').filter((l) => l && !l.includes('.test.') && !l.trim().startsWith('//'))
+    expect(lines.join('\n').trim()).toBe('')
+  })
+
+  it('src/pages 不应含原生 confirm() 调用 (Layer C6)', () => {
+    const out = execSync("grep -rn 'confirm(' src/pages/ || true", { cwd: process.cwd() }).toString()
+    // 过滤掉测试文件与注释行, 剩余应为空
+    const lines = out.split('\n').filter((l) => l && !l.includes('.test.') && !l.trim().startsWith('//'))
+    expect(lines.join('\n').trim()).toBe('')
+  })
 })

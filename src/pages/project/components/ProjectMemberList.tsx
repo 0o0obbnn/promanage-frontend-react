@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import AddMemberModal from './AddMemberModal'
 import EditMemberRoleModal from './EditMemberRoleModal'
 
@@ -36,6 +37,7 @@ export const ProjectMemberList: React.FC<ProjectMemberListProps> = ({
   const [addModalOpen, setAddModalOpen] = useState(false)
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [selectedMember, setSelectedMember] = useState<ProjectMember | null>(null)
+  const [confirmState, setConfirmState] = useState<{ open: boolean; message: string; action: () => void }>({ open: false, message: '', action: () => {} })
 
   const existingMemberIds = React.useMemo(() => {
     return members.map((m) => m.userId)
@@ -71,14 +73,14 @@ export const ProjectMemberList: React.FC<ProjectMemberListProps> = ({
     setEditModalOpen(true)
   }
 
-  const handleRemove = async (member: ProjectMember) => {
-    if (confirm(`确定要将 ${member.realName || member.username} 从项目中移除吗？`)) {
-      try {
-        await onRemoveMember(member.userId)
-      } catch {
-        // toast is handled inside hook/mutation or caller
-      }
-    }
+  const handleRemove = (member: ProjectMember) => {
+    setConfirmState({
+      open: true,
+      message: `确定要将 ${member.realName || member.username} 从项目中移除吗？`,
+      action: () => {
+        onRemoveMember(member.userId).catch(() => { /* toast handled in hook/caller */ })
+      },
+    })
   }
 
   if (loading) {
@@ -196,6 +198,13 @@ export const ProjectMemberList: React.FC<ProjectMemberListProps> = ({
         projectId={projectId}
         member={selectedMember}
         onUpdateRole={onUpdateRole}
+      />
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant="danger"
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
       />
     </div>
   )

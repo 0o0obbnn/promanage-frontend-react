@@ -1,15 +1,23 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Calendar, User, Clock, AlertTriangle, ShieldCheck, PlayCircle, CheckCircle2, XSquare } from 'lucide-react'
+import { ArrowLeft, Calendar, User, Clock, AlertTriangle, ShieldCheck, PlayCircle, CheckCircle2, XSquare, Send } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useEffectiveRole } from '@/hooks/useEffectiveRole'
-import { useChangeDetail, useApproveChange, useImplementChange, useCompleteChange, useCancelChange } from '@/hooks/useChange'
+import { useChangeDetail, useApproveChange, useImplementChange, useCompleteChange, useCancelChange, useSubmitChange } from '@/hooks/useChange'
 import { ChangeStatusBadge } from './components/ChangeStatusBadge'
 import { ImpactPanel } from './components/ImpactPanel'
 import { ApprovalPanel } from './components/ApprovalPanel'
 import { Button } from '@/components/ui/button'
 import { Can } from '@/components/common/Can'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { format } from 'date-fns'
+
+interface ConfirmState {
+  open: boolean
+  message: string
+  action: () => void
+  variant?: 'danger' | 'default'
+}
 
 export const ProjectChangeDetail = () => {
   const { id } = useParams<{ id: string }>()
@@ -25,11 +33,14 @@ export const ProjectChangeDetail = () => {
   const implementMutation = useImplementChange(changeId)
   const completeMutation = useCompleteChange(changeId)
   const cancelMutation = useCancelChange(changeId)
+  const submitMutation = useSubmitChange(changeId)
 
   // Permissions & Role Checks
   const isOwner = change?.requesterId === userInfo?.id
   const isPmOrAdmin = effectiveRole && ['PROJECT_MANAGER', 'EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
   const canOperate = isOwner || isPmOrAdmin
+
+  const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} })
 
   const handleApprove = async (comment?: string) => {
     await approveMutation.mutateAsync({ status: 'APPROVED', comment })
@@ -47,10 +58,17 @@ export const ProjectChangeDetail = () => {
     await completeMutation.mutateAsync()
   }
 
-  const handleCancel = async () => {
-    if (confirm('确认要取消此变更申请吗？')) {
-      await cancelMutation.mutateAsync()
-    }
+  const handleCancel = () => {
+    setConfirmState({
+      open: true,
+      message: '确认要取消此变更申请吗？',
+      action: () => { void cancelMutation.mutateAsync() },
+      variant: 'danger',
+    })
+  }
+
+  const handleSubmit = async () => {
+    await submitMutation.mutateAsync()
   }
 
   const formatDateTime = (dateStr?: string) => {
@@ -253,6 +271,21 @@ export const ProjectChangeDetail = () => {
               </h3>
 
               <div className="space-y-3 pt-1">
+                {/* Submit for Review (For DRAFT status) */}
+                {change.status === 'DRAFT' && (
+                  <Can permission="change:update" fallback={null}>
+                    <Button
+                      id="btn-submit-change"
+                      onClick={handleSubmit}
+                      disabled={submitMutation.isPending}
+                      className="w-full bg-indigo-600 border border-indigo-500 text-white hover:bg-indigo-550 flex items-center justify-center gap-1.5 text-xs py-2"
+                    >
+                      <Send size={14} />
+                      {submitMutation.isPending ? '正在提交...' : '提交审核'}
+                    </Button>
+                  </Can>
+                )}
+
                 {/* Cancel Request (For Draft/Submitted/Under Review) */}
                 {['DRAFT', 'SUBMITTED', 'UNDER_REVIEW'].includes(change.status) && (
                   <Can permission="change:update" fallback={null}>
@@ -310,6 +343,13 @@ export const ProjectChangeDetail = () => {
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant={confirmState.variant}
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
     </div>
   )
 }

@@ -45,9 +45,18 @@ describe('changeApi', () => {
   it('approves change request', async () => {
     const mockApprove = { id: 1, status: 'APPROVED' }
     vi.mocked(post).mockResolvedValueOnce(mockApprove)
-    
+
     const result = await changeApi.approve(1, { status: 'APPROVED', comment: 'LGTM' })
     expect(post).toHaveBeenCalledWith('/api/v1/change-requests/1/approve', { status: 'APPROVED', comment: 'LGTM' })
     expect(result).toEqual(mockApprove)
+  })
+
+  it('submits change request for review (DRAFT→SUBMITTED)', async () => {
+    const mockSubmit = { id: 1, status: 'SUBMITTED' }
+    vi.mocked(post).mockResolvedValueOnce(mockSubmit)
+
+    const result = await changeApi.submit(1)
+    expect(post).toHaveBeenCalledWith('/api/v1/change-requests/1/submit')
+    expect(result).toEqual(mockSubmit)
   })
 })

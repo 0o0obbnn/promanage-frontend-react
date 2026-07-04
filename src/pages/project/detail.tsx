@@ -1,6 +1,14 @@
 import React, { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+
+interface ConfirmState {
+  open: boolean
+  message: string
+  action: () => void
+  variant?: 'danger' | 'default'
+}
 import {
   ArrowLeft,
   Folder,
@@ -79,6 +87,7 @@ export const ProjectDetail = () => {
 
   // Tabs state: overview, kanban, tasks, documents, settings
   const [activeTab, setActiveTab] = useState<'overview' | 'kanban' | 'tasks' | 'documents' | 'settings'>('overview')
+ const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} })
   const [formOpen, setFormOpen] = useState(false)
 
   // Task specific states
@@ -131,15 +140,17 @@ export const ProjectDetail = () => {
     }
   }
 
-  const handleDeleteTask = async (id: number) => {
-    if (confirm('确定要删除该任务吗？')) {
-      try {
-        await deleteTaskMutation.mutateAsync(id)
-        toast.success('任务已删除')
-      } catch {
-        toast.error('删除任务失败')
-      }
-    }
+  const handleDeleteTask = (id: number) => {
+    setConfirmState({
+      open: true,
+      message: '确定要删除该任务吗？',
+      action: () => {
+        deleteTaskMutation.mutateAsync(id)
+          .then(() => toast.success('任务已删除'))
+          .catch(() => toast.error('删除任务失败'))
+      },
+      variant: 'danger',
+    })
   }
 
   const handleCreateTask = async (e: React.FormEvent) => {
@@ -180,15 +191,16 @@ export const ProjectDetail = () => {
 
   const statusText = project ? getStatusText(project.status) : ''
 
-  const handleArchive = async () => {
-    if (confirm('确定要归档该项目吗？归档后项目将处于只读状态。')) {
-      try {
-        await archiveMutation.mutateAsync(projectId)
-        toast.success('项目已成功归档')
-      } catch (err: unknown) {
-        toast.error(err instanceof Error ? err.message : '归档项目失败')
-      }
-    }
+  const handleArchive = () => {
+    setConfirmState({
+      open: true,
+      message: '确定要归档该项目吗？归档后项目将处于只读状态。',
+      action: () => {
+        archiveMutation.mutateAsync(projectId)
+          .then(() => toast.success('项目已成功归档'))
+          .catch((err: unknown) => toast.error(err instanceof Error ? err.message : '归档项目失败'))
+      },
+    })
   }
 
   const handleRestore = async () => {
@@ -200,16 +212,17 @@ export const ProjectDetail = () => {
     }
   }
 
-  const handleDelete = async () => {
-    if (confirm('警告：确定要永久删除该项目吗？此操作不可撤销，且将删除该项目下的所有关联任务和文档！')) {
-      try {
-        await deleteMutation.mutateAsync(projectId)
-        toast.success('项目已永久删除')
-        navigate('/projects')
-      } catch (err: unknown) {
-        toast.error(err instanceof Error ? err.message : '删除项目失败')
-      }
-    }
+  const handleDelete = () => {
+    setConfirmState({
+      open: true,
+      message: '警告：确定要永久删除该项目吗？此操作不可撤销，且将删除该项目下的所有关联任务和文档！',
+      action: () => {
+        deleteMutation.mutateAsync(projectId)
+          .then(() => { toast.success('项目已永久删除'); navigate('/projects') })
+          .catch((err: unknown) => toast.error(err instanceof Error ? err.message : '删除项目失败'))
+      },
+      variant: 'danger',
+    })
   }
 
   const handleFormSuccess = () => {
@@ -656,6 +669,13 @@ export const ProjectDetail = () => {
           onSelectTask={setActiveTaskId}
         />
       )}
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant={confirmState.variant}
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
     </div>
   )
 }

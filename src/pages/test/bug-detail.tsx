@@ -36,6 +36,14 @@ import {
 } from '@/components/ui/dialog'
 import { toast } from 'sonner'
 import { AuthImage } from '@/components/common/AuthImage'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+
+interface ConfirmState {
+  open: boolean
+  message: string
+  action: () => void
+  variant?: 'danger' | 'default'
+}
 const SEVERITY_MAP: Record<string, BugSeverity> = {
   [BugSeverity.BLOCKER]: BugSeverity.BLOCKER,
   [BugSeverity.CRITICAL]: BugSeverity.CRITICAL,
@@ -171,6 +179,7 @@ export function BugDetail() {
   const [targetStatus, setTargetStatus] = useState<BugStatus | ''>('')
   const [statusScreenshotUrl, setStatusScreenshotUrl] = useState<string | null>(null)
   const [, setIsUploading] = useState(false)
+  const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} })
 
   const handleUploadFile = async (file: File): Promise<string> => {
     setIsUploading(true)
@@ -369,12 +378,16 @@ export function BugDetail() {
   }
 
   // Delete Bug
-  const handleDeleteBug = async () => {
+  const handleDeleteBug = () => {
     if (!bug) return
-    if (window.confirm('您确定要永久删除这个缺陷报告吗？删除后将无法恢复。')) {
-      await deleteBugMutation.mutateAsync(bug.id)
-      navigate('/test/bugs')
-    }
+    setConfirmState({
+      open: true,
+      message: '您确定要永久删除这个缺陷报告吗？删除后将无法恢复。',
+      action: () => {
+        deleteBugMutation.mutateAsync(bug.id).then(() => navigate('/test/bugs'))
+      },
+      variant: 'danger',
+    })
   }
 
   // Helpers for badge styles
@@ -1103,6 +1116,13 @@ export function BugDetail() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant={confirmState.variant}
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
 
     </div>
   )

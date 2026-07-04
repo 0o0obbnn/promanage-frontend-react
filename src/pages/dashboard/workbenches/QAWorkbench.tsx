@@ -30,6 +30,7 @@ import { MetricValue } from '../components/MetricValue'
 import { CyberProgress } from '../components/CyberProgress'
 import { toast } from 'sonner'
 import dayjs from 'dayjs'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export const QAWorkbench = () => {
   const { t, i18n } = useTranslation()
@@ -42,6 +43,7 @@ export const QAWorkbench = () => {
   const [loading, setLoading] = useState(true)
   const [qaData, setQaData] = useState<QaLab | null>(null)
   const [diagnosingPipeId, setDiagnosingPipeId] = useState<string | null>(null)
+  const [confirmOverride, setConfirmOverride] = useState(false)
 
   // Drag and drop ordering of widgets
   const [cardOrder, setCardOrder] = useState<string[]>(['qa-cases', 'qa-executions', 'qa-pipelines', 'qa-queue'])
@@ -395,7 +397,7 @@ export const QAWorkbench = () => {
                         </button>
                         {qaData.releaseGate.decision !== 'pass' && (
                           <button
-                            onClick={handleOverrideGate}
+                            onClick={() => setConfirmOverride(true)}
                             className="py-1.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold border-none cursor-pointer transition-all"
                           >
                             {locale === 'zh-CN' ? '强制通过' : 'Override'}
@@ -476,6 +478,23 @@ export const QAWorkbench = () => {
           <div className="text-zinc-400 font-mono text-xs">No dashboard data available...</div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmOverride}
+        title={locale === 'zh-CN' ? '确认强制通过' : 'Confirm Override'}
+        message={
+          locale === 'zh-CN'
+            ? '⚠️ 确定要强制签发 Release 准入豁免证书吗？此操作将绕过发布门禁拦截，将门禁状态置为 PASS。'
+            : '⚠️ Override the release gate? This will bypass the blocking issues and set the gate decision to PASS.'
+        }
+        variant="danger"
+        confirmText={locale === 'zh-CN' ? '强制通过' : 'Override'}
+        onConfirm={() => {
+          setConfirmOverride(false)
+          handleOverrideGate()
+        }}
+        onCancel={() => setConfirmOverride(false)}
+      />
     </div>
   )
 }

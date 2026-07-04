@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { MessageSquare, Lightbulb, Check, RotateCcw, X, ChevronDown, ChevronUp, User } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { cn } from '@/utils/cn'
 import type { DocumentComment } from '@/types/document'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -82,6 +83,7 @@ const AnnotationCard: React.FC<{
 }> = ({ comment, currentUserId, canModify, onAccept, onUndoAccept, onDelete }) => {
   const [expanded, setExpanded] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   const isAnnotation = comment.commentType === 'SUGGESTION'
   const isAccepted = comment.status === 'ACCEPTED'
@@ -105,8 +107,12 @@ const AnnotationCard: React.FC<{
     }
   }
 
-  const handleDelete = async () => {
-    if (!window.confirm('确定要删除此评论吗？')) return
+  const handleDelete = () => {
+    setConfirmOpen(true)
+  }
+
+  const confirmDelete = async () => {
+    setConfirmOpen(false)
     setIsLoading(true)
     try {
       await onDelete(comment.id)
@@ -225,6 +231,13 @@ const AnnotationCard: React.FC<{
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmOpen}
+        message="确定要删除此评论吗？"
+        variant="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   )
 }

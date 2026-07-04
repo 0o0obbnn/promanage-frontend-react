@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { CreateUserDialog } from './CreateUserDialog'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 // 编辑用户弹窗
 function EditUserDialog({ user, open, onClose }: { user: User | null; open: boolean; onClose: () => void }) {
@@ -227,6 +228,7 @@ export function AdminUsers() {
   const [editingUser, setEditingUser] = useState<User | null>(null)
   const [assigningUser, setAssigningUser] = useState<User | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
+  const [confirmState, setConfirmState] = useState<{ open: boolean; message: string; action: () => void }>({ open: false, message: '', action: () => {} })
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-users', { page, pageSize, keyword, status: statusFilter }],
@@ -370,7 +372,11 @@ export function AdminUsers() {
                     </Can>
                     <Can permission="user:delete" fallback={null}>
                       <button
-                        onClick={() => { if (confirm(`确认删除用户 ${u.username}？`)) deleteMutation.mutate(u.id) }}
+                        onClick={() => setConfirmState({
+                          open: true,
+                          message: `确认删除用户 ${u.username}？`,
+                          action: () => deleteMutation.mutate(u.id),
+                        })}
                         disabled={deleteMutation.isPending}
                         title="删除"
                         className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
@@ -403,6 +409,13 @@ export function AdminUsers() {
 
       {/* 创建用户弹窗 */}
       <CreateUserDialog open={createOpen} onClose={() => setCreateOpen(false)} />
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant="danger"
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
     </div>
   )
 }

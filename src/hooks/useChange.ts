@@ -172,6 +172,29 @@ export function useCompleteChange(id: number) {
 }
 
 /**
+ * Mutation hook to submit a change request for review (DRAFT→SUBMITTED)
+ */
+export function useSubmitChange(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const raw = await changeApi.submit(id)
+      const parsed = ChangeRequestDtoSchema.parse(raw)
+      return adaptChangeRequest(parsed)
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: changeKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: changeKeys.detail(id) })
+      queryClient.invalidateQueries({ queryKey: changeKeys.statistics() })
+      if (data.projectId) {
+        queryClient.invalidateQueries({ queryKey: ['project', data.projectId] })
+      }
+      toast.success('已提交审核')
+    },
+  })
+}
+
+/**
  * Mutation hook to cancel a change request
  */
 export function useCancelChange(id: number) {
