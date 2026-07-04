@@ -72,6 +72,55 @@ const AnnotationDiff: React.FC<{ originalText: string; suggestedText: string }> 
   </div>
 )
 
+/**
+ * Resolve an `annotationAnchor` string to a DOM element in the document view.
+ *
+ * Anchors are free-form labels produced by the document detail page, e.g.
+ *   - "Word段落批注"
+ *   - "Excel单元格 [Sheet1!A1]"  /  "Excel单元格 [A1]"
+ *   - "Markdown段落批注"
+ * Some may also be raw DOM ids / cell coordinates ("A1", "p-3").
+ *
+ * Resolution strategy (first hit wins):
+ *   1. direct element id match
+ *   2. element with `data-anchor` attribute matching the whole anchor
+ *   3. Excel cell coordinate extracted via regex → match XlsxPreview's cell,
+ *      which renders `title="A1: value"` on each <td>.
+ */
+function resolveAnchorElement(anchor: string): HTMLElement | null {
+  if (!anchor) return null
+
+  // 1. raw id
+  const byId = document.getElementById(anchor)
+  if (byId) return byId
+
+  // 2. data-anchor attribute
+  const byData = document.querySelector<HTMLElement>(`[data-anchor="${CSS.escape(anchor)}"]`)
+  if (byData) return byData
+
+  // 3. Excel cell coordinate — "A1" optionally prefixed by "Sheet!"
+  //    e.g. "Excel单元格 [Sheet1!A1]" → "A1"
+  const cellMatch = anchor.match(/([A-Za-z]+[0-9]+)/g)
+  const coord = cellMatch ? cellMatch[cellMatch.length - 1] : null
+  if (coord) {
+    // XlsxPreview renders title="<coord>: <value>" on each cell <td>.
+    const cellEl = document.querySelector<HTMLElement>(`td[title^="${coord}:"]`)
+    if (cellEl) return cellEl
+  }
+
+  return null
+}
+
+/** Scroll an element into view and flash a highlight so the user notices it. */
+function highlightElement(el: HTMLElement) {
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  // brief ring flash (re-uses Tailwind ring utilities, then auto-clears)
+  el.classList.add('ring-2', 'ring-amber-400', 'ring-inset')
+  window.setTimeout(() => {
+    el.classList.remove('ring-2', 'ring-amber-400', 'ring-inset')
+  }, 1800)
+}
+
 /** Single annotation card */
 const AnnotationCard: React.FC<{
   comment: DocumentComment
@@ -109,6 +158,20 @@ const AnnotationCard: React.FC<{
 
   const handleDelete = () => {
     setConfirmOpen(true)
+  }
+
+  const handleAnchorJump = () => {
+    const anchor = comment.annotationAnchor
+    if (!anchor) return
+    const el = resolveAnchorElement(anchor)
+    if (el) {
+      highlightElement(el)
+    } else {
+      // No matching DOM element (e.g. page not scrolled to that section, or
+      // anchor is purely descriptive). Log intent so behaviour is observable
+      // and the UX is still "interactive" rather than inert text.
+      console.info('[AnnotationSidebar] anchor jump target not found:', anchor)
+    }
   }
 
   const confirmDelete = async () => {
@@ -179,11 +242,16 @@ const AnnotationCard: React.FC<{
             <AnnotationDiff originalText={comment.originalText} suggestedText={comment.suggestedText} />
           )}
 
-          {/* Anchor label */}
+          {/* Anchor label — click to jump to / highlight the anchor in the document */}
           {comment.annotationAnchor && (
-            <p className="mt-1.5 text-[10px] text-zinc-400 font-mono">
+            <button
+              type="button"
+              onClick={handleAnchorJump}
+              title="点击跳转到文档定位点"
+              className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-zinc-400 hover:text-amber-300 font-mono cursor-pointer transition-colors"
+            >
               📍 {comment.annotationAnchor}
-            </p>
+            </button>
           )}
 
           {/* Action buttons */}

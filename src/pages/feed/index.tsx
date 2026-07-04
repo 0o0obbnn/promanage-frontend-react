@@ -3,10 +3,11 @@
  * 展示订阅内容流，接真实 /api/v1/feed。
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { FileText, CheckSquare, FolderGit2, GitPullRequest } from 'lucide-react'
 import { feedApi } from '@/api/modules/feed'
-import type { FeedType } from '@/api/modules/feed'
+import type { FeedItem, FeedType } from '@/api/modules/feed'
 import { usePagination } from '@/lib/pagination'
 import { Pagination } from '@/components/common/Pagination'
 
@@ -17,7 +18,31 @@ const TYPE_ICON: Record<FeedType, typeof FileText> = {
   change: GitPullRequest,
 }
 
+/**
+ * Resolve a feed item to a navigation target.
+ *
+ * Prefers the canonical `entityUrl` shipped by the backend (same convention the
+ * notification page uses). Falls back to a type-based path built from
+ * `entityId` so jumping still works when the URL field is absent.
+ */
+function getFeedTarget(item: FeedItem): string {
+  if (item.entityUrl) return item.entityUrl
+  switch (item.type) {
+    case 'project':
+      return item.entityId ? `/projects/${item.entityId}` : '/projects'
+    case 'document':
+      return item.entityId ? `/documents/${item.entityId}` : '/documents'
+    case 'change':
+      return item.entityId ? `/changes/${item.entityId}` : '/changes'
+    case 'task':
+      return '/tasks'
+    default:
+      return '/'
+  }
+}
+
 export function FeedPage() {
+  const navigate = useNavigate()
   const { page, pageSize, setPage } = usePagination(20)
   const [typeFilter, setTypeFilter] = useState<FeedType | 'all'>('all')
 
@@ -56,7 +81,12 @@ export function FeedPage() {
           list.map((item) => {
             const Icon = TYPE_ICON[item.type] ?? FileText
             return (
-              <div key={item.id} className="flex items-start gap-3 bg-zinc-900/40 border border-zinc-800 rounded-lg px-4 py-3 hover:border-zinc-700">
+              <div
+                key={item.id}
+                onClick={() => navigate(getFeedTarget(item))}
+                className="flex items-start gap-3 bg-zinc-900/40 border border-zinc-800 rounded-lg px-4 py-3 hover:border-zinc-700 hover:bg-zinc-900/70 transition-colors cursor-pointer"
+                title="点击查看详情"
+              >
                 <div className="w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
                   <Icon size={14} className="text-zinc-400" />
                 </div>
