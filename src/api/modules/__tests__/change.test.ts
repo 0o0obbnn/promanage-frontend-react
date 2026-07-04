@@ -59,4 +59,10 @@ describe('changeApi', () => {
     expect(post).toHaveBeenCalledWith('/api/v1/change-requests/1/submit')
     expect(result).toEqual(mockSubmit)
   })
+
+  it('reopens change request (REJECTED/CLOSED→DRAFT)', async () => {
+    vi.mocked(post).mockResolvedValueOnce(undefined)
+    await changeApi.reopen(1)
+    expect(post).toHaveBeenCalledWith('/api/v1/change-requests/1/reopen')
+  })
 })

@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Calendar, User, Clock, AlertTriangle, ShieldCheck, PlayCircle, CheckCircle2, XSquare, Send } from 'lucide-react'
+import { ArrowLeft, Calendar, User, Clock, AlertTriangle, ShieldCheck, PlayCircle, CheckCircle2, XSquare, Send, RotateCcw } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useEffectiveRole } from '@/hooks/useEffectiveRole'
-import { useChangeDetail, useApproveChange, useImplementChange, useCompleteChange, useCancelChange, useSubmitChange } from '@/hooks/useChange'
+import { useChangeDetail, useApproveChange, useImplementChange, useCompleteChange, useCancelChange, useSubmitChange, useReopenChange } from '@/hooks/useChange'
 import { ChangeStatusBadge } from './components/ChangeStatusBadge'
 import { ImpactPanel } from './components/ImpactPanel'
 import { ApprovalPanel } from './components/ApprovalPanel'
@@ -34,6 +34,7 @@ export const ProjectChangeDetail = () => {
   const completeMutation = useCompleteChange(changeId)
   const cancelMutation = useCancelChange(changeId)
   const submitMutation = useSubmitChange(changeId)
+  const reopenMutation = useReopenChange(changeId)
 
   // Permissions & Role Checks
   const isOwner = change?.requesterId === userInfo?.id
@@ -331,8 +332,30 @@ export const ProjectChangeDetail = () => {
                   </Can>
                 )}
 
+                {/* Reopen (For REJECTED status — REJECTED→DRAFT) */}
+                {change.status === 'REJECTED' && (
+                  <Can permission="change:update" fallback={null}>
+                    <Button
+                      id="btn-reopen-change"
+                      variant="outline"
+                      onClick={() => {
+                        setConfirmState({
+                          open: true,
+                          message: '确定要将此被驳回的变更退回草稿状态吗？退回后可修改后重新提交。',
+                          action: () => { reopenMutation.mutate() },
+                        })
+                      }}
+                      disabled={reopenMutation.isPending}
+                      className="w-full bg-transparent border-amber-500/20 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 text-xs py-2"
+                    >
+                  <RotateCcw size={14} />
+                      {reopenMutation.isPending ? '正在退回...' : '退回草稿'}
+                    </Button>
+                  </Can>
+                )}
+
                 {/* Default text if no operations available */}
-                {!['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'APPROVED', 'IMPLEMENTING'].includes(change.status) && (
+                {!['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'APPROVED', 'IMPLEMENTING', 'REJECTED'].includes(change.status) && (
                   <div className="text-xs text-zinc-550 text-center py-3 flex items-center justify-center gap-1">
                     <XSquare size={13} />
                     此状态下不可进行实施操作
