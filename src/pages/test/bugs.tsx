@@ -9,6 +9,8 @@ import {
   Trash2,
   LayoutGrid,
   List,
+  ChevronLeft,
+  ChevronRight,
   X
 } from 'lucide-react'
 import { AuthImage } from '@/components/common/AuthImage'
@@ -260,22 +262,46 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
     const originalCol = targetBug.status === BugStatus.REOPENED ? 'OPEN' : targetBug.status
     if (originalCol === colId) return
 
+    await applyBugStatusChange(bugId, targetBug.status, colId, '拖拽')
+    setDraggedBugId(null)
+  }
+
+  // Shared status-change routine used by both drag-drop and the keyboard move buttons (C4).
+  const applyBugStatusChange = async (
+    bugId: number,
+    fromStatus: string,
+    toColId: string,
+    source: '拖拽' | '键盘'
+  ) => {
+    const targetBug = bugs.find(b => b.id === bugId)
+    if (!targetBug) return
     try {
       await updateBugStatusMutation.mutateAsync({
         id: bugId,
-        status: colId,
-        comment: `通过缺陷看板拖拽将状态由 ${targetBug.status} 变更为 ${colId}`
+        status: toColId,
+        comment: `通过缺陷看板${source}将状态由 ${fromStatus} 变更为 ${toColId}`
       }, {
         onSuccess: () => {
           // Temporarily override target mutation ID configuration in onSuccess invalidation
           updateBugStatusMutation.reset()
         }
       })
-      toast.success(`缺陷 #${bugId} 状态已更新为 ${colId}`)
+      toast.success(`缺陷 #${bugId} 状态已更新为 ${toColId}`)
     } catch {
       // Handled by hook
     }
-    setDraggedBugId(null)
+  }
+
+  // C4 (WCAG 2.1.1): keyboard alternative to drag — move bug to the previous/next column.
+  const moveBugToAdjacentColumn = async (bug: Bug, direction: -1 | 1) => {
+    if (!canUpdateBug) return
+    const currentIndex = kanbanColumns.findIndex((c) => c.id === (
+      bug.status === BugStatus.REOPENED ? 'OPEN' : bug.status
+    ))
+    if (currentIndex === -1) return
+    const targetIndex = currentIndex + direction
+    if (targetIndex < 0 || targetIndex >= kanbanColumns.length) return
+    await applyBugStatusChange(bug.id, bug.status, kanbanColumns[targetIndex].id, '键盘')
   }
 
   // Bug step inputs
@@ -581,7 +607,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       ) : (
         /* Kanban Board Container */
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-start h-[calc(100vh-280px)] min-h-[450px]">
-          {kanbanColumns.map((col) => {
+          {kanbanColumns.map((col, colIndex) => {
             const columnBugs = groupedBugs[col.id] || []
             const isOver = dragOverCol === col.id
 
@@ -654,6 +680,36 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                             {bug.createdAt ? bug.createdAt.substring(5, 10) : ''}
                           </span>
                         </div>
+
+                        {/* C4 (WCAG 2.1.1): 键盘可达的移动按钮,替代鼠标拖拽以变更状态(受 bug:update 权限约束) */}
+                        {canUpdateBug && (
+                          <div className="flex justify-end gap-1 mt-2">
+                            <button
+                              type="button"
+                              className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                              aria-label="移到前一状态"
+                              disabled={colIndex === 0}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                moveBugToAdjacentColumn(bug, -1)
+                              }}
+                            >
+                              <ChevronLeft size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                              aria-label="移到后一状态"
+                              disabled={colIndex === kanbanColumns.length - 1}
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                moveBugToAdjacentColumn(bug, 1)
+                              }}
+                            >
+                              <ChevronRight size={14} />
+                            </button>
+                          </div>
+                        )}
                       </div>
                     ))
                   )}

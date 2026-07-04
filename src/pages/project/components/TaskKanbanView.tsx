@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Calendar, User } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, User } from 'lucide-react';
 import type { Task } from '@/types/task';
 import { TaskStatus, TaskPriority } from '@/types/task';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -59,9 +59,20 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
     }
   };
 
+  // C4 (WCAG 2.1.1): keyboard alternative to drag — move task to the previous/next
+  // status column. Performs the same action as dropping the card on the adjacent column.
+  const moveTaskToAdjacentColumn = (task: Task, direction: -1 | 1) => {
+    if (!canUpdateTask) return;
+    const currentIndex = COLUMNS.findIndex((c) => c.id === task.status);
+    if (currentIndex === -1) return;
+    const targetIndex = currentIndex + direction;
+    if (targetIndex < 0 || targetIndex >= COLUMNS.length) return;
+    onUpdateTaskStatus(task.id, COLUMNS[targetIndex].id);
+  };
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4 pt-4">
-      {COLUMNS.map((col) => {
+      {COLUMNS.map((col, colIndex) => {
         const colTasks = tasks.filter(t => t.status === col.id);
         return (
           <div
@@ -140,6 +151,36 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
                         {task.assignee?.name || '未指派'}
                       </span>
                     </div>
+
+                    {/* C4 (WCAG 2.1.1): 键盘可达的移动按钮,替代鼠标拖拽以变更状态 */}
+                    {canUpdateTask && (
+                      <div className="flex justify-end gap-1 mt-2">
+                        <button
+                          type="button"
+                          className="p-1 rounded hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          aria-label="移到前一状态"
+                          disabled={colIndex === 0}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            moveTaskToAdjacentColumn(task, -1);
+                          }}
+                        >
+                          <ChevronLeft size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="p-1 rounded hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          aria-label="移到后一状态"
+                          disabled={colIndex === COLUMNS.length - 1}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            moveTaskToAdjacentColumn(task, 1);
+                          }}
+                        >
+                          <ChevronRight size={14} />
+                        </button>
+                      </div>
+                    )}
                   </motion.div>
                 ))}
                 </AnimatePresence>
