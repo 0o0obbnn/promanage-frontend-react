@@ -1,18 +1,10 @@
 import React from 'react'
 import type { DocumentStatus } from '@/types/document'
+import { DOCUMENT_STATUS_LABEL } from './documentStatus'
 
 interface DocumentStatusBadgeProps {
   status: DocumentStatus
   className?: string
-}
-
-const STATUS_LABEL: Record<DocumentStatus, string> = {
-  DRAFT: '草稿',
-  UNDER_REVIEW: '评审中',
-  APPROVED: '已通过',
-  PUBLISHED: '已发布',
-  ARCHIVED: '已归档',
-  DEPRECATED: '已弃用',
 }
 
 const STATUS_COLOR: Record<DocumentStatus, string> = {
@@ -25,9 +17,9 @@ const STATUS_COLOR: Record<DocumentStatus, string> = {
 }
 
 export const DocumentStatusBadge: React.FC<DocumentStatusBadgeProps> = ({ status, className = '' }) => {
-  const label = STATUS_LABEL[status] || status
+  const label = DOCUMENT_STATUS_LABEL[status] || status
   const colorClass = STATUS_COLOR[status] || 'bg-zinc-800 border-zinc-700 text-zinc-300'
-  
+
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${colorClass} ${className}`}

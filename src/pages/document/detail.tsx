@@ -24,12 +24,14 @@ import {
   useAddComment,
   useDeleteComment,
   useDeleteDocument,
+  useUpdateDocument,
   useUploadDocumentVersion,
   useAddAnnotation,
   useAcceptAnnotation,
   useUndoAcceptAnnotation
 } from '@/hooks/useDocument'
 import { DocumentStatusBadge } from './components/DocumentStatusBadge'
+import { DOCUMENT_STATUSES, DOCUMENT_STATUS_LABEL, isDocumentStatus } from './components/documentStatus'
 import { DocumentTypeIcon } from './components/DocumentTypeIcon'
 import { DocumentFormModal } from './components/DocumentFormModal'
 import { DocumentDiffModal } from './components/DocumentDiffModal'
@@ -78,6 +80,7 @@ export const DocumentDetail = () => {
   const addCommentMutation = useAddComment(documentId)
   const deleteCommentMutation = useDeleteComment(documentId)
   const deleteDocMutation = useDeleteDocument()
+  const updateDocMutation = useUpdateDocument()
   const uploadVersionMutation = useUploadDocumentVersion(documentId)
   const addAnnotationMutation = useAddAnnotation(documentId)
   const acceptAnnotationMutation = useAcceptAnnotation(documentId)
@@ -239,6 +242,20 @@ export const DocumentDetail = () => {
     const sizes = ['Bytes', 'KB', 'MB', 'GB']
     const i = Math.floor(Math.log(bytes) / Math.log(k))
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i]
+  }
+
+  const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (!doc) return
+    const newStatus = e.target.value
+    if (!isDocumentStatus(newStatus) || newStatus === doc.status) return
+    updateDocMutation.mutate(
+      { id: documentId, data: { status: newStatus } },
+      {
+        onError: (err) => {
+          toast.error('状态变更失败: ' + (err instanceof Error ? err.message : String(err)))
+        },
+      }
+    )
   }
 
   if (isDocLoading) {
@@ -594,6 +611,26 @@ export const DocumentDetail = () => {
                   <DocumentTypeIcon type={doc.fileType} className="h-3.5 w-3.5" />
                   {doc.fileType}
                 </span>
+              </div>
+              <div className="flex justify-between items-center gap-2">
+                <span className="text-zinc-400 shrink-0">状态</span>
+                {canModify ? (
+                  <select
+                    aria-label="变更文档状态"
+                    value={doc.status}
+                    disabled={updateDocMutation.isPending}
+                    onChange={handleStatusChange}
+                    className="rounded border border-zinc-750 bg-zinc-900 px-2 py-1 text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-50"
+                  >
+                    {DOCUMENT_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {DOCUMENT_STATUS_LABEL[s]}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <DocumentStatusBadge status={doc.status} />
+                )}
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-zinc-400">优先级</span>
