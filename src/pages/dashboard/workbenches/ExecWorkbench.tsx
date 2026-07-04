@@ -19,6 +19,7 @@ import type { ExecPortfolio } from '@/types/dashboard'
 import { BentoCell } from '../components/BentoCell'
 import { CyberProgress } from '../components/CyberProgress'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export const ExecWorkbench = () => {
   const { t, i18n } = useTranslation()
@@ -28,6 +29,7 @@ export const ExecWorkbench = () => {
   const [data, setData] = useState<ExecPortfolio | null>(null)
   const [approvingId, setApprovingId] = useState<number | null>(null)
   const [rejectingId, setRejectingId] = useState<number | null>(null)
+  const [confirmApproval, setConfirmApproval] = useState<{ type: 'approve' | 'reject'; id: number } | null>(null)
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('zh-CN', {
@@ -246,7 +248,7 @@ export const ExecWorkbench = () => {
                       <p className="text-xs text-zinc-400 leading-relaxed font-mono">{item.summary}</p>
                       <div className="flex gap-2 justify-end pt-1">
                         <button
-                          onClick={() => handleReject(item.id)}
+                          onClick={() => setConfirmApproval({ type: 'reject', id: item.id })}
                           disabled={rejectingId === item.id || approvingId === item.id}
                           className="flex items-center gap-1.5 py-1 px-2.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-mono text-[10px] font-semibold border border-rose-500/20 transition-all cursor-pointer bg-transparent disabled:opacity-50"
                         >
@@ -254,7 +256,7 @@ export const ExecWorkbench = () => {
                           <span>{locale === 'zh-CN' ? '驳回申请' : 'REJECT'}</span>
                         </button>
                         <button
-                          onClick={() => handleApprove(item.id)}
+                          onClick={() => setConfirmApproval({ type: 'approve', id: item.id })}
                           disabled={approvingId === item.id || rejectingId === item.id}
                           className="flex items-center gap-1.5 py-1 px-3 rounded bg-amber-500 text-zinc-950 font-mono text-[10px] font-bold border-none transition-all cursor-pointer disabled:opacity-50 shadow-md shadow-amber-500/10 hover:shadow-amber-500/20"
                         >
@@ -274,6 +276,24 @@ export const ExecWorkbench = () => {
           <div className="text-zinc-400 font-mono text-xs">No executive data available...</div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!confirmApproval}
+        title={confirmApproval?.type === 'approve' ? '确认签字同意' : '确认驳回申请'}
+        message={
+          confirmApproval?.type === 'approve'
+            ? (locale === 'zh-CN' ? '确定要签字同意此特级风险/变更申请吗？该操作将记录审计 Trace。' : 'Approve this high-risk approval request? An audit trace will be recorded.')
+            : (locale === 'zh-CN' ? '确定要驳回此申请吗？该操作将记录审计 Trace。' : 'Reject this approval request? An audit trace will be recorded.')
+        }
+        variant={confirmApproval?.type === 'reject' ? 'danger' : 'default'}
+        confirmText={confirmApproval?.type === 'approve' ? (locale === 'zh-CN' ? '签字同意' : 'APPROVE') : (locale === 'zh-CN' ? '驳回申请' : 'REJECT')}
+        onConfirm={() => {
+          if (confirmApproval?.type === 'approve') handleApprove(confirmApproval.id)
+          else if (confirmApproval?.type === 'reject') handleReject(confirmApproval.id)
+          setConfirmApproval(null)
+        }}
+        onCancel={() => setConfirmApproval(null)}
+      />
     </div>
   )
 }

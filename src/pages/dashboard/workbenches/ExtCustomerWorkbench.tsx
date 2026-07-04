@@ -19,6 +19,7 @@ import { getCustomerHealth } from '@/api/modules/dashboard'
 import type { CustomerHealth } from '@/types/dashboard'
 import { toast } from 'sonner'
 import dayjs from 'dayjs'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 const MOCK_CUSTOMER_DATA: CustomerHealth = {
   projects: [
@@ -69,6 +70,7 @@ export const ExtCustomerWorkbench = () => {
 
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState<CustomerHealth | null>(null)
+  const [confirmDecision, setConfirmDecision] = useState<{ projId: number; changeId: number; action: 'approve' | 'reject' } | null>(null)
 
   const fetchData = async () => {
     setLoading(true)
@@ -338,13 +340,13 @@ export const ExtCustomerWorkbench = () => {
 
                           <div className="flex items-center justify-end gap-2 pt-1.5 border-t border-zinc-900/60">
                             <button
-                              onClick={() => handleDecision(proj.id, item.changeId, 'reject')}
+                              onClick={() => setConfirmDecision({ projId: proj.id, changeId: item.changeId, action: 'reject' })}
                               className="py-1 px-3.5 rounded-lg border border-red-500/30 hover:border-red-500 hover:bg-red-500/10 text-red-400 font-mono text-[10px] font-semibold transition-all cursor-pointer"
                             >
                               {locale === 'zh-CN' ? '驳回变更' : 'REJECT'}
                             </button>
                             <button
-                              onClick={() => handleDecision(proj.id, item.changeId, 'approve')}
+                              onClick={() => setConfirmDecision({ projId: proj.id, changeId: item.changeId, action: 'approve' })}
                               className="py-1 px-3.5 rounded-lg bg-amber-500 hover:bg-amber-600 border border-amber-500 text-zinc-950 font-mono text-[10px] font-bold shadow-lg shadow-amber-500/10 transition-all cursor-pointer"
                             >
                               {locale === 'zh-CN' ? '确认同意' : 'APPROVE'}
@@ -416,6 +418,23 @@ export const ExtCustomerWorkbench = () => {
           </span>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!confirmDecision}
+        title={confirmDecision?.action === 'approve' ? '确认同意变更' : '确认驳回变更'}
+        message={
+          confirmDecision?.action === 'approve'
+            ? (locale === 'zh-CN' ? '确定要同意此变更请求吗？该决策将直接同步至主工程排期中。' : 'Approve this change request? The decision will propagate directly into engineering schedules.')
+            : (locale === 'zh-CN' ? '确定要驳回此变更请求吗？该变更将自动归档并反馈给工程团队。' : 'Reject this change request? It will be archived and sent back to engineering.')
+        }
+        variant={confirmDecision?.action === 'reject' ? 'danger' : 'default'}
+        confirmText={confirmDecision?.action === 'approve' ? (locale === 'zh-CN' ? '确认同意' : 'APPROVE') : (locale === 'zh-CN' ? '驳回变更' : 'REJECT')}
+        onConfirm={() => {
+          if (confirmDecision) handleDecision(confirmDecision.projId, confirmDecision.changeId, confirmDecision.action)
+          setConfirmDecision(null)
+        }}
+        onCancel={() => setConfirmDecision(null)}
+      />
     </div>
   )
 }

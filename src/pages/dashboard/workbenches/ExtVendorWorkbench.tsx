@@ -18,6 +18,7 @@ import { getVendorScope } from '@/api/modules/dashboard'
 import type { VendorScope } from '@/types/dashboard'
 import { toast } from 'sonner'
 import dayjs from 'dayjs'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 const MOCK_VENDOR_DATA: VendorScope = {
   contracts: [
@@ -75,6 +76,7 @@ export const ExtVendorWorkbench = () => {
   const [loading, setLoading] = useState(true)
   const [showAmounts, setShowAmounts] = useState(false)
   const [data, setData] = useState<VendorScope | null>(null)
+  const [confirmUnlock, setConfirmUnlock] = useState(false)
 
   const fetchData = async () => {
     setLoading(true)
@@ -240,7 +242,7 @@ export const ExtVendorWorkbench = () => {
                           </span>
                           {!showAmounts ? (
                             <button
-                              onClick={handleRequestAmountUnlock}
+                              onClick={() => setConfirmUnlock(true)}
                               className="inline-flex items-center gap-1 text-[10px] text-emerald-400 hover:text-emerald-300 font-mono font-semibold bg-emerald-500/5 hover:bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded transition-all cursor-pointer"
                             >
                               <Lock size={10} />
@@ -392,6 +394,22 @@ export const ExtVendorWorkbench = () => {
           </span>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmUnlock}
+        title={locale === 'zh-CN' ? '确认解密合同金额' : 'Confirm Decrypt'}
+        message={
+          locale === 'zh-CN'
+            ? '确定要申请 NDA 敏感数据明文查看权限吗？该操作将记录 MFA 审计日志，并授予 10 分钟临时明文查看权限。'
+            : 'Apply for NDA decryption authorization? An MFA audit log will be recorded and a 10-minute temporary plaintext viewing token will be granted.'
+        }
+        confirmText={locale === 'zh-CN' ? '确认解密' : 'Decrypt'}
+        onConfirm={() => {
+          setConfirmUnlock(false)
+          handleRequestAmountUnlock()
+        }}
+        onCancel={() => setConfirmUnlock(false)}
+      />
     </div>
   )
 }
