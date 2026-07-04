@@ -8491,6 +8491,39 @@
         }
       }
     },
+    "/api/v1/change-requests/{changeRequestId}/reopen": {
+      "post": {
+        "tags": [
+          "变更请求管理"
+        ],
+        "summary": "重新打开变更请求",
+        "description": "将已驳回或已关闭的变更请求退回草稿状态",
+        "operationId": "reopenChangeRequest",
+        "parameters": [
+          {
+            "name": "changeRequestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/change-requests/{changeRequestId}/implement": {
       "post": {
         "tags": [
@@ -16973,7 +17006,15 @@
           },
           "status": {
             "type": "string",
-            "description": "文档状态：DRAFT, UNDER_REVIEW, APPROVED, ARCHIVED, DEPRECATED",
+            "description": "文档状态",
+            "enum": [
+              "DRAFT",
+              "UNDER_REVIEW",
+              "PUBLISHED",
+              "ARCHIVED",
+              "APPROVED",
+              "DEPRECATED"
+            ],
             "example": "APPROVED"
           },
           "projectName": {
@@ -17209,7 +17250,15 @@
           },
           "status": {
             "type": "string",
-            "description": "文档状态：DRAFT, UNDER_REVIEW, APPROVED, ARCHIVED, DEPRECATED",
+            "description": "文档状态",
+            "enum": [
+              "DRAFT",
+              "UNDER_REVIEW",
+              "PUBLISHED",
+              "ARCHIVED",
+              "APPROVED",
+              "DEPRECATED"
+            ],
             "example": "APPROVED"
           },
           "projectName": {

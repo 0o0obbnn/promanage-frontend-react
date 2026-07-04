@@ -195,6 +195,25 @@ export function useSubmitChange(id: number) {
 }
 
 /**
+ * Mutation hook to reopen a change request (REJECTED/CLOSED → DRAFT)
+ * 后端返回 Result<Void>（无 body），故不解析响应——invalidate detail 让其重新拉取。
+ */
+export function useReopenChange(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      await changeApi.reopen(id)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: changeKeys.lists() })
+      queryClient.invalidateQueries({ queryKey: changeKeys.detail(id) })
+      queryClient.invalidateQueries({ queryKey: changeKeys.statistics() })
+      toast.success('变更请求已退回草稿')
+    },
+  })
+}
+
+/**
  * Mutation hook to cancel a change request
  */
 export function useCancelChange(id: number) {

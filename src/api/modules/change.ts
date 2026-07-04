@@ -78,6 +78,14 @@ export const changeApi = {
   },
 
   /**
+   * 重新打开变更请求（REJECTED/CLOSED → DRAFT）。后端: POST /api/v1/change-requests/{id}/reopen
+   * 后端返回 Result<Void>（无 body），故用 Promise<void>。
+   */
+  reopen(id: number): Promise<void> {
+    return post<void>(`/api/v1/change-requests/${id}/reopen`)
+  },
+
+  /**
    * 获取变更影响分析
    */
   impactAnalysis(id: number): Promise<unknown> {
