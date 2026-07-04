@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import {
   useDocumentList,
   useDocumentStats,
+  useFolderTree,
   useDeleteDocument
 } from '@/hooks/useDocument'
 import { useProjects } from '@/hooks/useProject'
@@ -24,6 +25,7 @@ import { DocumentStatusBadge } from './components/DocumentStatusBadge'
 import { DocumentTypeIcon } from './components/DocumentTypeIcon'
 import { DocumentFormModal } from './components/DocumentFormModal'
 import { DocumentUploadModal } from './components/DocumentUploadModal'
+import { FolderTree } from './components/FolderTree'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import type { FileType, DocumentStatus } from '@/types/document'
 import { format } from 'date-fns'
@@ -42,6 +44,7 @@ export const DocumentCenter = () => {
   const [selectedStatus, setSelectedStatus] = useState<DocumentStatus | 'ALL'>('ALL')
   const [selectedType, setSelectedType] = useState<FileType | 'ALL'>('ALL')
   const [selectedProjectId, setSelectedProjectId] = useState<number | 'ALL'>('ALL')
+  const [selectedFolder, setSelectedFolder] = useState<number | 'all'>('all')
   const [searchKeyword, setSearchKeyword] = useState('')
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   
@@ -57,11 +60,15 @@ export const DocumentCenter = () => {
     status: selectedStatus === 'ALL' ? undefined : selectedStatus,
     fileType: selectedType === 'ALL' ? undefined : selectedType,
     projectId: selectedProjectId === 'ALL' ? undefined : selectedProjectId,
+    folderId: selectedFolder === 'all' ? undefined : selectedFolder,
     keyword: searchKeyword.trim() || undefined,
   }
 
   const { data: documentPage, isLoading: isListLoading } = useDocumentList(queryParams)
   const { data: stats } = useDocumentStats(selectedProjectId === 'ALL' ? undefined : selectedProjectId)
+  const { data: folders = [], isLoading: isFoldersLoading } = useFolderTree(
+    selectedProjectId === 'ALL' ? undefined : selectedProjectId
+  )
   const { data: projectsData } = useProjects()
   const deleteMutation = useDeleteDocument()
 
@@ -181,6 +188,7 @@ export const DocumentCenter = () => {
               onChange={(e) => {
                 const val = e.target.value
                 setSelectedProjectId(val === 'ALL' ? 'ALL' : Number(val))
+                setSelectedFolder('all') // reset folder filter on project change
               }}
               className="rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
@@ -289,6 +297,15 @@ export const DocumentCenter = () => {
         </div>
       </div>
 
+      {/* Content Area: folder sidebar + document list */}
+      <div className="flex gap-4">
+        <FolderTree
+          folders={folders}
+          selectedFolder={selectedFolder}
+          onSelect={setSelectedFolder}
+          loading={isFoldersLoading}
+        />
+        <div className="flex-1 min-w-0">
       {/* Content Area */}
       {isListLoading ? (
         <div className="flex justify-center items-center py-20">
@@ -485,6 +502,8 @@ export const DocumentCenter = () => {
           </div>
         </div>
       )}
+        </div>
+      </div>
 
       {/* Forms & Modals */}
       <DocumentFormModal
