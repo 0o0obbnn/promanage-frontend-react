@@ -15,6 +15,8 @@ import { AuthImage } from '@/components/common/AuthImage'
 import { useProjects } from '@/hooks/useProject'
 import { useBugs, useCreateBug, useUpdateBugStatus } from '@/hooks/useTest'
 import { useProjectMembers } from '@/hooks/useProject'
+import { useAuthStore } from '@/stores/useAuthStore'
+import { can } from '@/lib/permissions'
 import { Bug, BugSeverity, BugStatus, TestCasePriority, BugFormData } from '@/types/test'
 import { uploadDocument } from '@/api/modules/document'
 import { Button } from '@/components/ui/button'
@@ -195,6 +197,12 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
   const createBugMutation = useCreateBug(Number(activeProjectId))
   const updateBugStatusMutation = useUpdateBugStatus(0, Number(activeProjectId))
 
+  // Permission: 拖拽改状态为写操作,无 bug:update 时禁用拖拽(对齐 TaskKanbanView)
+  const permissions = useAuthStore((s) => s.permissions)
+  const userInfo = useAuthStore((s) => s.userInfo)
+  const roleCodes = (userInfo?.roles ?? []).map((r) => r.roleCode)
+  const canUpdateBug = can(permissions, ['bug:update'], true, roleCodes)
+
   // Drag and drop state
   const [draggedBugId, setDraggedBugId] = useState<number | null>(null)
   const [dragOverCol, setDragOverCol] = useState<string | null>(null)
@@ -234,12 +242,14 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
   }
 
   const handleDragOver = (e: React.DragEvent, colId: string) => {
+    if (!canUpdateBug) return
     e.preventDefault()
     setDragOverCol(colId)
   }
 
   const handleDrop = async (e: React.DragEvent, colId: string) => {
     e.preventDefault()
+    if (!canUpdateBug) return
     setDragOverCol(null)
     const bugId = Number(e.dataTransfer.getData('text/plain') || draggedBugId)
     if (!bugId) return
@@ -606,10 +616,10 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                     columnBugs.map((bug) => (
                       <div
                         key={bug.id}
-                        draggable
-                        onDragStart={(e) => handleDragStart(e, bug.id)}
+                        draggable={canUpdateBug}
+                        onDragStart={canUpdateBug ? (e) => handleDragStart(e, bug.id) : undefined}
                         onClick={() => navigate(`/test/bugs/${bug.id}`)}
-                        className="bg-zinc-950/60 border border-zinc-850 hover:border-zinc-800 p-4 rounded-xl shadow-md cursor-grab active:cursor-grabbing hover:shadow-lg transition-all duration-150 relative group"
+                        className={`bg-zinc-950/60 border border-zinc-850 hover:border-zinc-800 p-4 rounded-xl shadow-md ${canUpdateBug ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'} hover:shadow-lg transition-all duration-150 relative group`}
                       >
                         <div className="flex items-center justify-between mb-2.5">
                           <span className="text-[10px] font-bold text-zinc-500 font-mono">
