@@ -44,7 +44,6 @@ import { NotificationType, NotificationPriority } from '@/types/notification'
 import type { ApprovalItem } from '@/api/modules/inbox'
 import { Button } from '@/components/ui/button'
 import { Can } from '@/components/common/Can'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Dialog,
@@ -54,7 +53,9 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import dayjs from 'dayjs'
+import { UserPicker } from './components/UserPicker'
 
 export function NotificationsPage() {
   const navigate = useNavigate()
@@ -122,7 +123,7 @@ export function NotificationsPage() {
     } else if (approvalActionType === 'reassign') {
       const assigneeId = parseInt(reassignUserId)
       if (!assigneeId) {
-        alert('请输入目标指派人 ID')
+        toast.error('请选择转派目标用户')
         return
       }
       reassignMutation.mutate({
@@ -753,15 +754,8 @@ export function NotificationsPage() {
 
             {approvalActionType === 'reassign' && (
               <div className="space-y-1.5">
-                <Label htmlFor="reassign-id" className="text-zinc-400 font-semibold text-xs">转派目标用户 ID</Label>
-                <Input
-                  id="reassign-id"
-                  type="number"
-                  value={reassignUserId}
-                  onChange={(e) => setReassignUserId(e.target.value)}
-                  placeholder="请输入目标用户的唯一整数 ID..."
-                  className="bg-zinc-900 border-zinc-800 text-zinc-100 text-sm"
-                />
+                <Label className="text-zinc-400 font-semibold text-xs">转派给</Label>
+                <UserPicker onSelect={(userId, _name) => setReassignUserId(String(userId))} />
               </div>
             )}
 
