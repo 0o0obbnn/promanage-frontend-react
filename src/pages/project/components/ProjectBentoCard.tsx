@@ -75,7 +75,7 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
       <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-3.5 border-t border-zinc-800/80 text-[11px]">
         <div className="flex justify-between items-center py-0.5 border-b border-zinc-800/40 pb-1.5">
           <span className="text-zinc-400 flex items-center gap-1.5">
-            <CheckSquare size={12} className="text-zinc-500" />
+            <CheckSquare size={12} className="text-zinc-400" />
             任务
           </span>
           <span className="text-zinc-200 font-semibold font-mono tabular-nums">
@@ -84,7 +84,7 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
         </div>
         <div className="flex justify-between items-center py-0.5 border-b border-zinc-800/40 pb-1.5">
           <span className="text-zinc-400 flex items-center gap-1.5">
-            <Folder size={12} className="text-zinc-500" />
+            <Folder size={12} className="text-zinc-400" />
             缺陷
           </span>
           <span
@@ -97,7 +97,7 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
         </div>
         <div className="flex justify-between items-center py-0.5">
           <span className="text-zinc-400 flex items-center gap-1.5">
-            <FileText size={12} className="text-zinc-500" />
+            <FileText size={12} className="text-zinc-400" />
             文档
           </span>
           <span className="text-zinc-200 font-semibold font-mono tabular-nums">
@@ -106,7 +106,7 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
         </div>
         <div className="flex justify-between items-center py-0.5">
           <span className="text-zinc-400 flex items-center gap-1.5">
-            <Users size={12} className="text-zinc-500" />
+            <Users size={12} className="text-zinc-400" />
             团队
           </span>
           <span className="text-zinc-200 font-semibold font-mono tabular-nums">

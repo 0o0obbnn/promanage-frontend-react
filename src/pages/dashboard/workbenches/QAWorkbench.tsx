@@ -299,7 +299,7 @@ export const QAWorkbench = () => {
                         <div key={suite.suiteId} className="space-y-2 border-b border-zinc-800/40 pb-3 last:border-0 last:pb-0">
                           <div className="flex justify-between items-baseline text-xs">
                             <span className="font-semibold text-zinc-300">{suite.suiteName}</span>
-                            <span className="text-[10px] font-mono text-zinc-500">
+                            <span className="text-[10px] font-mono text-zinc-400">
                               PASS: {suite.pass} | FAIL: {suite.fail} | SKIP: {suite.skip}
                             </span>
                           </div>
@@ -339,7 +339,7 @@ export const QAWorkbench = () => {
                             }`}>
                               {defect.severity}
                             </span>
-                            <span className="text-[9px] font-mono text-zinc-500 shrink-0">{defect.age}d</span>
+                            <span className="text-[9px] font-mono text-zinc-400 shrink-0">{defect.age}d</span>
                           </div>
                         </div>
                       ))}
@@ -366,12 +366,12 @@ export const QAWorkbench = () => {
                           ? 'bg-emerald-950/10 border-emerald-500/30 text-emerald-400'
                           : 'bg-rose-950/10 border-rose-500/30 text-rose-400'
                       }`}>
-                        <span className="text-[9px] font-mono text-zinc-500">SPRINT {qaData.releaseGate.sprintId} DECISION</span>
+                        <span className="text-[9px] font-mono text-zinc-400">SPRINT {qaData.releaseGate.sprintId} DECISION</span>
                         <div className="text-xl font-bold font-mono tracking-wide">{qaData.releaseGate.decision.toUpperCase()}</div>
                       </div>
 
                       <div className="space-y-2">
-                        <span className="text-[9px] font-mono text-zinc-500 uppercase tracking-widest">// BLOCKING_ISSUES</span>
+                        <span className="text-[9px] font-mono text-zinc-400 uppercase tracking-widest">// BLOCKING_ISSUES</span>
                         {qaData.releaseGate.blockers.length > 0 ? (
                           <ul className="space-y-1.5 text-xs text-zinc-400 pl-0 list-none">
                             {qaData.releaseGate.blockers.map((blk, idx) => (
@@ -446,13 +446,13 @@ export const QAWorkbench = () => {
                       <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest block border-b border-zinc-805 pb-1.5">// AI_RECOMMENDED_CASES</span>
                       <div className="space-y-2.5">
                         {qaData.aiTestQueue.length === 0 ? (
-                          <div className="text-xs font-mono text-zinc-500">No suggestions pending.</div>
+                          <div className="text-xs font-mono text-zinc-400">No suggestions pending.</div>
                         ) : (
                           qaData.aiTestQueue.map((item) => (
                             <div key={item.id} className="flex justify-between items-center gap-4 p-3 bg-zinc-950/20 border border-zinc-850/60 rounded-xl">
                               <div className="flex flex-col gap-1 min-w-0">
                                 <span className="text-xs text-zinc-200 truncate font-semibold">{item.suggestedCase}</span>
-                                <span className="text-[9px] font-mono text-zinc-500">CONFIDENCE: {(item.confidence * 100).toFixed(0)}%</span>
+                                <span className="text-[9px] font-mono text-zinc-400">CONFIDENCE: {(item.confidence * 100).toFixed(0)}%</span>
                               </div>
                               <button
                                 onClick={() => handleAdoptCase(item.id)}
@@ -473,7 +473,7 @@ export const QAWorkbench = () => {
         </div>
       ) : (
         <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="text-zinc-500 font-mono text-xs">No dashboard data available...</div>
+          <div className="text-zinc-400 font-mono text-xs">No dashboard data available...</div>
         </div>
       )}
     </div>

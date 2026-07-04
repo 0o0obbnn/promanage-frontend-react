@@ -89,7 +89,7 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
     >
       <div className="flex justify-between items-center border-b border-zinc-850 pb-4 mb-4">
         <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
-          <FolderOpen size={16} className="text-zinc-500" />
+          <FolderOpen size={16} className="text-zinc-400" />
           项目信息
         </h3>
         <button
@@ -103,12 +103,12 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">项目名称</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目名称</span>
           <span className="text-zinc-200 font-medium truncate">{project.name}</span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">项目编码</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目编码</span>
           <div>
             <span className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 font-mono font-medium text-[10px]">
               {project.code}
@@ -117,7 +117,7 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">项目状态</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目状态</span>
           <div>
             <span className={`inline-block px-2 py-0.5 rounded border font-mono font-medium text-[10px] ${getStatusBadgeStyles(project.status)}`}>
               {getStatusText(project.status)}
@@ -126,7 +126,7 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">优先级</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">优先级</span>
           <div>
             {project.priority ? (
               <span className={`inline-block px-2 py-0.5 rounded border font-mono font-medium text-[10px] ${getPriorityBadgeStyles(project.priority)}`}>
@@ -139,7 +139,7 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">项目类型</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目类型</span>
           <div>
             {project.type ? (
               <span className="px-2 py-0.5 rounded bg-zinc-800/80 border border-zinc-700 text-zinc-300 font-mono text-[10px]">
@@ -152,34 +152,34 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">所有者 PM</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">所有者 PM</span>
           <span className="text-zinc-200 font-medium truncate">
             {project.ownerName || '未分配'}
           </span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">计划开始</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">计划开始</span>
           <span className="text-zinc-300 font-mono">{formatDate(project.startDate)}</span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">计划结束</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">计划结束</span>
           <span className="text-zinc-300 font-mono">{formatDate(project.endDate)}</span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">创建时间</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">创建时间</span>
           <span className="text-zinc-350 font-mono">{formatDateTime(project.createdAt)}</span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">更新时间</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">更新时间</span>
           <span className="text-zinc-350 font-mono">{formatDateTime(project.updatedAt)}</span>
         </div>
 
         <div className="sm:col-span-2 flex flex-col gap-1.5 p-3 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-500 font-mono text-[10px] uppercase">项目描述</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目描述</span>
           <p className="text-zinc-300 leading-relaxed whitespace-pre-wrap word-break break-all">
             {project.description || '暂无项目描述'}
           </p>

@@ -40,7 +40,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-zinc-850 bg-zinc-900/40 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+            <tr className="border-b border-zinc-850 bg-zinc-900/40 text-xs font-semibold text-zinc-400 uppercase tracking-wider">
               <th className="py-4 px-4 w-16 text-center">ID</th>
               <th className="py-4 px-3">任务名称</th>
               <th className="py-4 px-3 w-28 text-center">状态</th>
@@ -53,7 +53,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
           <tbody className="divide-y divide-zinc-850 text-sm text-zinc-300">
             {tasks.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-center py-10 text-zinc-500 text-sm">
+                <td colSpan={7} className="text-center py-10 text-zinc-400 text-sm">
                   暂无任务数据
                 </td>
               </tr>
@@ -64,7 +64,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
                   onClick={() => onSelectTask(task.id)}
                   className="hover:bg-zinc-900/30 cursor-pointer transition-colors duration-150"
                 >
-                  <td className="py-3.5 px-4 text-center font-mono text-xs text-zinc-500">
+                  <td className="py-3.5 px-4 text-center font-mono text-xs text-zinc-400">
                     #{task.id}
                   </td>
                   <td className="py-3.5 px-3 font-bold text-zinc-200">
@@ -80,7 +80,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
                         ? 'text-amber-400 bg-amber-950/20 border-amber-800/40'
                         : task.status === TaskStatus.BLOCKED
                         ? 'text-rose-400 bg-rose-950/20 border-rose-800/40'
-                        : 'text-zinc-500 bg-zinc-900 border-zinc-800'
+                        : 'text-zinc-400 bg-zinc-900 border-zinc-800'
                     }`}>
                       {STATUS_LABELS[task.status] || task.status}
                     </span>
@@ -101,7 +101,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({
                   <td className="py-3.5 px-3 text-zinc-400">
                     {task.assignee?.name || '未指派'}
                   </td>
-                  <td className="py-3.5 px-3 text-xs text-zinc-500 font-mono">
+                  <td className="py-3.5 px-3 text-xs text-zinc-400 font-mono">
                     {task.dueDate ? task.dueDate.substring(0, 10) : '-'}
                   </td>
                   <td className="py-3.5 px-4 text-right space-x-1.5" onClick={(e) => e.stopPropagation()}>

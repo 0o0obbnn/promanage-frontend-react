@@ -28,7 +28,7 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ events = [] 
 
             {/* Content info */}
             <div className="flex flex-col gap-1 min-w-0">
-              <span className="text-[9px] font-mono text-zinc-500 tracking-wider">
+              <span className="text-[9px] font-mono text-zinc-400 tracking-wider">
                 {event.time} · {event.type}
               </span>
               <p className="text-xs text-zinc-300 leading-normal">

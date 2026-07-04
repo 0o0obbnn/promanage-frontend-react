@@ -212,7 +212,7 @@ export const ExtVendorWorkbench = () => {
                     {locale === 'zh-CN' ? '采销合同明细' : 'Purchase Contracts'}
                   </h3>
                 </div>
-                <Briefcase className="text-zinc-500" size={18} />
+                <Briefcase className="text-zinc-400" size={18} />
               </div>
 
               <div className="space-y-4">
@@ -227,11 +227,11 @@ export const ExtVendorWorkbench = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-mono">
                       <div className="flex items-center gap-2">
-                        <span className="text-zinc-500">{locale === 'zh-CN' ? '合同编号' : 'Contract ID'}:</span>
+                        <span className="text-zinc-400">{locale === 'zh-CN' ? '合同编号' : 'Contract ID'}:</span>
                         <span className="text-zinc-300">CON-2026-00{c.id}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-zinc-500">{locale === 'zh-CN' ? '合同金额' : 'Amount'}:</span>
+                        <span className="text-zinc-400">{locale === 'zh-CN' ? '合同金额' : 'Amount'}:</span>
                         <div className="flex items-center gap-2">
                           <span className="text-zinc-200 font-bold">
                             {showAmounts
@@ -273,17 +273,17 @@ export const ExtVendorWorkbench = () => {
                     {locale === 'zh-CN' ? '付款排程与阶段里程碑' : 'Payment Schedule & Stages'}
                   </h3>
                 </div>
-                <Coins className="text-zinc-500" size={18} />
+                <Coins className="text-zinc-400" size={18} />
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse font-mono text-xs">
                   <thead>
                     <tr className="border-b border-zinc-800/60">
-                      <th className="py-3 px-2 text-zinc-500 font-medium">{locale === 'zh-CN' ? '里程碑节点' : 'Milestone'}</th>
-                      <th className="py-3 px-2 text-zinc-500 font-medium">{locale === 'zh-CN' ? '预计支付金额' : 'Expected Amount'}</th>
-                      <th className="py-3 px-2 text-zinc-500 font-medium">{locale === 'zh-CN' ? '预计支付日期' : 'Expected Date'}</th>
-                      <th className="py-3 px-2 text-zinc-500 font-medium">{locale === 'zh-CN' ? '状态' : 'Status'}</th>
+                      <th className="py-3 px-2 text-zinc-400 font-medium">{locale === 'zh-CN' ? '里程碑节点' : 'Milestone'}</th>
+                      <th className="py-3 px-2 text-zinc-400 font-medium">{locale === 'zh-CN' ? '预计支付金额' : 'Expected Amount'}</th>
+                      <th className="py-3 px-2 text-zinc-400 font-medium">{locale === 'zh-CN' ? '预计支付日期' : 'Expected Date'}</th>
+                      <th className="py-3 px-2 text-zinc-400 font-medium">{locale === 'zh-CN' ? '状态' : 'Status'}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -330,7 +330,7 @@ export const ExtVendorWorkbench = () => {
                     {locale === 'zh-CN' ? '交付物管理' : 'Deliverables Management'}
                   </h3>
                 </div>
-                <FileText className="text-zinc-500" size={18} />
+                <FileText className="text-zinc-400" size={18} />
               </div>
 
               <div className="space-y-4">
@@ -348,7 +348,7 @@ export const ExtVendorWorkbench = () => {
                     >
                       <div className="space-y-1">
                         <span className="font-semibold text-zinc-300 block leading-snug">{d.title}</span>
-                        <span className="text-[10px] font-mono text-zinc-500 block">
+                        <span className="text-[10px] font-mono text-zinc-400 block">
                           {locale === 'zh-CN' ? '截止日期' : 'Due'}: {formatDate(d.dueAt)}
                         </span>
                       </div>
@@ -360,7 +360,7 @@ export const ExtVendorWorkbench = () => {
                               ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
                               : d.state === 'rejected'
                                 ? 'bg-red-500/10 text-red-400 border border-red-500/20'
-                                : 'bg-zinc-850 text-zinc-500 border border-zinc-800'
+                                : 'bg-zinc-850 text-zinc-400 border border-zinc-800'
                         }`}
                       >
                         {d.state.toUpperCase()}
@@ -386,8 +386,8 @@ export const ExtVendorWorkbench = () => {
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center min-h-[40vh] bg-zinc-900/20 border border-zinc-800 rounded-2xl p-8 text-center">
-          <AlertCircle className="w-8 h-8 text-zinc-600 mb-2 animate-pulse" />
-          <span className="text-xs font-mono text-zinc-500">
+          <AlertCircle className="w-8 h-8 text-zinc-400 mb-2 animate-pulse" />
+          <span className="text-xs font-mono text-zinc-400">
             {locale === 'zh-CN' ? '该外部供应商协同功能正在开发中（后端接口暂未发布）' : 'Vendor features under construction (Backend API offline)'}
           </span>
         </div>

@@ -204,7 +204,7 @@ export const ProjectList = () => {
       {isListLoading || (currentView === 'portfolio' && isPortfolioLoading) ? (
         <div className="flex-1 flex flex-col items-center justify-center py-24">
           <div className="w-10 h-10 border-4 border-indigo-500/25 border-t-indigo-500 rounded-full animate-spin" />
-          <p className="text-zinc-500 font-mono text-xs mt-4">数据加密传输中...</p>
+          <p className="text-zinc-400 font-mono text-xs mt-4">数据加密传输中...</p>
         </div>
       ) : currentView === 'portfolio' ? (
         <ExecPortfolioView
@@ -213,7 +213,7 @@ export const ProjectList = () => {
         />
       ) : allProjects.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center py-20 border border-dashed border-zinc-850 rounded-xl bg-zinc-900/10">
-          <p className="text-zinc-500 text-sm font-mono mb-4">当前组织暂无任何项目</p>
+          <p className="text-zinc-400 text-sm font-mono mb-4">当前组织暂无任何项目</p>
           <Can permission="project:create">
           <Button
             onClick={handleCreateProject}

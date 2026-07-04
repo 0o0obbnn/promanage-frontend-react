@@ -243,7 +243,7 @@ export const DocumentDetail = () => {
       <div className="flex flex-col items-center justify-center py-20 bg-zinc-900/10 border border-zinc-800 rounded-xl max-w-lg mx-auto mt-10">
         <AlertTriangle size={40} className="text-red-500 mb-3" />
         <h3 className="text-sm font-semibold text-zinc-200 mb-1">加载文档失败</h3>
-        <p className="text-xs text-zinc-500 mb-6">该文档记录可能不存在或已被删除。</p>
+        <p className="text-xs text-zinc-400 mb-6">该文档记录可能不存在或已被删除。</p>
         <Link to="/documents">
           <Button variant="outline" className="bg-zinc-850 border border-zinc-750 text-zinc-300">
             返回文档中心
@@ -269,7 +269,7 @@ export const DocumentDetail = () => {
             <DocumentTypeIcon type={doc.fileType} className="h-7 w-7" />
             <div>
               <h1 className="text-xl font-bold text-zinc-100">{doc.name}</h1>
-              <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-zinc-500">
+              <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-zinc-400">
                 <span>V{doc.version}</span>
                 <span>•</span>
                 <span>{doc.projectName || '公共库'}</span>
@@ -433,7 +433,7 @@ export const DocumentDetail = () => {
 
             <div className="divide-y divide-zinc-850 text-xs">
               {versions.length === 0 ? (
-                <div className="text-center py-6 text-zinc-500">暂无版本历史记录</div>
+                <div className="text-center py-6 text-zinc-400">暂无版本历史记录</div>
               ) : (
                 versions.map((ver) => {
                   const isSelected = selectedVersions.includes(ver.id)
@@ -578,36 +578,36 @@ export const DocumentDetail = () => {
             <h3 className="text-sm font-semibold text-zinc-200 border-b border-zinc-800 pb-3">文档基本属性</h3>
             <div className="space-y-3.5 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-zinc-500">文档类型</span>
+                <span className="text-zinc-400">文档类型</span>
                 <span className="text-zinc-200 font-medium flex items-center gap-1.5">
                   <DocumentTypeIcon type={doc.fileType} className="h-3.5 w-3.5" />
                   {doc.fileType}
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-zinc-500">优先级</span>
+                <span className="text-zinc-400">优先级</span>
                 <span className="text-zinc-200 font-medium">
                   {doc.priority === 3 ? '高' : doc.priority === 1 ? '低' : '中'}
                 </span>
               </div>
               <div className="flex justify-between items-center font-mono">
-                <span className="text-zinc-500 font-sans">文件大小</span>
+                <span className="text-zinc-400 font-sans">文件大小</span>
                 <span className="text-zinc-200">{formatBytes(doc.size)}</span>
               </div>
               <div className="flex justify-between items-center font-mono">
-                <span className="text-zinc-500 font-sans">当前版本</span>
+                <span className="text-zinc-400 font-sans">当前版本</span>
                 <span className="text-zinc-200">V{doc.version}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-zinc-500">累计下载量</span>
+                <span className="text-zinc-400">累计下载量</span>
                 <span className="text-zinc-200 font-mono font-semibold">{doc.downloadCount} 次</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-zinc-500">浏览量</span>
+                <span className="text-zinc-400">浏览量</span>
                 <span className="text-zinc-200 font-mono font-semibold">{doc.viewCount} 次</span>
               </div>
               <div className="flex justify-between items-center font-mono">
-                <span className="text-zinc-500 font-sans flex items-center gap-1">
+                <span className="text-zinc-400 font-sans flex items-center gap-1">
                   <Clock size={12} /> 创建时间
                 </span>
                 <span className="text-zinc-300 text-[11px]">{formatDateTime(doc.createdAt)}</span>

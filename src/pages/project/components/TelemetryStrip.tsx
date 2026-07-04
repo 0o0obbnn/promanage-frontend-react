@@ -23,7 +23,7 @@ export const TelemetryStrip: React.FC<TelemetryStripProps> = ({
           {live && (
             <div className="flex items-center gap-1.5 mt-0.5 select-none">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-[9px] font-mono text-zinc-500 tracking-wider">
+              <span className="text-[9px] font-mono text-zinc-400 tracking-wider">
                 Live Telemetry Active
               </span>
             </div>
@@ -54,7 +54,7 @@ export const TelemetryNode: React.FC<TelemetryNodeProps> = ({
 }) => {
   return (
     <div className="flex flex-col gap-1.5 p-3.5 bg-zinc-950/40 border border-zinc-850 rounded-lg">
-      <span className="text-[10px] font-mono text-zinc-500 tracking-wider uppercase select-none">
+      <span className="text-[10px] font-mono text-zinc-400 tracking-wider uppercase select-none">
         {label}
       </span>
       <div className="flex items-baseline gap-2">
@@ -62,7 +62,7 @@ export const TelemetryNode: React.FC<TelemetryNodeProps> = ({
           {value}
         </span>
         {subText && (
-          <span className="text-[10px] font-mono text-zinc-500 select-none">
+          <span className="text-[10px] font-mono text-zinc-400 select-none">
             {subText}
           </span>
         )}

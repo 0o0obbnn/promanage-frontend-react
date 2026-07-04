@@ -402,7 +402,7 @@ export function BugDetail() {
       case BugStatus.RESOLVED:
         return 'bg-emerald-950/40 border-emerald-900/60 text-emerald-300'
       case BugStatus.CLOSED:
-        return 'bg-zinc-950/40 border-zinc-900/40 text-zinc-500'
+        return 'bg-zinc-950/40 border-zinc-900/40 text-zinc-400'
       case BugStatus.REOPENED:
         return 'bg-rose-950/40 border-rose-900/60 text-rose-300'
     }
@@ -422,12 +422,12 @@ export function BugDetail() {
   }
 
   if (isBugLoading) {
-    return <div className="text-center py-12 text-zinc-500">正在加载缺陷详情...</div>
+    return <div className="text-center py-12 text-zinc-400">正在加载缺陷详情...</div>
   }
 
   if (!bug) {
     return (
-      <div className="text-center py-12 text-zinc-500">
+      <div className="text-center py-12 text-zinc-400">
         缺陷不存在或已被删除。
         <Button onClick={() => navigate('/test?tab=bugs')} className="mt-4 bg-zinc-900 text-zinc-300">
           返回缺陷看板
@@ -505,7 +505,7 @@ export function BugDetail() {
           <Button
             variant="ghost"
             onClick={handleDeleteBug}
-            className="text-zinc-500 hover:text-rose-400 hover:bg-zinc-900 rounded-lg text-xs"
+            className="text-zinc-400 hover:text-rose-400 hover:bg-zinc-900 rounded-lg text-xs"
           >
             删除
           </Button>
@@ -560,7 +560,7 @@ export function BugDetail() {
                           readOnly
                           className="w-4.5 h-4.5 mt-0.5 accent-emerald-500 rounded bg-zinc-950 border-zinc-800 text-emerald-500 cursor-pointer"
                         />
-                        <div className={`text-sm ${isChecked ? 'line-through text-zinc-500 font-medium' : 'text-zinc-300 font-bold'}`}>
+                        <div className={`text-sm ${isChecked ? 'line-through text-zinc-400 font-medium' : 'text-zinc-300 font-bold'}`}>
                           {parseMarkdownDescription(step, setPreviewUrl)}
                         </div>
                       </div>
@@ -574,7 +574,7 @@ export function BugDetail() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {bug.expectedBehavior && (
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-zinc-500">预期结果</span>
+                  <span className="text-xs font-semibold text-zinc-400">预期结果</span>
                   <p className="text-xs text-zinc-400 bg-zinc-950/40 p-3 border border-zinc-850 rounded-lg whitespace-pre-wrap leading-relaxed">
                     {bug.expectedBehavior}
                   </p>
@@ -582,7 +582,7 @@ export function BugDetail() {
               )}
               {bug.actualBehavior && (
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-zinc-500">实际输出</span>
+                  <span className="text-xs font-semibold text-zinc-400">实际输出</span>
                   <p className="text-xs text-zinc-400 bg-zinc-950/40 p-3 border border-rose-950/20 rounded-lg whitespace-pre-wrap leading-relaxed">
                     {bug.actualBehavior}
                   </p>
@@ -608,12 +608,12 @@ export function BugDetail() {
                         <span className={`px-1.5 py-0.2 rounded text-[10px] border ${getStatusBadge(h.status)}`}>
                           {h.status}
                         </span>
-                        <span className="text-zinc-600 ml-auto">
+                        <span className="text-zinc-400 ml-auto">
                           {h.changedAt ? new Date(h.changedAt).toLocaleString() : ''}
                         </span>
                       </div>
                       {h.comment && (
-                        <div className="text-zinc-500 mt-1 italic pl-1.5 border-l border-zinc-800/40 leading-relaxed whitespace-pre-wrap">
+                        <div className="text-zinc-400 mt-1 italic pl-1.5 border-l border-zinc-800/40 leading-relaxed whitespace-pre-wrap">
                           {parseMarkdownDescription(h.comment, setPreviewUrl)}
                         </div>
                       )}
@@ -635,9 +635,9 @@ export function BugDetail() {
             {/* Comments Timeline */}
             <div className="space-y-4">
               {isCommentsLoading ? (
-                <p className="text-xs text-zinc-500">载入中...</p>
+                <p className="text-xs text-zinc-400">载入中...</p>
               ) : comments.length === 0 ? (
-                <div className="text-center py-6 text-zinc-600 text-xs">
+                <div className="text-center py-6 text-zinc-400 text-xs">
                   暂无讨论评论，发条评论开启协同吧！
                 </div>
               ) : (
@@ -649,7 +649,7 @@ export function BugDetail() {
                     <div className="flex-1 space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-zinc-300">{comm.author.name}</span>
-                        <span className="text-[10px] text-zinc-500">
+                        <span className="text-[10px] text-zinc-400">
                           {comm.createdAt ? new Date(comm.createdAt).toLocaleString() : ''}
                         </span>
                       </div>
@@ -716,45 +716,45 @@ export function BugDetail() {
             
             <div className="space-y-4 text-sm">
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-500">当前状态</span>
+                <span className="text-zinc-400">当前状态</span>
                 <span className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${getStatusBadge(bug.status)}`}>
                   {bug.status}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-500">严重程度</span>
+                <span className="text-zinc-400">严重程度</span>
                 <span className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${getSeverityBadge(bug.severity)}`}>
                   {bug.severity}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-500">优先级</span>
+                <span className="text-zinc-400">优先级</span>
                 <span className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${getPriorityBadge(bug.priority)}`}>
                   {bug.priority}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-500">指派负责人</span>
+                <span className="text-zinc-400">指派负责人</span>
                 <span className="text-zinc-300 flex items-center gap-1">
-                  <User className="w-4 h-4 text-zinc-500" />
+                  <User className="w-4 h-4 text-zinc-400" />
                   {bug.assignee?.name ?? '未指派'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-500">报告人</span>
+                <span className="text-zinc-400">报告人</span>
                 <span className="text-zinc-300 flex items-center gap-1">
-                  <User className="w-4 h-4 text-zinc-500" />
+                  <User className="w-4 h-4 text-zinc-400" />
                   {bug.reporter.name}
                 </span>
               </div>
 
               {bug.environment && (
                 <div className="space-y-1.5">
-                  <span className="text-zinc-500 block">影响环境</span>
+                  <span className="text-zinc-400 block">影响环境</span>
                   <div className="bg-zinc-950/40 p-2.5 border border-zinc-850 rounded-lg text-xs font-mono text-zinc-400 break-all leading-normal">
                     {bug.environment}
                   </div>
@@ -763,7 +763,7 @@ export function BugDetail() {
 
               {bug.tags && bug.tags.length > 0 && (
                 <div className="space-y-1.5">
-                  <span className="text-zinc-500 block">分类标签</span>
+                  <span className="text-zinc-400 block">分类标签</span>
                   <div className="flex flex-wrap gap-1">
                     {bug.tags.map(t => (
                       <span
@@ -788,13 +788,13 @@ export function BugDetail() {
                 onClick={() => navigate(`/test`)}
                 className="p-3 bg-zinc-950 border border-zinc-850 hover:border-indigo-900/60 rounded-xl cursor-pointer transition-all duration-200 group"
               >
-                <span className="text-[10px] font-bold text-zinc-500 font-mono group-hover:text-indigo-400">
+                <span className="text-[10px] font-bold text-zinc-400 font-mono group-hover:text-indigo-400">
                   #CASE-{testCase.id}
                 </span>
                 <h4 className="text-xs font-bold text-zinc-200 mt-1 line-clamp-2 leading-relaxed group-hover:text-zinc-100">
                   {testCase.title}
                 </h4>
-                <div className="flex items-center gap-2 mt-2.5 text-[9px] text-zinc-500">
+                <div className="flex items-center gap-2 mt-2.5 text-[9px] text-zinc-400">
                   <span>模块: {testCase.moduleName ?? '无'}</span>
                 </div>
               </div>
@@ -802,7 +802,7 @@ export function BugDetail() {
           )}
 
           {/* Create Time details */}
-          <div className="bg-zinc-900/10 border border-zinc-900 rounded-2xl p-4 text-[11px] text-zinc-500 space-y-2">
+          <div className="bg-zinc-900/10 border border-zinc-900 rounded-2xl p-4 text-[11px] text-zinc-400 space-y-2">
             <div className="flex justify-between">
               <span>创建日期</span>
               <span>{bug.createdAt ? new Date(bug.createdAt).toLocaleString() : ''}</span>
@@ -874,9 +874,9 @@ export function BugDetail() {
                       </button>
                     </div>
                   ) : (
-                    <div className="text-center space-y-1 text-zinc-500">
+                    <div className="text-center space-y-1 text-zinc-400">
                       <p className="text-xs font-semibold">点击此区域后直接 Ctrl+V / Cmd+V 粘贴截图</p>
-                      <p className="text-[10px] text-zinc-600">图片将自动上传并作为验证凭证</p>
+                      <p className="text-[10px] text-zinc-400">图片将自动上传并作为验证凭证</p>
                     </div>
                   )}
                 </div>
@@ -931,7 +931,7 @@ export function BugDetail() {
 
                 <div>
                   <Label htmlFor="edit-desc" className="text-sm font-semibold text-zinc-300">
-                    缺陷描述 <span className="text-xs text-zinc-500 font-normal">(支持直接粘贴截图)</span> <span className="text-red-500">*</span>
+                    缺陷描述 <span className="text-xs text-zinc-400 font-normal">(支持直接粘贴截图)</span> <span className="text-red-500">*</span>
                   </Label>
                   <div className="flex flex-col gap-2">
                     <textarea
@@ -1097,7 +1097,7 @@ export function BugDetail() {
                 className="max-w-full max-h-full object-contain"
               />
             </div>
-            <div className="text-center py-2 text-xs text-zinc-500">
+            <div className="text-center py-2 text-xs text-zinc-400">
               按 ESC 键或点击背景任意位置关闭
             </div>
           </div>

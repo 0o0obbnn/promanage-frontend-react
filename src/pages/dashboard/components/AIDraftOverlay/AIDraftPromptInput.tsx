@@ -87,7 +87,7 @@ export const AIDraftPromptInput = ({ onSendSuccess }: AIDraftPromptInputProps) =
       {/* Quick correction chips */}
       {chips.length > 0 && (
         <div className="px-4 py-2 border-t border-zinc-800/80 bg-zinc-950/20">
-          <span className="text-[10px] font-mono text-zinc-500 flex items-center gap-1 mb-2">
+          <span className="text-[10px] font-mono text-zinc-400 flex items-center gap-1 mb-2">
             <Zap size={10} className="text-amber-500" />
             {locale === 'zh-CN' ? '双向协同快捷纠错' : 'QUICK CORRECTION CHIPS'}
           </span>
@@ -128,10 +128,10 @@ export const AIDraftPromptInput = ({ onSendSuccess }: AIDraftPromptInputProps) =
         <button
           type="submit"
           disabled={isThinking || !inputPrompt.trim()}
-          className="w-[38px] h-[38px] flex items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:from-zinc-900 disabled:to-zinc-900 text-white disabled:text-zinc-600 border border-indigo-500/20 disabled:border-zinc-800/80 shadow-lg shadow-indigo-500/10 transition-all cursor-pointer disabled:cursor-not-allowed shrink-0"
+          className="w-[38px] h-[38px] flex items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:from-zinc-900 disabled:to-zinc-900 text-white disabled:text-zinc-400 border border-indigo-500/20 disabled:border-zinc-800/80 shadow-lg shadow-indigo-500/10 transition-all cursor-pointer disabled:cursor-not-allowed shrink-0"
         >
           {isThinking ? (
-            <Loader2 size={14} className="animate-spin text-zinc-500" />
+            <Loader2 size={14} className="animate-spin text-zinc-400" />
           ) : (
             <Send size={14} />
           )}

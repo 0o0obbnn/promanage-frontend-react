@@ -28,7 +28,7 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
     return (
       <div className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-5 flex flex-col items-center justify-center min-h-[200px]">
         <div className="w-6 h-6 border-2 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
-        <p className="text-xs text-zinc-500 font-mono mt-3">统计数据加载中...</p>
+        <p className="text-xs text-zinc-400 font-mono mt-3">统计数据加载中...</p>
       </div>
     )
   }
@@ -36,7 +36,7 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
   if (!statistics) {
     return (
       <div className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-5 text-center min-h-[160px] flex flex-col justify-center">
-        <p className="text-zinc-500 text-xs font-mono">暂无统计数据</p>
+        <p className="text-zinc-400 text-xs font-mono">暂无统计数据</p>
       </div>
     )
   }
@@ -47,7 +47,7 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
       style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
     >
       <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 border-b border-zinc-850 pb-3">
-        <Activity size={16} className="text-zinc-500" />
+        <Activity size={16} className="text-zinc-400" />
         项目统计
       </h3>
 
@@ -58,25 +58,25 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
         </h4>
         <div className="grid grid-cols-2 gap-3.5">
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider">总任务数</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">总任务数</span>
             <span className="text-lg font-bold font-mono text-indigo-400 tabular-nums">
               {statistics.totalTasks}
             </span>
           </div>
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider">已完成</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">已完成</span>
             <span className="text-lg font-bold font-mono text-green-400 tabular-nums">
               {statistics.completedTasks}
             </span>
           </div>
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider">进行中</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">进行中</span>
             <span className="text-lg font-bold font-mono text-amber-500 tabular-nums">
               {statistics.inProgressTasks}
             </span>
           </div>
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider">待办</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">待办</span>
             <span className="text-lg font-bold font-mono text-zinc-400 tabular-nums">
               {statistics.todoTasks || 0}
             </span>
@@ -109,13 +109,13 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
         </h4>
         <div className="grid grid-cols-2 gap-3.5">
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider">总文档数</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">总文档数</span>
             <span className="text-lg font-bold font-mono text-indigo-400 tabular-nums">
               {statistics.totalDocuments}
             </span>
           </div>
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider">最近更新</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">最近更新</span>
             <span className="text-lg font-bold font-mono text-green-400 tabular-nums">
               {statistics.recentDocuments || 0}
             </span>
@@ -135,7 +135,7 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
             <Users size={16} className="text-indigo-400" />
           </div>
           <div>
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider uppercase block select-none">
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider uppercase block select-none">
               团队总人数
             </span>
             <span className="text-lg font-bold font-mono text-zinc-100 tabular-nums leading-none">

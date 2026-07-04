@@ -62,32 +62,32 @@ export const CommandPalette = ({
 
         <CommandGroup heading="导航">
           <CommandItem onSelect={() => runCommand(() => navigate('/dashboard'))} className="cursor-pointer hover:bg-zinc-900 focus:bg-zinc-900 flex items-center gap-2">
-            <LayoutDashboard size={14} className="text-zinc-500" />
+            <LayoutDashboard size={14} className="text-zinc-400" />
             <span>工作台</span>
             <CommandShortcut>G D</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => navigate('/projects'))} className="cursor-pointer hover:bg-zinc-900 focus:bg-zinc-900 flex items-center gap-2">
-            <Folder size={14} className="text-zinc-500" />
+            <Folder size={14} className="text-zinc-400" />
             <span>项目管理</span>
             <CommandShortcut>G P</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => navigate('/tasks'))} className="cursor-pointer hover:bg-zinc-900 focus:bg-zinc-900 flex items-center gap-2">
-            <CheckSquare size={14} className="text-zinc-500" />
+            <CheckSquare size={14} className="text-zinc-400" />
             <span>任务管理</span>
             <CommandShortcut>G T</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => navigate('/documents'))} className="cursor-pointer hover:bg-zinc-900 focus:bg-zinc-900 flex items-center gap-2">
-            <FileText size={14} className="text-zinc-500" />
+            <FileText size={14} className="text-zinc-400" />
             <span>文档管理</span>
             <CommandShortcut>G D</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => navigate('/test'))} className="cursor-pointer hover:bg-zinc-900 focus:bg-zinc-900 flex items-center gap-2">
-            <Bug size={14} className="text-zinc-500" />
+            <Bug size={14} className="text-zinc-400" />
             <span>测试管理</span>
             <CommandShortcut>G E</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => navigate('/changes'))} className="cursor-pointer hover:bg-zinc-900 focus:bg-zinc-900 flex items-center gap-2">
-            <ArrowLeftRight size={14} className="text-zinc-500" />
+            <ArrowLeftRight size={14} className="text-zinc-400" />
             <span>变更管理</span>
             <CommandShortcut>G C</CommandShortcut>
           </CommandItem>
@@ -96,11 +96,11 @@ export const CommandPalette = ({
         <CommandSeparator className="bg-zinc-800" />
         <CommandGroup heading="操作">
           <CommandItem onSelect={() => runCommand(() => toggleTheme())} className="cursor-pointer hover:bg-zinc-900 focus:bg-zinc-900 flex items-center gap-2">
-            <SunMoon size={14} className="text-zinc-500" />
+            <SunMoon size={14} className="text-zinc-400" />
             <span>切换深色/浅色主题</span>
           </CommandItem>
           <CommandItem onSelect={() => runCommand(() => navigate('/settings'))} className="cursor-pointer hover:bg-zinc-900 focus:bg-zinc-900 flex items-center gap-2">
-            <SettingsIcon size={14} className="text-zinc-500" />
+            <SettingsIcon size={14} className="text-zinc-400" />
             <span>系统设置</span>
           </CommandItem>
         </CommandGroup>

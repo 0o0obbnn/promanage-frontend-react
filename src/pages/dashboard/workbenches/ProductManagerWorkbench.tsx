@@ -203,7 +203,7 @@ export const ProductManagerWorkbench = () => {
               <h1 className="text-2xl font-semibold font-serif mt-2 bg-gradient-to-r from-zinc-100 via-indigo-300 to-zinc-400 bg-clip-text text-transparent">
                 {locale === 'zh-CN' ? `你好，${userName} · PROMANAGE 竞品雷达与反馈智脑` : `Hello, ${userName} · Competitor Radar & AI Brain`}
               </h1>
-              <span className="text-[10px] font-mono text-zinc-500 mt-1 block">OPERATOR_ME // {currentDate}</span>
+              <span className="text-[10px] font-mono text-zinc-400 mt-1 block">OPERATOR_ME // {currentDate}</span>
             </div>
             <div className="flex gap-2 flex-wrap text-xs">
               <div className="flex items-center gap-1.5 py-1 px-3 bg-zinc-900 border border-zinc-800 rounded-full text-zinc-400">
@@ -265,7 +265,7 @@ export const ProductManagerWorkbench = () => {
                     <div key={item.id} className="p-4 bg-zinc-950/40 border border-zinc-850 rounded-xl space-y-1.5">
                       <div className="flex items-center gap-2">
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.severity === 'Red' ? 'bg-rose-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]'}`} />
-                        <span className="text-[9px] font-mono text-zinc-500 uppercase">{item.type}</span>
+                        <span className="text-[9px] font-mono text-zinc-400 uppercase">{item.type}</span>
                         <span className="text-xs font-semibold text-zinc-200">{item.title}</span>
                       </div>
                       <p className="text-xs text-zinc-400 leading-relaxed font-mono pl-3.5">{item.desc}</p>
@@ -295,7 +295,7 @@ export const ProductManagerWorkbench = () => {
                             {topic.sentiment}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono text-zinc-500">{topic.feedbackCount} feedbacks</span>
+                        <span className="text-[10px] font-mono text-zinc-400">{topic.feedbackCount} feedbacks</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
@@ -356,7 +356,7 @@ export const ProductManagerWorkbench = () => {
               >
                 <div className="space-y-4 mt-2">
                   {data.experimentDecisions.length === 0 ? (
-                    <div className="text-xs font-mono text-zinc-500 py-6 text-center">No active experiments pending decision.</div>
+                    <div className="text-xs font-mono text-zinc-400 py-6 text-center">No active experiments pending decision.</div>
                   ) : (
                     data.experimentDecisions.map((exp) => (
                       <div key={exp.id} className="p-4 bg-zinc-950/40 border border-zinc-850 rounded-xl space-y-3">
@@ -364,7 +364,7 @@ export const ProductManagerWorkbench = () => {
                           <span className="text-xs font-semibold text-zinc-200">{exp.name}</span>
                           <span className="text-[9px] font-mono text-amber-500 bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded font-bold uppercase">PENDING_DECISION</span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 text-[10px] font-mono text-zinc-500">
+                        <div className="grid grid-cols-2 gap-2 text-[10px] font-mono text-zinc-400">
                           <div>
                             关键指标: <span className="text-zinc-300 font-semibold">{exp.metric.name}</span>
                           </div>
@@ -372,7 +372,7 @@ export const ProductManagerWorkbench = () => {
                             提升: <span className="text-emerald-400 font-bold">+{exp.metric.delta * 100}%</span>
                           </div>
                         </div>
-                        <div className="text-[10px] font-mono text-zinc-600">
+                        <div className="text-[10px] font-mono text-zinc-400">
                           置信区间 (95% CI): [{(exp.metric.ci95[0] * 100).toFixed(1)}%, {(exp.metric.ci95[1] * 100).toFixed(1)}%]
                         </div>
                         <div className="flex justify-end gap-2 pt-1">
@@ -417,9 +417,9 @@ export const ProductManagerWorkbench = () => {
                     >
                       <div className="flex flex-col gap-1 min-w-0">
                         <span className="text-xs font-semibold text-zinc-300 truncate">{draft.title}</span>
-                        <span className="text-[9px] font-mono text-zinc-600">LAST_MOD // {formatDate(draft.updatedAt)}</span>
+                        <span className="text-[9px] font-mono text-zinc-400">LAST_MOD // {formatDate(draft.updatedAt)}</span>
                       </div>
-                      <span className="text-[9px] font-mono bg-zinc-900 border border-zinc-800 text-zinc-500 px-1.5 py-0.5 rounded font-bold uppercase">{draft.status}</span>
+                      <span className="text-[9px] font-mono bg-zinc-900 border border-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded font-bold uppercase">{draft.status}</span>
                     </div>
                   ))}
                 </div>
@@ -443,10 +443,10 @@ export const ProductManagerWorkbench = () => {
                           <div key={moveIdx} className="flex justify-between items-start text-xs border-b border-zinc-850/50 pb-2 last:border-0 last:pb-0 gap-3">
                             <div className="space-y-0.5 min-w-0">
                               <p className="text-zinc-300 truncate leading-snug">{move.summary}</p>
-                              <span className="text-[9px] font-mono text-zinc-600 block">{move.date}</span>
+                              <span className="text-[9px] font-mono text-zinc-400 block">{move.date}</span>
                             </div>
                             <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded uppercase font-mono shrink-0 ${
-                              move.impact === 'high' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : move.impact === 'med' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-zinc-800 text-zinc-500'
+                              move.impact === 'high' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : move.impact === 'med' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-zinc-800 text-zinc-400'
                             }`}>
                               {move.impact}
                             </span>
@@ -462,7 +462,7 @@ export const ProductManagerWorkbench = () => {
 
           {/* PM Action Command Dock */}
           <footer className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-zinc-900 border border-zinc-800 rounded-2xl shadow-xl">
-            <div className="shrink-0 text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-widest">// PM_COMMAND_DOCK · 智脑控制底座</div>
+            <div className="shrink-0 text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">// PM_COMMAND_DOCK · 智脑控制底座</div>
             <div className="flex flex-wrap gap-2 shrink-0">
               <button
                 onClick={() => handleAction('newPrd')}
@@ -504,7 +504,7 @@ export const ProductManagerWorkbench = () => {
         </div>
       ) : (
         <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="text-zinc-500 font-mono text-xs">No product manager data available...</div>
+          <div className="text-zinc-400 font-mono text-xs">No product manager data available...</div>
         </div>
       )}
       {aiDraftEnabled && (

@@ -29,8 +29,8 @@ export const ProjectContextStrip = ({
       mode === 'compact' ? 'gap-2' : ''
     }`}>
       <div className="flex items-center gap-1.5 text-xs">
-        <span className="text-zinc-500">workspace</span>
-        <span className="text-zinc-600">›</span>
+        <span className="text-zinc-400">workspace</span>
+        <span className="text-zinc-400">›</span>
         <span className="text-zinc-200 font-medium">{mockProject.name}</span>
       </div>
 

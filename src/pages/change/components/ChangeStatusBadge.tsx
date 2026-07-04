@@ -26,7 +26,7 @@ const STATUS_COLOR: Record<ChangeStatus, string> = {
   IMPLEMENTING: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400',
   IMPLEMENTED: 'bg-green-500/10 border-green-500/20 text-green-400',
   REJECTED: 'bg-red-500/10 border-red-500/20 text-red-400',
-  CLOSED: 'bg-zinc-700/30 border-zinc-750 text-zinc-500',
+  CLOSED: 'bg-zinc-700/30 border-zinc-750 text-zinc-400',
   CANCELLED: 'bg-zinc-800/40 border-zinc-850 text-zinc-400',
 }
 

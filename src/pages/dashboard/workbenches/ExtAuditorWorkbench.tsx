@@ -142,7 +142,7 @@ export const ExtAuditorWorkbench = () => {
                     {locale === 'zh-CN' ? '敏感权限与配置变更历史' : 'Sensitive Permissions & Config Change History'}
                   </h3>
                 </div>
-                <History className="text-zinc-500" size={18} />
+                <History className="text-zinc-400" size={18} />
               </div>
 
               <div className="space-y-4">
@@ -167,7 +167,7 @@ export const ExtAuditorWorkbench = () => {
                             {change.action}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-500">
+                        <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-400">
                           <span>{locale === 'zh-CN' ? '风险系数' : 'Risk Score'}:</span>
                           <span className={`px-2 py-0.5 rounded font-bold text-[11px] ${getRiskColorClass(change.riskScore)}`}>
                             {change.riskScore}
@@ -176,7 +176,7 @@ export const ExtAuditorWorkbench = () => {
                       </div>
 
                       <div className="space-y-2 bg-zinc-950/80 border border-zinc-900 p-3 rounded-lg text-[10px] font-mono leading-relaxed overflow-x-auto">
-                        <div className="text-zinc-500">
+                        <div className="text-zinc-400">
                           &lt;before&gt; {JSON.stringify(change.before)}
                         </div>
                         <div className="text-zinc-300 border-t border-zinc-900 pt-1.5 mt-1.5">
@@ -184,7 +184,7 @@ export const ExtAuditorWorkbench = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
                         <span>{locale === 'zh-CN' ? '时间戳' : 'Timestamp'}: {formatDate(change.timestamp)}</span>
                         <span>{locale === 'zh-CN' ? '关联项目' : 'Project ID'}: #{change.projectId}</span>
                       </div>
@@ -211,12 +211,12 @@ export const ExtAuditorWorkbench = () => {
                     {locale === 'zh-CN' ? '高危合规性警报' : 'Compliance Violations'}
                   </h3>
                 </div>
-                <ShieldAlert className="text-zinc-500" size={18} />
+                <ShieldAlert className="text-zinc-400" size={18} />
               </div>
 
               <div className="space-y-3">
                 {data.flaggedItems.length === 0 ? (
-                  <div className="text-center py-6 text-xs font-mono text-zinc-500">
+                  <div className="text-center py-6 text-xs font-mono text-zinc-400">
                     No critical non-compliance flags.
                   </div>
                 ) : (
@@ -229,12 +229,12 @@ export const ExtAuditorWorkbench = () => {
                         <span className="px-1.5 py-0.5 rounded bg-red-500 text-white font-bold tracking-wider">
                           WARNING
                         </span>
-                        <span className="text-zinc-500">{formatDate(flag.flaggedAt)}</span>
+                        <span className="text-zinc-400">{formatDate(flag.flaggedAt)}</span>
                       </div>
                       <div className="text-xs font-semibold text-zinc-200">
                         {flag.reason}
                       </div>
-                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 pt-1 border-t border-zinc-900">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400 pt-1 border-t border-zinc-900">
                         <span>{locale === 'zh-CN' ? '处理状态' : 'Follow-up Status'}:</span>
                         <span className={`font-bold ${flag.followUpRequired ? 'text-red-400' : 'text-emerald-400'}`}>
                           {flag.followUpRequired
@@ -262,7 +262,7 @@ export const ExtAuditorWorkbench = () => {
                     {locale === 'zh-CN' ? '企业合规政策矩阵' : 'Corporate Policy Matrix'}
                   </h3>
                 </div>
-                <Scale className="text-zinc-500" size={18} />
+                <Scale className="text-zinc-400" size={18} />
               </div>
 
               <div className="space-y-2.5">
@@ -294,7 +294,7 @@ export const ExtAuditorWorkbench = () => {
                     {locale === 'zh-CN' ? '监管审计工具箱' : 'Regulatory Toolbox'}
                   </h3>
                 </div>
-                <Lock className="text-zinc-500" size={18} />
+                <Lock className="text-zinc-400" size={18} />
               </div>
 
               <div className="space-y-4">
@@ -319,7 +319,7 @@ export const ExtAuditorWorkbench = () => {
         </div>
       ) : (
         <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="text-zinc-500 font-mono text-xs">No audit compliance data available...</div>
+          <div className="text-zinc-400 font-mono text-xs">No audit compliance data available...</div>
         </div>
       )}
     </div>

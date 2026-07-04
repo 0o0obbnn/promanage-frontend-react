@@ -124,14 +124,14 @@ export function AdminPolicies() {
     <div className="space-y-4">
       <div>
         <h1 className="text-lg font-semibold text-zinc-100">策略管理</h1>
-        <p className="text-xs text-zinc-500 mt-0.5">管理安全策略与审批规则的启停</p>
+        <p className="text-xs text-zinc-400 mt-0.5">管理安全策略与审批规则的启停</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {isLoading ? (
-          <div className="col-span-full text-center py-10 text-zinc-600 text-xs">加载中...</div>
+          <div className="col-span-full text-center py-10 text-zinc-400 text-xs">加载中...</div>
         ) : list.length === 0 ? (
-          <div className="col-span-full text-center py-10 text-zinc-600 text-xs">暂无策略</div>
+          <div className="col-span-full text-center py-10 text-zinc-400 text-xs">暂无策略</div>
         ) : (
           list.map((p: PolicyItem) => {
             const risk = RISK_LABEL[p.riskLevel] ?? RISK_LABEL.LOW
@@ -144,12 +144,12 @@ export function AdminPolicies() {
                       <h3 className="text-sm font-medium text-zinc-100 truncate">{p.name}</h3>
                       <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${risk.cls}`}>{risk.text}</span>
                     </div>
-                    <p className="text-xs text-zinc-500 mt-1 font-mono">{p.scope}</p>
-                    <p className="text-[10px] text-zinc-600 mt-1">更新于 {p.updatedAt ?? '-'}</p>
+                    <p className="text-xs text-zinc-400 mt-1 font-mono">{p.scope}</p>
+                    <p className="text-[10px] text-zinc-400 mt-1">更新于 {p.updatedAt ?? '-'}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Can permission="policy:update" fallback={
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${p.enabled ? 'bg-emerald-500/10 text-emerald-400' : 'bg-zinc-800 text-zinc-500'}`}>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${p.enabled ? 'bg-emerald-500/10 text-emerald-400' : 'bg-zinc-800 text-zinc-400'}`}>
                         {p.enabled ? '启用' : '停用'}
                       </span>
                     }>
@@ -164,7 +164,7 @@ export function AdminPolicies() {
                     </Can>
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : p.id)}
-                      className="w-7 h-7 rounded border border-zinc-800 hover:border-zinc-600 text-zinc-500 inline-flex items-center justify-center transition-colors"
+                      className="w-7 h-7 rounded border border-zinc-800 hover:border-zinc-600 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       title={isExpanded ? '收起配置' : '展开配置'}
                     >
                       {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}

@@ -36,23 +36,23 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
             </h4>
             <div className="bg-zinc-900/40 border border-zinc-800 rounded-lg p-3 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-zinc-500">时间</span>
+                <span className="text-zinc-400">时间</span>
                 <span className="text-zinc-200 font-mono">{log.createdAt ?? '-'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-500">操作人</span>
+                <span className="text-zinc-400">操作人</span>
                 <span className="text-zinc-200">{log.actorName ?? '-'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-500">操作</span>
+                <span className="text-zinc-400">操作</span>
                 <span className="text-zinc-200 font-mono">{log.action}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-500">资源</span>
+                <span className="text-zinc-400">资源</span>
                 <span className="text-zinc-200 font-mono">{log.resourceType}:{log.resourceId}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-500">结果</span>
+                <span className="text-zinc-400">结果</span>
                 <span className={log.result === 'FAILED' ? 'text-rose-400' : 'text-emerald-400'}>
                   {log.result === 'FAILED' ? '失败' : '成功'}
                 </span>
@@ -69,7 +69,7 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
               </h4>
               <div className="bg-zinc-900/40 border border-zinc-800 rounded-lg overflow-hidden">
                 <table className="w-full text-xs">
-                  <thead className="bg-zinc-900/60 text-zinc-500">
+                  <thead className="bg-zinc-900/60 text-zinc-400">
                     <tr>
                       <th className="text-left py-2 px-3 font-medium">字段</th>
                       <th className="text-left py-2 px-3 font-medium">旧值</th>
@@ -80,7 +80,7 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
                     {Object.keys(log.beforeJson).map(key => (
                       <tr key={key} className="border-t border-zinc-800/60">
                         <td className="py-2 px-3 text-zinc-400 font-mono">{key}</td>
-                        <td className="py-2 px-3 text-zinc-500">{JSON.stringify(log.beforeJson[key])}</td>
+                        <td className="py-2 px-3 text-zinc-400">{JSON.stringify(log.beforeJson[key])}</td>
                         <td className="py-2 px-3 text-zinc-200">{JSON.stringify(log.afterJson[key])}</td>
                       </tr>
                     ))}
@@ -98,15 +98,15 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
             </h4>
             <div className="bg-zinc-900/40 border border-zinc-800 rounded-lg p-3 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-zinc-500">IP</span>
+                <span className="text-zinc-400">IP</span>
                 <span className="text-zinc-200 font-mono">{log.ipAddress ?? '-'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-500">UA</span>
+                <span className="text-zinc-400">UA</span>
                 <span className="text-zinc-200 font-mono truncate max-w-48">{log.userAgent ?? '-'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-500">TraceId</span>
+                <span className="text-zinc-400">TraceId</span>
                 <span className="text-zinc-200 font-mono">{log.traceId ?? '-'}</span>
               </div>
             </div>
@@ -182,14 +182,14 @@ export function AdminAuditLogs() {
     <div className="space-y-4">
       <div>
         <h1 className="text-lg font-semibold text-zinc-100">审计日志</h1>
-        <p className="text-xs text-zinc-500 mt-0.5">查询系统操作审计记录（只读）</p>
+        <p className="text-xs text-zinc-400 mt-0.5">查询系统操作审计记录（只读）</p>
       </div>
 
       {/* 筛选面板 */}
       <div className="bg-zinc-900/40 border border-zinc-800 rounded-xl p-4 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-600" />
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
             <Input
               value={actorName}
               onChange={(e) => { setActorName(e.target.value); setPage(1) }}
@@ -240,7 +240,7 @@ export function AdminAuditLogs() {
         {(actorName || action || resourceType || timeRange) && (
           <button
             onClick={() => { setActorName(''); setAction(''); setResourceType(''); setTimeRange(''); setPage(1) }}
-            className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
+            className="text-xs text-zinc-400 hover:text-zinc-300 transition-colors"
           >
             清空筛选
           </button>
@@ -249,7 +249,7 @@ export function AdminAuditLogs() {
 
       <div className="bg-zinc-900/40 border border-zinc-800 rounded-xl overflow-hidden">
         <table className="w-full text-xs">
-          <thead className="bg-zinc-900/60 text-zinc-500 font-mono">
+          <thead className="bg-zinc-900/60 text-zinc-400 font-mono">
             <tr>
               <th className="text-left py-3 px-4 font-medium">时间</th>
               <th className="text-left py-3 px-4 font-medium">操作人</th>
@@ -262,9 +262,9 @@ export function AdminAuditLogs() {
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={7} className="text-center py-10 text-zinc-600">加载中...</td></tr>
+              <tr><td colSpan={7} className="text-center py-10 text-zinc-400">加载中...</td></tr>
             ) : list.length === 0 ? (
-              <tr><td colSpan={7} className="text-center py-10 text-zinc-600">暂无审计记录</td></tr>
+              <tr><td colSpan={7} className="text-center py-10 text-zinc-400">暂无审计记录</td></tr>
             ) : (
               list.map((log: AuditLogItem) => (
                 <tr
@@ -287,7 +287,7 @@ export function AdminAuditLogs() {
                   <td className="py-2.5 px-4 text-right">
                     <button
                       onClick={(e) => { e.stopPropagation(); setSelectedLog(log) }}
-                      className="w-7 h-7 rounded border border-zinc-800 hover:border-indigo-500/40 hover:text-indigo-400 text-zinc-500 inline-flex items-center justify-center transition-colors"
+                      className="w-7 h-7 rounded border border-zinc-800 hover:border-indigo-500/40 hover:text-indigo-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                     >
                       <Eye size={12} />
                     </button>

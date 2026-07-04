@@ -76,10 +76,10 @@ export const DocumentDiffModal: React.FC<DocumentDiffModalProps> = ({
         ) : error ? (
           <div className="flex-1 flex flex-col items-center justify-center text-zinc-400">
             <p className="text-sm text-red-400">加载差异对比数据失败</p>
-            <p className="text-xs text-zinc-600 mt-1">{error instanceof Error ? error.message : '未知错误'}</p>
+            <p className="text-xs text-zinc-400 mt-1">{error instanceof Error ? error.message : '未知错误'}</p>
           </div>
         ) : diffLines.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center text-zinc-500 text-sm">
+          <div className="flex-1 flex items-center justify-center text-zinc-400 text-sm">
             版本内容一致，无任何变更。
           </div>
         ) : (

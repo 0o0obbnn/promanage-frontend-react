@@ -383,14 +383,14 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Title block */}
           <div className="space-y-1">
-            <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">任务标题</Label>
+            <Label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">任务标题</Label>
             <div className="text-lg font-bold text-zinc-200">{currentTask.title}</div>
           </div>
 
           {/* Description Block */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">详细描述</Label>
+              <Label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">详细描述</Label>
               <Can permission="task:update">
                 {!isEditingDescription ? (
                   <button
@@ -413,7 +413,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                         setEditedDescription(currentTask.description || '');
                         setIsEditingDescription(false);
                       }}
-                      className="text-xs text-zinc-500 hover:text-zinc-400"
+                      className="text-xs text-zinc-400 hover:text-zinc-400"
                     >
                       取消
                     </button>
@@ -431,7 +431,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
               />
             ) : (
               <div className="text-sm text-zinc-300 bg-zinc-900/30 border border-zinc-850 rounded-lg p-4 min-h-16 whitespace-pre-wrap">
-                {currentTask.description || <span className="text-zinc-600 italic">暂无描述信息</span>}
+                {currentTask.description || <span className="text-zinc-400 italic">暂无描述信息</span>}
               </div>
             )}
           </div>
@@ -439,7 +439,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           {/* Attributes Grid */}
           <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-2 border-t border-zinc-850/60">
             <div>
-              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">工作状态</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">工作状态</Label>
               <Can
                 permission="task:update"
                 fallback={
@@ -461,7 +461,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">紧急程度</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">紧急程度</Label>
               <select
                 value={currentTask.priority}
                 onChange={(e) => handlePriorityChange(pickEnum(e.target.value, TASK_PRIORITY_VALUES))}
@@ -474,7 +474,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">执行负责人</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">执行负责人</Label>
               <select
                 value={currentTask.assigneeId || ''}
                 onChange={(e) => handleAssigneeChange(e.target.value)}
@@ -488,7 +488,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">进度 (%)</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">进度 (%)</Label>
               <select
                 value={currentTask.progress}
                 onChange={(e) => updateTaskMutation.mutate({ progress: Number(e.target.value) })}
@@ -501,7 +501,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">启动日期</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">启动日期</Label>
               <input
                 type="date"
                 value={currentTask.startDate ? currentTask.startDate.substring(0, 10) : ''}
@@ -511,7 +511,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">截止日期</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">截止日期</Label>
               <input
                 type="date"
                 value={currentTask.dueDate ? currentTask.dueDate.substring(0, 10) : ''}
@@ -521,7 +521,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">预估工时 (小时)</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">预估工时 (小时)</Label>
               <Input
                 type="number"
                 value={currentTask.estimatedHours !== undefined ? currentTask.estimatedHours : ''}
@@ -532,7 +532,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-500 font-semibold uppercase tracking-wider">实际工时 (小时)</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">实际工时 (小时)</Label>
               <Input
                 type="number"
                 value={currentTask.actualHours !== undefined ? currentTask.actualHours : ''}
@@ -551,7 +551,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </Label>
             <div className="space-y-3 mt-3">
               {isSubtasksLoading ? (
-                <p className="text-xs text-zinc-500">正在载入清单...</p>
+                <p className="text-xs text-zinc-400">正在载入清单...</p>
               ) : subtasks.length === 0 ? (
                 <p className="text-xs text-zinc-650 italic">暂无清单子任务项，创建一个吧！</p>
               ) : (
@@ -565,7 +565,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                           onChange={(e) => handleToggleSubTask(item.id, e.target.checked)}
                           className="rounded border-zinc-800 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
                         />
-                        <span className={`text-sm ${item.completed ? 'text-zinc-500 line-through' : 'text-zinc-300'}`}>
+                        <span className={`text-sm ${item.completed ? 'text-zinc-400 line-through' : 'text-zinc-300'}`}>
                           {item.title}
                         </span>
                       </div>
@@ -573,7 +573,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteSubTask(item.id)}
-                          className="text-zinc-600 hover:text-rose-400 transition-colors p-1 opacity-0 group-hover:opacity-100"
+                          className="text-zinc-400 hover:text-rose-400 transition-colors p-1 opacity-0 group-hover:opacity-100"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -617,7 +617,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                   >
                     <span className="text-indigo-400 font-bold group-hover:text-indigo-300">#{dep.id}</span>
                     <span className="max-w-[150px] truncate">{dep.title}</span>
-                    <span className="px-1.5 py-0.2 bg-zinc-850 rounded text-[9px] text-zinc-500 group-hover:text-zinc-400">
+                    <span className="px-1.5 py-0.2 bg-zinc-850 rounded text-[9px] text-zinc-400 group-hover:text-zinc-400">
                       {STATUS_LABELS[dep.status] || dep.status}
                     </span>
                   </button>
@@ -636,9 +636,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             {/* List of comments */}
             <div className="space-y-4 mt-3 mb-4">
               {isCommentsLoading ? (
-                <p className="text-xs text-zinc-500">载入讨论中...</p>
+                <p className="text-xs text-zinc-400">载入讨论中...</p>
               ) : comments.length === 0 ? (
-                <div className="text-center py-6 text-zinc-600 text-xs border border-dashed border-zinc-850/50 rounded-xl">
+                <div className="text-center py-6 text-zinc-400 text-xs border border-dashed border-zinc-850/50 rounded-xl">
                   暂无讨论评论，发一条协同讨论吧！
                 </div>
               ) : (
@@ -651,7 +651,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-zinc-300">{comm.user?.name || '协作成员'}</span>
-                          <span className="text-[10px] text-zinc-500">
+                          <span className="text-[10px] text-zinc-400">
                             {comm.createdAt ? new Date(comm.createdAt).toLocaleString() : ''}
                           </span>
                         </div>
@@ -736,7 +736,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                 className="max-w-full max-h-full object-contain"
               />
             </div>
-            <div className="text-center py-2 text-xs text-zinc-500">
+            <div className="text-center py-2 text-xs text-zinc-400">
               按 ESC 键或点击背景任意位置关闭
             </div>
           </div>

@@ -98,13 +98,13 @@ export const Register = () => {
             {t('views.auth.register.email')}
           </label>
           <div className="relative">
-            <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+            <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
             <input
               id="register-email"
               type="email"
               value={email}
               onChange={(e) => { setEmail(e.target.value); clearEmailErr() }}
-              className={`w-full h-11 pl-10 pr-4 bg-[#09090b] text-zinc-100 text-sm rounded-lg border outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-500 ${emailErr ? 'border-rose-500 focus:border-rose-500 focus:shadow-[0_0_0_2px_rgba(244,63,94,0.2)]' : 'border-zinc-700 focus:border-indigo-500 focus:shadow-[0_0_0_2px_rgba(99,102,241,0.2)]'}`}
+              className={`w-full h-11 pl-10 pr-4 bg-[#09090b] text-zinc-100 text-sm rounded-lg border outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-400 ${emailErr ? 'border-rose-500 focus:border-rose-500 focus:shadow-[0_0_0_2px_rgba(244,63,94,0.2)]' : 'border-zinc-700 focus:border-indigo-500 focus:shadow-[0_0_0_2px_rgba(99,102,241,0.2)]'}`}
               autoComplete="email"
               placeholder={t('views.auth.register.email')}
               aria-invalid={!!emailErr}
@@ -120,13 +120,13 @@ export const Register = () => {
             {t('views.auth.register.password')}
           </label>
           <div className="relative">
-            <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+            <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
             <input
               id="register-password"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => { setPassword(e.target.value); clearPasswordErr() }}
-              className={`w-full h-11 pl-10 pr-11 bg-[#09090b] text-zinc-100 text-sm rounded-lg border outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-500 ${passwordErr ? 'border-rose-500 focus:border-rose-500 focus:shadow-[0_0_0_2px_rgba(244,63,94,0.2)]' : 'border-zinc-700 focus:border-indigo-500 focus:shadow-[0_0_0_2px_rgba(99,102,241,0.2)]'}`}
+              className={`w-full h-11 pl-10 pr-11 bg-[#09090b] text-zinc-100 text-sm rounded-lg border outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-400 ${passwordErr ? 'border-rose-500 focus:border-rose-500 focus:shadow-[0_0_0_2px_rgba(244,63,94,0.2)]' : 'border-zinc-700 focus:border-indigo-500 focus:shadow-[0_0_0_2px_rgba(99,102,241,0.2)]'}`}
               autoComplete="new-password"
               placeholder={t('views.auth.register.password')}
               aria-invalid={!!passwordErr}
@@ -135,7 +135,7 @@ export const Register = () => {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer bg-transparent border-none p-0"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-300 transition-colors cursor-pointer bg-transparent border-none p-0"
               aria-label={showPassword ? '隐藏密码' : '显示密码'}
               tabIndex={-1}
             >
@@ -179,7 +179,7 @@ export const Register = () => {
       </form>
 
       {/* Footer */}
-      <p className="text-center mt-7 text-xs text-zinc-500">
+      <p className="text-center mt-7 text-xs text-zinc-400">
         {t('views.auth.register.hasAccount')}{' '}
         <Link to="/auth/login" className="text-zinc-100 font-medium hover:text-indigo-400 transition-colors no-underline">
           {t('views.auth.register.loginNow')}

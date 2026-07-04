@@ -197,13 +197,13 @@ export const ExtCustomerWorkbench = () => {
                       {proj.name} — {locale === 'zh-CN' ? '项目监控指标' : 'Project Metrics'}
                     </h3>
                   </div>
-                  <Activity className="text-zinc-500" size={18} />
+                  <Activity className="text-zinc-400" size={18} />
                 </div>
 
                 {/* Health Score Gauge */}
                 <div className="flex flex-col sm:flex-row items-center gap-6 bg-zinc-950/40 border border-zinc-850 p-4 rounded-xl">
                   <div className="flex flex-col items-center sm:items-start shrink-0 sm:border-r sm:border-zinc-850 sm:pr-6 min-w-[140px]">
-                    <span className="text-[9px] font-mono text-zinc-500">
+                    <span className="text-[9px] font-mono text-zinc-400">
                       HEALTH_SCORE / {locale === 'zh-CN' ? '协同健康度' : 'COOP HEALTH'}
                     </span>
                     <span className={`text-4xl font-bold font-mono tracking-tight mt-1 ${getHealthTextClass(proj.healthScore)}`}>
@@ -218,7 +218,7 @@ export const ExtCustomerWorkbench = () => {
                     ) : (
                       <p className="text-red-400 font-bold text-xs">● {locale === 'zh-CN' ? '项目偏离警戒线，需重点干预' : 'Project is off-track'}</p>
                     )}
-                    <p className="text-[11px] text-zinc-500 leading-normal">
+                    <p className="text-[11px] text-zinc-400 leading-normal">
                       {locale === 'zh-CN'
                         ? '该指数根据里程碑按时交付率、变更响应速度与 QA 自动化验证通过率综合加权计算得出。'
                         : 'This index is weighted based on milestone delivery rate, change response latency, and QA automation pass rate.'}
@@ -276,7 +276,7 @@ export const ExtCustomerWorkbench = () => {
                             </span>
                           </div>
 
-                          <div className="text-[10px] font-mono text-zinc-500 flex items-center gap-1">
+                          <div className="text-[10px] font-mono text-zinc-400 flex items-center gap-1">
                             <Calendar size={10} />
                             <span>{locale === 'zh-CN' ? '截止日期' : 'Due'}: {m.dueAt}</span>
                           </div>
@@ -305,7 +305,7 @@ export const ExtCustomerWorkbench = () => {
                     {locale === 'zh-CN' ? '待客户确认的变更请求' : 'Pending Change Approvals'}
                   </h3>
                 </div>
-                <ThumbsUp className="text-zinc-500" size={18} />
+                <ThumbsUp className="text-zinc-400" size={18} />
               </div>
 
               <div className="space-y-4">
@@ -317,7 +317,7 @@ export const ExtCustomerWorkbench = () => {
 
                 <div className="space-y-3">
                   {data.projects.every(p => p.pendingAcceptance.length === 0) ? (
-                    <div className="text-center py-6 text-xs font-mono text-zinc-500">
+                    <div className="text-center py-6 text-xs font-mono text-zinc-400">
                       No pending change requests.
                     </div>
                   ) : (
@@ -331,7 +331,7 @@ export const ExtCustomerWorkbench = () => {
                             <div className="font-semibold text-zinc-200 leading-snug">
                               {item.summary}
                             </div>
-                            <div className="text-[9px] font-mono text-zinc-500">
+                            <div className="text-[9px] font-mono text-zinc-400">
                               {locale === 'zh-CN' ? '申请日期' : 'Submitted'}: {formatDate(item.submittedAt)}
                             </div>
                           </div>
@@ -372,7 +372,7 @@ export const ExtCustomerWorkbench = () => {
                     {locale === 'zh-CN' ? '历史协同问题反馈' : 'Feedback History'}
                   </h3>
                 </div>
-                <MessageSquare className="text-zinc-500" size={18} />
+                <MessageSquare className="text-zinc-400" size={18} />
               </div>
 
               <div className="space-y-2.5 max-h-[40vh] overflow-y-auto pr-1">
@@ -396,7 +396,7 @@ export const ExtCustomerWorkbench = () => {
                       </span>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[9px] font-mono text-zinc-500 pt-1.5 border-t border-zinc-900/40">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[9px] font-mono text-zinc-400 pt-1.5 border-t border-zinc-900/40">
                       <span>{locale === 'zh-CN' ? '反馈时间' : 'Opened'}: {formatDate(feed.submittedAt)}</span>
                       {feed.resolvedAt && (
                         <span>{locale === 'zh-CN' ? '闭环时间' : 'Resolved'}: {formatDate(feed.resolvedAt)}</span>
@@ -410,8 +410,8 @@ export const ExtCustomerWorkbench = () => {
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center min-h-[40vh] bg-zinc-900/20 border border-zinc-800 rounded-2xl p-8 text-center">
-          <AlertCircle className="w-8 h-8 text-zinc-600 mb-2 animate-pulse" />
-          <span className="text-xs font-mono text-zinc-500">
+          <AlertCircle className="w-8 h-8 text-zinc-400 mb-2 animate-pulse" />
+          <span className="text-xs font-mono text-zinc-400">
             {locale === 'zh-CN' ? '该客户协同门户功能正在开发中（后端接口暂未发布）' : 'Portal feature under construction (Backend API offline)'}
           </span>
         </div>

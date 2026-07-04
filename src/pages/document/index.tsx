@@ -112,7 +112,7 @@ export const DocumentCenter = () => {
           <span className="text-xs font-semibold text-zinc-400">总文档数量</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-zinc-100">{stats?.totalCount ?? 0}</span>
-            <span className="text-[10px] text-zinc-500">篇文件</span>
+            <span className="text-[10px] text-zinc-400">篇文件</span>
           </div>
         </div>
 
@@ -122,7 +122,7 @@ export const DocumentCenter = () => {
             <span className="text-3xl font-bold font-mono tracking-tight text-indigo-400">
               {formatBytes(stats?.totalSize ?? 0).split(' ')[0]}
             </span>
-            <span className="text-[10px] text-zinc-500">
+            <span className="text-[10px] text-zinc-400">
               {formatBytes(stats?.totalSize ?? 0).split(' ')[1] || 'KB'}
             </span>
           </div>
@@ -132,7 +132,7 @@ export const DocumentCenter = () => {
           <span className="text-xs font-semibold text-zinc-400">PDF 文档数量</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-cyan-400">{pdfCount}</span>
-            <span className="text-[10px] text-zinc-500">份 PDF</span>
+            <span className="text-[10px] text-zinc-400">份 PDF</span>
           </div>
         </div>
 
@@ -142,7 +142,7 @@ export const DocumentCenter = () => {
             <span className="text-3xl font-bold font-mono tracking-tight text-emerald-400">
               {stats?.recentUploads?.length ?? 0}
             </span>
-            <span className="text-[10px] text-zinc-500">篇新增</span>
+            <span className="text-[10px] text-zinc-400">篇新增</span>
           </div>
         </div>
       </div>
@@ -152,7 +152,7 @@ export const DocumentCenter = () => {
         <div className="flex flex-wrap items-center gap-4 flex-1">
           {/* Keyword Search */}
           <div className="relative w-full md:w-60">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
             <Input
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
@@ -163,7 +163,7 @@ export const DocumentCenter = () => {
 
           {/* Project filter */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-500">项目</span>
+            <span className="text-xs text-zinc-400">项目</span>
             <select
               value={selectedProjectId}
               onChange={(e) => {
@@ -181,7 +181,7 @@ export const DocumentCenter = () => {
 
           {/* Type filter */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-500">类型</span>
+            <span className="text-xs text-zinc-400">类型</span>
             <select
               value={selectedType}
               onChange={(e) => {
@@ -207,7 +207,7 @@ export const DocumentCenter = () => {
 
           {/* Status filter */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-500">状态</span>
+            <span className="text-xs text-zinc-400">状态</span>
             <select
               value={selectedStatus}
               onChange={(e) => {
@@ -237,7 +237,7 @@ export const DocumentCenter = () => {
               size="icon"
               onClick={() => setViewMode('grid')}
               className={`h-7 w-7 rounded-sm p-0 ${
-                viewMode === 'grid' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-500 hover:text-zinc-300'
+                viewMode === 'grid' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-400 hover:text-zinc-300'
               }`}
               title="网格视图"
             >
@@ -248,7 +248,7 @@ export const DocumentCenter = () => {
               size="icon"
               onClick={() => setViewMode('list')}
               className={`h-7 w-7 rounded-sm p-0 ${
-                viewMode === 'list' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-500 hover:text-zinc-300'
+                viewMode === 'list' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-400 hover:text-zinc-300'
               }`}
               title="列表视图"
             >
@@ -286,7 +286,7 @@ export const DocumentCenter = () => {
         <div className="flex flex-col items-center justify-center py-20 bg-zinc-900/10 border border-dashed border-zinc-800 rounded-xl">
           <FileText size={48} className="text-zinc-650 mb-4 animate-pulse" />
           <h3 className="text-sm font-semibold text-zinc-350 mb-1">暂无项目文档</h3>
-          <p className="text-xs text-zinc-500 mb-6 max-w-sm text-center leading-relaxed">
+          <p className="text-xs text-zinc-400 mb-6 max-w-sm text-center leading-relaxed">
             没有找到与过滤条件相匹配的文档，点击下方按钮开始创建。
           </p>
           <div className="flex gap-4">
@@ -351,7 +351,7 @@ export const DocumentCenter = () => {
 
               <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between">
                 <div className="min-w-0 pr-2">
-                  <p className="text-[9px] text-zinc-500 font-mono">
+                  <p className="text-[9px] text-zinc-400 font-mono">
                     大小: {formatBytes(doc.size)} | V{doc.version}
                   </p>
                   <p className="text-[9px] text-zinc-550 font-mono mt-0.5">
@@ -408,7 +408,7 @@ export const DocumentCenter = () => {
                         {doc.tags.length > 0 && (
                           <div className="flex gap-1.5 mt-1">
                             {doc.tags.slice(0, 3).map((tag, idx) => (
-                              <span key={idx} className="text-[8px] bg-zinc-900 text-zinc-500 px-1 py-0.2 rounded border border-zinc-800">
+                              <span key={idx} className="text-[8px] bg-zinc-900 text-zinc-400 px-1 py-0.2 rounded border border-zinc-800">
                                 {tag}
                               </span>
                             ))}

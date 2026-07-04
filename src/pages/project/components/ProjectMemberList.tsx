@@ -85,7 +85,7 @@ export const ProjectMemberList: React.FC<ProjectMemberListProps> = ({
     return (
       <div className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-5 flex flex-col items-center justify-center min-h-[200px]">
         <div className="w-6 h-6 border-2 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
-        <p className="text-xs text-zinc-500 font-mono mt-3">成员加载中...</p>
+        <p className="text-xs text-zinc-400 font-mono mt-3">成员加载中...</p>
       </div>
     )
   }
@@ -112,7 +112,7 @@ export const ProjectMemberList: React.FC<ProjectMemberListProps> = ({
 
       {members.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-zinc-500 text-xs font-mono mb-3">暂无成员</p>
+          <p className="text-zinc-400 text-xs font-mono mb-3">暂无成员</p>
           {canManage && (
             <Button
               onClick={() => setAddModalOpen(true)}
@@ -144,7 +144,7 @@ export const ProjectMemberList: React.FC<ProjectMemberListProps> = ({
                         {member.roleName}
                       </span>
                     </div>
-                    <div className="text-[10px] text-zinc-500 font-mono mt-0.5 flex flex-wrap gap-x-2">
+                    <div className="text-[10px] text-zinc-400 font-mono mt-0.5 flex flex-wrap gap-x-2">
                       {member.email && <span className="truncate">{member.email}</span>}
                       {member.joinedAt && <span>加入于: {formatDate(member.joinedAt)}</span>}
                     </div>
@@ -155,7 +155,7 @@ export const ProjectMemberList: React.FC<ProjectMemberListProps> = ({
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button
-                        className="flex items-center justify-center w-8 h-8 rounded-md text-zinc-500 hover:bg-zinc-850 hover:text-zinc-200 transition-colors border-none bg-transparent cursor-pointer shrink-0"
+                        className="flex items-center justify-center w-8 h-8 rounded-md text-zinc-400 hover:bg-zinc-850 hover:text-zinc-200 transition-colors border-none bg-transparent cursor-pointer shrink-0"
                         aria-label="管理成员"
                       >
                         <MoreHorizontal size={15} />

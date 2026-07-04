@@ -80,7 +80,7 @@ export const AIDraftOverlay = () => {
 
           <button
             onClick={handleClose}
-            className="text-zinc-500 hover:text-zinc-300 p-1 hover:bg-zinc-800/50 rounded-lg transition-all cursor-pointer"
+            className="text-zinc-400 hover:text-zinc-300 p-1 hover:bg-zinc-800/50 rounded-lg transition-all cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -99,7 +99,7 @@ export const AIDraftOverlay = () => {
               <span className="text-xs font-bold text-zinc-200">
                 🤖 {t('views.dashboard.aiDraft.correctionTitle')}
               </span>
-              <span className="text-[10px] text-zinc-500 mt-0.5">
+              <span className="text-[10px] text-zinc-400 mt-0.5">
                 {t('views.dashboard.aiDraft.correctionDesc')}
               </span>
             </div>
@@ -144,7 +144,7 @@ export const AIDraftOverlay = () => {
                     }`}
                   >
                     <p className="m-0 break-words">{msg.content}</p>
-                    <span className="text-[9px] text-zinc-600 block text-right mt-1.5 font-mono">
+                    <span className="text-[9px] text-zinc-400 block text-right mt-1.5 font-mono">
                       {formatTime(msg.timestamp)}
                     </span>
                   </div>

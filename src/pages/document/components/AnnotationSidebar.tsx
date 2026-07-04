@@ -142,7 +142,7 @@ const AnnotationCard: React.FC<{
           </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-zinc-200 truncate">{authorName}</p>
-            <p className="text-[10px] text-zinc-500 font-mono">
+            <p className="text-[10px] text-zinc-400 font-mono">
               {comment.createdAt
                 ? format(new Date(comment.createdAt), 'MM/dd HH:mm', { locale: zhCN })
                 : ''}
@@ -175,7 +175,7 @@ const AnnotationCard: React.FC<{
 
           {/* Anchor label */}
           {comment.annotationAnchor && (
-            <p className="mt-1.5 text-[10px] text-zinc-500 font-mono">
+            <p className="mt-1.5 text-[10px] text-zinc-400 font-mono">
               📍 {comment.annotationAnchor}
             </p>
           )}
@@ -214,7 +214,7 @@ const AnnotationCard: React.FC<{
             {/* Delete button for owner or admin */}
             {(isOwner || canModify) && (
               <button
-                className="ml-auto p-1.5 text-zinc-500 hover:text-red-400 hover:bg-zinc-800/40 rounded transition-all opacity-0 group-hover:opacity-100"
+                className="ml-auto p-1.5 text-zinc-400 hover:text-red-400 hover:bg-zinc-800/40 rounded transition-all opacity-0 group-hover:opacity-100"
                 onClick={handleDelete}
                 disabled={isLoading}
                 title="删除"
@@ -468,7 +468,7 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <Lightbulb className="h-8 w-8 text-zinc-700 mb-2" />
                 <p className="text-sm text-zinc-400">暂无批注建议</p>
-                <p className="text-xs text-zinc-500 mt-1">点击"新增批注"提出修改建议</p>
+                <p className="text-xs text-zinc-400 mt-1">点击"新增批注"提出修改建议</p>
               </div>
             ) : (
               annotations.map((annotation) => (
@@ -496,7 +496,7 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <MessageSquare className="h-8 w-8 text-zinc-700 mb-2" />
                 <p className="text-sm text-zinc-400">暂无讨论</p>
-                <p className="text-xs text-zinc-500 mt-1">在下方发表您的看法</p>
+                <p className="text-xs text-zinc-400 mt-1">在下方发表您的看法</p>
               </div>
             ) : (
               normalComments.map((comment) => (
@@ -519,7 +519,7 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
               value={commentText}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCommentText(e.target.value)}
               placeholder="发表看法…（Shift+Enter 换行）"
-              className="flex min-h-[80px] w-full rounded-md border border-zinc-800 bg-zinc-950/40 text-zinc-200 px-3 py-2 text-sm shadow-sm placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-50 min-h-20 text-sm resize-none"
+              className="flex min-h-[80px] w-full rounded-md border border-zinc-800 bg-zinc-950/40 text-zinc-200 px-3 py-2 text-sm shadow-sm placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-50 min-h-20 text-sm resize-none"
               rows={3}
               onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
                 if (e.key === 'Enter' && !e.shiftKey) {

@@ -106,7 +106,7 @@ export const ProjectChangeDetail = () => {
       <div className="flex flex-col items-center justify-center py-20 bg-zinc-900/10 border border-zinc-800 rounded-xl max-w-lg mx-auto mt-10">
         <AlertTriangle size={40} className="text-red-500 mb-3" />
         <h3 className="text-sm font-semibold text-zinc-200 mb-1">加载变更详情失败</h3>
-        <p className="text-xs text-zinc-500 mb-6">该变更记录可能不存在，或者您没有访问该变更的权限。</p>
+        <p className="text-xs text-zinc-400 mb-6">该变更记录可能不存在，或者您没有访问该变更的权限。</p>
         <Link to="/changes">
           <Button variant="outline" className="bg-zinc-850 border border-zinc-750 text-zinc-300">
             返回列表
@@ -131,10 +131,10 @@ export const ProjectChangeDetail = () => {
           <div>
             <h1 className="text-xl font-bold text-zinc-100">{change.title}</h1>
             <div className="flex items-center gap-3 mt-1.5 flex-wrap">
-              <span className="text-[10px] font-mono text-zinc-500">ID: #{change.id}</span>
-              <span className="text-[10px] text-zinc-500">•</span>
+              <span className="text-[10px] font-mono text-zinc-400">ID: #{change.id}</span>
+              <span className="text-[10px] text-zinc-400">•</span>
               <span className="text-xs text-zinc-400 font-semibold">{change.projectName}</span>
-              <span className="text-[10px] text-zinc-500">•</span>
+              <span className="text-[10px] text-zinc-400">•</span>
               <div className="flex items-center gap-1.5">
                 <div className="w-4.5 h-4.5 rounded-full bg-zinc-850 border border-zinc-750 flex items-center justify-center text-[8px] text-zinc-400 font-bold overflow-hidden">
                   {change.requesterAvatar ? (
@@ -202,19 +202,19 @@ export const ProjectChangeDetail = () => {
 
             <div className="space-y-3.5 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-zinc-500">优先级</span>
+                <span className="text-zinc-400">优先级</span>
                 <span className={`px-2 py-0.5 rounded border font-medium ${getPriorityBadgeClass(change.priority)}`}>
                   {getPriorityLabel(change.priority)}
                 </span>
               </div>
 
               <div className="flex justify-between items-center">
-                <span className="text-zinc-500">类型</span>
+                <span className="text-zinc-400">类型</span>
                 <span className="text-zinc-200 font-medium">{getChangeTypeLabel(change.type)}</span>
               </div>
 
               <div className="flex justify-between items-center">
-                <span className="text-zinc-500">预估工时</span>
+                <span className="text-zinc-400">预估工时</span>
                 <span className="text-zinc-200 font-semibold font-mono">
                   {change.estimatedEffortHours ? `${change.estimatedEffortHours} 小时` : '未估算'}
                 </span>
@@ -222,19 +222,19 @@ export const ProjectChangeDetail = () => {
 
               {change.actualEffortHours !== undefined && (
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-500">实际工时</span>
+                  <span className="text-zinc-400">实际工时</span>
                   <span className="text-zinc-200 font-semibold font-mono">{change.actualEffortHours} 小时</span>
                 </div>
               )}
 
               <div className="flex justify-between items-center">
-                <span className="text-zinc-500 flex items-center gap-1"><Clock size={12} /> 创建时间</span>
+                <span className="text-zinc-400 flex items-center gap-1"><Clock size={12} /> 创建时间</span>
                 <span className="text-zinc-300 font-mono">{formatDateTime(change.createdAt)}</span>
               </div>
 
               {change.completedAt && (
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-500 flex items-center gap-1"><Calendar size={12} /> 完成时间</span>
+                  <span className="text-zinc-400 flex items-center gap-1"><Calendar size={12} /> 完成时间</span>
                   <span className="text-zinc-300 font-mono">{formatDateTime(change.completedAt)}</span>
                 </div>
               )}

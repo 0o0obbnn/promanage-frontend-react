@@ -165,7 +165,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                 className={`flex items-center gap-1.5 py-3.5 px-4 text-sm font-medium border-b-2 transition-all duration-200 outline-none -mb-[1px] ${
                   active
                     ? 'border-indigo-500 text-indigo-400'
-                    : 'border-transparent text-zinc-500 hover:text-zinc-300'
+                    : 'border-transparent text-zinc-400 hover:text-zinc-300'
                 }`}
               >
                 {labelMap[tab].icon}
@@ -218,15 +218,15 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                         <span className="w-5 h-5 rounded-full bg-zinc-800 text-zinc-400 text-xs font-semibold flex items-center justify-center">
                           {step.stepNumber}
                         </span>
-                        <span className="text-xs text-zinc-500">测试步骤</span>
+                        <span className="text-xs text-zinc-400">测试步骤</span>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                         <div>
-                          <span className="text-xs font-medium text-zinc-500 block mb-1">步骤动作</span>
+                          <span className="text-xs font-medium text-zinc-400 block mb-1">步骤动作</span>
                           <p className="text-sm text-zinc-300 whitespace-pre-wrap">{step.description}</p>
                         </div>
                         <div>
-                          <span className="text-xs font-medium text-zinc-500 block mb-1">预期结果</span>
+                          <span className="text-xs font-medium text-zinc-400 block mb-1">预期结果</span>
                           <p className="text-sm text-zinc-300 whitespace-pre-wrap">{step.expectedResult}</p>
                         </div>
                       </div>
@@ -239,18 +239,18 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
               <div className="border-t border-zinc-800/60 pt-6 grid grid-cols-2 gap-6">
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm">
-                    <User className="w-4.5 h-4.5 text-zinc-500" />
-                    <span className="text-zinc-500">创建人:</span>
+                    <User className="w-4.5 h-4.5 text-zinc-400" />
+                    <span className="text-zinc-400">创建人:</span>
                     <span className="text-zinc-300">{testCase.author.name}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <User className="w-4.5 h-4.5 text-zinc-500" />
-                    <span className="text-zinc-500">指派执行人:</span>
+                    <User className="w-4.5 h-4.5 text-zinc-400" />
+                    <span className="text-zinc-400">指派执行人:</span>
                     <span className="text-zinc-300">{testCase.assignee?.name ?? '未指派'}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <Calendar className="w-4.5 h-4.5 text-zinc-500" />
-                    <span className="text-zinc-500">创建时间:</span>
+                    <Calendar className="w-4.5 h-4.5 text-zinc-400" />
+                    <span className="text-zinc-400">创建时间:</span>
                     <span className="text-zinc-300">
                       {testCase.createdAt ? new Date(testCase.createdAt).toLocaleString() : ''}
                     </span>
@@ -260,7 +260,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                 <div className="space-y-3">
                   {testCase.testData && (
                     <div className="space-y-1">
-                      <span className="text-xs font-medium text-zinc-500 block">测试数据:</span>
+                      <span className="text-xs font-medium text-zinc-400 block">测试数据:</span>
                       <p className="text-xs text-zinc-400 bg-zinc-900/40 p-2 border border-zinc-850 rounded font-mono break-all whitespace-pre-wrap">
                         {testCase.testData}
                       </p>
@@ -269,7 +269,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
 
                   {testCase.tags && testCase.tags.length > 0 && (
                     <div className="space-y-1.5">
-                      <span className="text-xs font-medium text-zinc-500 block">分类标签:</span>
+                      <span className="text-xs font-medium text-zinc-400 block">分类标签:</span>
                       <div className="flex flex-wrap gap-1.5">
                         {testCase.tags.map(t => (
                           <span
@@ -291,11 +291,11 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
           {activeTab === 'history' && (
             <div className="space-y-4">
               {isLoadingExecutions ? (
-                <p className="text-center text-sm text-zinc-500 py-8">正在载入执行记录...</p>
+                <p className="text-center text-sm text-zinc-400 py-8">正在载入执行记录...</p>
               ) : executions.length === 0 ? (
                 <div className="text-center py-12 border border-dashed border-zinc-800 rounded-xl">
-                  <Clock className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
-                  <p className="text-sm text-zinc-500">暂无执行历史记录</p>
+                  <Clock className="w-8 h-8 text-zinc-400 mx-auto mb-2" />
+                  <p className="text-sm text-zinc-400">暂无执行历史记录</p>
                 </div>
               ) : (
                 <div className="relative border-l border-zinc-800 ml-3 pl-6 space-y-6 py-2">
@@ -311,14 +311,14 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                           <User className="w-3.5 h-3.5" />
                           {exec.executor.name}
                         </span>
-                        <span className="text-xs text-zinc-500">
+                        <span className="text-xs text-zinc-400">
                           {exec.executedAt ? new Date(exec.executedAt).toLocaleString() : ''}
                         </span>
                       </div>
 
                       <div className="p-3 bg-zinc-900/30 border border-zinc-850 rounded-lg space-y-2 text-xs">
                         {exec.environment && (
-                          <div className="text-zinc-500">
+                          <div className="text-zinc-400">
                             测试环境: <span className="text-zinc-300 font-mono">{exec.environment}</span>
                           </div>
                         )}
@@ -328,13 +328,13 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                           </div>
                         )}
                         {exec.duration !== undefined && (
-                          <div className="text-zinc-500">
+                          <div className="text-zinc-400">
                             耗时: <span className="text-zinc-300">{exec.duration} 秒</span>
                           </div>
                         )}
                         {exec.attachments && exec.attachments.length > 0 && (
                           <div className="space-y-1.5 pt-1">
-                            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">
+                            <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
                               验证截图
                             </span>
                             <div className="flex flex-wrap gap-2">
@@ -364,7 +364,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
               {linkedBugs.length === 0 ? (
                 <div className="text-center py-12 border border-dashed border-zinc-800 rounded-xl">
                   <CheckCircle className="w-8 h-8 text-emerald-600/60 mx-auto mb-2" />
-                  <p className="text-sm text-zinc-500">太棒了，此用例目前未关联任何缺陷！</p>
+                  <p className="text-sm text-zinc-400">太棒了，此用例目前未关联任何缺陷！</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -385,7 +385,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                       <h5 className="text-sm font-bold text-zinc-200 group-hover:text-white transition-colors">
                         {bug.title}
                       </h5>
-                      <div className="flex items-center gap-3 mt-3 text-xs text-zinc-500">
+                      <div className="flex items-center gap-3 mt-3 text-xs text-zinc-400">
                         <span>严重程度: <strong className="text-zinc-400">{bug.severity}</strong></span>
                         <span>优先级: <strong className="text-zinc-400">{bug.priority}</strong></span>
                       </div>
@@ -420,7 +420,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                 className="max-w-full max-h-full object-contain"
               />
             </div>
-            <div className="text-center py-2 text-xs text-zinc-500">
+            <div className="text-center py-2 text-xs text-zinc-400">
               按 ESC 键或点击背景任意位置关闭
             </div>
           </div>

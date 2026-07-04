@@ -188,7 +188,7 @@ export const PMWorkbench = () => {
         <div className="flex items-center gap-3 bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 shadow-md">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
           <div>
-            <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
+            <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
               {locale === 'zh-CN' ? 'API 延迟' : 'API Latency'}
             </div>
             <div className="text-sm font-semibold mt-0.5">
@@ -200,7 +200,7 @@ export const PMWorkbench = () => {
         <div className="flex items-center gap-3 bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 shadow-md">
           <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_rgba(245,158,11,0.5)]" />
           <div>
-            <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
+            <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
               {locale === 'zh-CN' ? '基础设施负载' : 'Infra Load'}
             </div>
             <div className="text-sm font-semibold mt-0.5">
@@ -212,7 +212,7 @@ export const PMWorkbench = () => {
         <div className="flex items-center gap-3 bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 shadow-md">
           <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shadow-[0_0_8px_rgba(99,102,241,0.5)]" />
           <div>
-            <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
+            <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
               {locale === 'zh-CN' ? '活跃节点' : 'Active Nodes'}
             </div>
             <div className="text-sm font-semibold mt-0.5">
@@ -224,7 +224,7 @@ export const PMWorkbench = () => {
         <div className="flex items-center gap-3 bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 shadow-md">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
           <div>
-            <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
+            <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
               {locale === 'zh-CN' ? '安全性' : 'Security'}
             </div>
             <div className="text-sm font-semibold mt-0.5 text-emerald-400">
@@ -242,7 +242,7 @@ export const PMWorkbench = () => {
           subtitle={locale === 'zh-CN' ? '每日完成任务数: 42.8' : 'Tasks per day: 42.8'}
           className="lg:col-span-8 h-[340px]"
           extra={
-            <button className="text-zinc-500 hover:text-indigo-400 p-1.5 rounded-lg transition-colors border-none bg-transparent cursor-pointer">
+            <button className="text-zinc-400 hover:text-indigo-400 p-1.5 rounded-lg transition-colors border-none bg-transparent cursor-pointer">
               <Fullscreen size={16} />
             </button>
           }
@@ -259,7 +259,7 @@ export const PMWorkbench = () => {
               />
             ))}
           </div>
-          <div className="flex items-center justify-between border-t border-zinc-800/80 pt-3 text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
+          <div className="flex items-center justify-between border-t border-zinc-800/80 pt-3 text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
             <span>{locale === 'zh-CN' ? '10月1日' : 'OCT 01'}</span>
             <span>{locale === 'zh-CN' ? '10月12日' : 'OCT 12'}</span>
             <span>
@@ -364,7 +364,7 @@ export const PMWorkbench = () => {
 
                 {card.id === 'pm-activities' && (
                   <div className="flex flex-col h-full justify-between gap-3 select-none">
-                    <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
+                    <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
                       {locale === 'zh-CN' ? '最近项目动态' : 'Recent Activities'}
                     </span>
                     <div className="space-y-2 max-h-[120px] overflow-y-auto pr-1">
@@ -375,7 +375,7 @@ export const PMWorkbench = () => {
                             <span>{act.action}</span>
                             <span className="text-indigo-400 ml-1">{act.target}</span>
                           </div>
-                          <span className="text-zinc-600 shrink-0">{act.time.slice(11, 16)}</span>
+                          <span className="text-zinc-400 shrink-0">{act.time.slice(11, 16)}</span>
                         </div>
                       ))}
                     </div>
@@ -411,7 +411,7 @@ export const PMWorkbench = () => {
               <div className="w-5 h-5 rounded-full bg-emerald-600 flex items-center justify-center text-[8px] font-bold ring-2 ring-zinc-950">SC</div>
               <div className="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center text-[8px] font-bold ring-2 ring-zinc-950 text-zinc-400">+4</div>
             </div>
-            <span className="text-[9px] font-mono text-zinc-500">
+            <span className="text-[9px] font-mono text-zinc-400">
               {locale === 'zh-CN' ? '4分钟前更新' : 'Updated 4m ago'}
             </span>
           </div>
@@ -438,7 +438,7 @@ export const PMWorkbench = () => {
               <div className="w-5 h-5 rounded-full bg-indigo-600 flex items-center justify-center text-[8px] font-bold ring-2 ring-zinc-950">JL</div>
               <div className="w-5 h-5 rounded-full bg-emerald-600 flex items-center justify-center text-[8px] font-bold ring-2 ring-zinc-950">AK</div>
             </div>
-            <span className="text-[9px] font-mono text-zinc-500">
+            <span className="text-[9px] font-mono text-zinc-400">
               {locale === 'zh-CN' ? '1小时前更新' : 'Updated 1h ago'}
             </span>
           </div>
@@ -464,7 +464,7 @@ export const PMWorkbench = () => {
             <div className="flex -space-x-1.5">
               <div className="w-5 h-5 rounded-full bg-indigo-600 flex items-center justify-center text-[8px] font-bold ring-2 ring-zinc-950">DR</div>
             </div>
-            <span className="text-[9px] font-mono text-zinc-500">
+            <span className="text-[9px] font-mono text-zinc-400">
               {locale === 'zh-CN' ? '2小时前更新' : 'Updated 2h ago'}
             </span>
           </div>
@@ -487,7 +487,7 @@ export const PMWorkbench = () => {
         >
           <div className="space-y-3 mt-2">
             {approvals.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-8 text-zinc-500 text-xs">
+              <div className="flex flex-col items-center justify-center py-8 text-zinc-400 text-xs">
                 <CheckCircle size={24} className="text-emerald-500/50 mb-2" />
                 <span>{locale === 'zh-CN' ? '没有等待审批的变更' : 'No pending approvals'}</span>
               </div>
@@ -507,7 +507,7 @@ export const PMWorkbench = () => {
                         <h5 className="text-xs font-semibold text-zinc-200">
                           {translateApprovalType(app.type)}: {app.desc}
                         </h5>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">
+                        <p className="text-[10px] text-zinc-400 mt-0.5">
                           {locale === 'zh-CN'
                             ? `由 Operator 在 ${translateTime(app.time)} 提交`
                             : `Requested by Operator, ${translateTime(app.time)}`}
@@ -556,12 +556,12 @@ export const PMWorkbench = () => {
                 <h6 className="text-xs font-semibold text-zinc-200">
                   {locale === 'zh-CN' ? '核心数据库同步成功' : 'Database Sync Completed'}
                 </h6>
-                <p className="text-[10px] text-zinc-500 mt-0.5 leading-relaxed">
+                <p className="text-[10px] text-zinc-400 mt-0.5 leading-relaxed">
                   {locale === 'zh-CN'
                     ? '已成功从 HERMES 中继同步了 12 个项目活动记录'
                     : 'Successfully synchronized 12 project activities from HERMES relay.'}
                 </p>
-                <span className="text-[9px] font-mono text-zinc-600 block mt-1">12:44:02 GMT+0</span>
+                <span className="text-[9px] font-mono text-zinc-400 block mt-1">12:44:02 GMT+0</span>
               </div>
             </div>
 
@@ -573,12 +573,12 @@ export const PMWorkbench = () => {
                 <h6 className="text-xs font-semibold text-zinc-200">
                   {locale === 'zh-CN' ? '授权密钥轮换完成' : 'Key Rotation Initiated'}
                 </h6>
-                <p className="text-[10px] text-zinc-500 mt-0.5 leading-relaxed">
+                <p className="text-[10px] text-zinc-400 mt-0.5 leading-relaxed">
                   {locale === 'zh-CN'
                     ? '根据零信任合规性协议，成功执行了 JWT 验证私钥轮换'
                     : 'Zero-Trust compliance protocol successfully rotated validation signing keys.'}
                 </p>
-                <span className="text-[9px] font-mono text-zinc-600 block mt-1">11:15:20 GMT+0</span>
+                <span className="text-[9px] font-mono text-zinc-400 block mt-1">11:15:20 GMT+0</span>
               </div>
             </div>
           </div>
@@ -611,7 +611,7 @@ export const PMWorkbench = () => {
 
         {aiDraftEnabled && (
         <div className="flex-1 flex items-center justify-center gap-2 w-full max-w-lg relative">
-          <span className="absolute left-3.5 text-zinc-600 font-mono text-sm">/</span>
+          <span className="absolute left-3.5 text-zinc-400 font-mono text-sm">/</span>
           <input
             value={agentInput}
             onChange={(e) => setAgentInput(e.target.value)}
@@ -622,7 +622,7 @@ export const PMWorkbench = () => {
               locale === 'zh-CN' ? '输入命令（例如 /deploy-xenon）' : 'Type a command (e.g. /deploy-xenon)'
             }
           />
-          <span className="absolute right-3 py-0.5 px-1.5 bg-zinc-900 border border-zinc-850 rounded text-[9px] text-zinc-500 font-mono select-none font-semibold">
+          <span className="absolute right-3 py-0.5 px-1.5 bg-zinc-900 border border-zinc-850 rounded text-[9px] text-zinc-400 font-mono select-none font-semibold">
             ⌘K
           </span>
         </div>

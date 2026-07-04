@@ -42,11 +42,11 @@ export const MetricValue = ({
   return (
     <div className="flex flex-col h-full justify-between">
       <div className="flex items-center justify-between gap-4">
-        <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+        <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
           {label}
         </span>
         {icon && (
-          <span className="text-zinc-500 p-1.5 bg-zinc-950/40 rounded-lg border border-zinc-900">
+          <span className="text-zinc-400 p-1.5 bg-zinc-950/40 rounded-lg border border-zinc-900">
             {icon}
           </span>
         )}

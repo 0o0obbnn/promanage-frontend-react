@@ -39,7 +39,7 @@ export function Pagination({
   const computedHasNext = hasNext ?? (totalPages ? page < totalPages : page * pageSize < total)
 
   return (
-    <div className="flex justify-between items-center py-4 border-t border-zinc-900 text-xs text-zinc-500 font-mono">
+    <div className="flex justify-between items-center py-4 border-t border-zinc-900 text-xs text-zinc-400 font-mono">
       <span>共 {total} 条数据</span>
       <div className="flex gap-2">
         <Button

@@ -113,7 +113,7 @@ export const ExecWorkbench = () => {
             {locale === 'zh-CN' ? 'PROMANAGE 经营脉搏与项目组合' : 'PROMANAGE Executive Pulse & Portfolios'}
           </h1>
         </div>
-        <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-500 select-none">
+        <div className="flex items-center gap-2 text-[10px] font-mono text-zinc-400 select-none">
           <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
           <span>REALTIME MONITORING · {locale === 'zh-CN' ? '实时同步中' : 'LIVE SYNC'}</span>
         </div>
@@ -138,38 +138,38 @@ export const ExecWorkbench = () => {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-zinc-900/40 border border-zinc-800 rounded p-4 flex flex-col justify-between min-h-[110px] transition-all hover:-translate-y-0.5 hover:border-amber-500">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">{locale === 'zh-CN' ? '活跃项目' : 'Active Projects'}</span>
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">{locale === 'zh-CN' ? '活跃项目' : 'Active Projects'}</span>
                 <div className="flex justify-between items-baseline mt-2">
                   <span className="text-2xl font-bold font-serif text-amber-400">{data.pulse.activeProjects}</span>
                   <span className="text-[9px] font-mono bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded flex items-center gap-0.5"><ArrowUp size={8} /> 12% WoW</span>
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-2">{locale === 'zh-CN' ? '当前全生命周期在研项目总合' : 'All lifecycle projects active'}</p>
+                <p className="text-[10px] text-zinc-400 mt-2">{locale === 'zh-CN' ? '当前全生命周期在研项目总合' : 'All lifecycle projects active'}</p>
               </div>
 
               <div className="bg-zinc-900/40 border border-zinc-800 rounded p-4 flex flex-col justify-between min-h-[110px] transition-all hover:-translate-y-0.5 hover:border-amber-500">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">{locale === 'zh-CN' ? '季度总收入' : 'Quarterly Revenue'}</span>
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">{locale === 'zh-CN' ? '季度总收入' : 'Quarterly Revenue'}</span>
                 <div className="mt-2">
                   <span className="text-2xl font-bold font-serif text-amber-400">{formatCurrency(data.pulse.quarterRevenue)}</span>
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-2">{locale === 'zh-CN' ? '本季度截止目前的确认交付额度' : 'Deliveries confirmed this quarter'}</p>
+                <p className="text-[10px] text-zinc-400 mt-2">{locale === 'zh-CN' ? '本季度截止目前的确认交付额度' : 'Deliveries confirmed this quarter'}</p>
               </div>
 
               <div className="bg-zinc-900/40 border border-zinc-800 rounded p-4 flex flex-col justify-between min-h-[110px] transition-all hover:-translate-y-0.5 hover:border-amber-500">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">{locale === 'zh-CN' ? '关键风险点' : 'Critical/High Risks'}</span>
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">{locale === 'zh-CN' ? '关键风险点' : 'Critical/High Risks'}</span>
                 <div className="flex justify-between items-baseline mt-2">
                   <span className="text-2xl font-bold font-serif text-rose-500">{data.pulse.riskCount.critical + data.pulse.riskCount.high}</span>
-                  <span className="text-[10px] font-mono text-zinc-500">{locale === 'zh-CN' ? `中/低: ${data.pulse.riskCount.med + data.pulse.riskCount.low} 个` : `Med/Low: ${data.pulse.riskCount.med + data.pulse.riskCount.low}`}</span>
+                  <span className="text-[10px] font-mono text-zinc-400">{locale === 'zh-CN' ? `中/低: ${data.pulse.riskCount.med + data.pulse.riskCount.low} 个` : `Med/Low: ${data.pulse.riskCount.med + data.pulse.riskCount.low}`}</span>
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-2">{locale === 'zh-CN' ? '需要立即介入或审计跟进的项目隐患' : 'Risks requiring manual review'}</p>
+                <p className="text-[10px] text-zinc-400 mt-2">{locale === 'zh-CN' ? '需要立即介入或审计跟进的项目隐患' : 'Risks requiring manual review'}</p>
               </div>
 
               <div className="bg-zinc-900/40 border border-zinc-800 rounded p-4 flex flex-col justify-between min-h-[110px] transition-all hover:-translate-y-0.5 hover:border-amber-500">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">{locale === 'zh-CN' ? 'AI 效率 / 部署频次' : 'AI Velocity / Deploys'}</span>
+                <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">{locale === 'zh-CN' ? 'AI 效率 / 部署频次' : 'AI Velocity / Deploys'}</span>
                 <div className="flex justify-between items-baseline mt-2">
                   <span className="text-xl font-bold font-serif text-amber-400">{data.pulse.deploymentVelocity} 次/天</span>
                   <span className="text-[10px] font-mono text-emerald-400">Uptime: {data.pulse.agentUptime}%</span>
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-2">{locale === 'zh-CN' ? 'DevOps 管道每日吞吐与代理健康状态' : 'Daily pipeline throughput & agent stats'}</p>
+                <p className="text-[10px] text-zinc-400 mt-2">{locale === 'zh-CN' ? 'DevOps 管道每日吞吐与代理健康状态' : 'Daily pipeline throughput & agent stats'}</p>
               </div>
             </div>
           </section>
@@ -190,17 +190,17 @@ export const ExecWorkbench = () => {
                   <div key={item.id} className="p-4 bg-zinc-950/40 border border-zinc-850 rounded-xl space-y-3 hover:border-amber-500/30 transition-all">
                     <div className="flex justify-between items-baseline">
                       <h3 className="text-sm font-semibold font-serif text-zinc-200">{item.name}</h3>
-                      <span className="text-[10px] font-mono text-zinc-500 bg-zinc-900 px-2 py-0.5 rounded">{item.projectCount} {locale === 'zh-CN' ? '个项目' : 'Projects'}</span>
+                      <span className="text-[10px] font-mono text-zinc-400 bg-zinc-900 px-2 py-0.5 rounded">{item.projectCount} {locale === 'zh-CN' ? '个项目' : 'Projects'}</span>
                     </div>
                     <div className="grid grid-cols-2 gap-4 text-xs font-mono">
                       <div>
-                        <div className="text-[10px] text-zinc-500 uppercase">环比 WoW</div>
+                        <div className="text-[10px] text-zinc-400 uppercase">环比 WoW</div>
                         <span className={`font-bold mt-0.5 block ${item.deltaWoW >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                           {item.deltaWoW >= 0 ? '+' : ''}{item.deltaWoW}%
                         </span>
                       </div>
                       <div>
-                        <div className="text-[10px] text-zinc-500 uppercase">组合健康度</div>
+                        <div className="text-[10px] text-zinc-400 uppercase">组合健康度</div>
                         <span className="font-bold text-amber-400 mt-0.5 block">{item.healthScore}</span>
                       </div>
                     </div>
@@ -223,7 +223,7 @@ export const ExecWorkbench = () => {
             >
               <div className="space-y-4 mt-2">
                 {data.riskApprovalQueue.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-12 text-zinc-500 border border-dashed border-zinc-800 rounded-xl">
+                  <div className="flex flex-col items-center justify-center py-12 text-zinc-400 border border-dashed border-zinc-800 rounded-xl">
                     <ShieldCheck className="text-amber-400/50 mb-2" size={32} />
                     <span className="text-xs">{locale === 'zh-CN' ? '当前无待签字的特级风险或变更申请' : 'No pending approvals'}</span>
                   </div>
@@ -239,7 +239,7 @@ export const ExecWorkbench = () => {
                           </span>
                           <span className="text-xs font-semibold text-zinc-300">{item.projectName}</span>
                         </div>
-                        <span className="text-[9px] font-mono text-zinc-500">
+                        <span className="text-[9px] font-mono text-zinc-400">
                           {item.submittedAt.slice(11, 16)} / {item.submittedBy}
                         </span>
                       </div>
@@ -271,7 +271,7 @@ export const ExecWorkbench = () => {
         </div>
       ) : (
         <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="text-zinc-500 font-mono text-xs">No executive data available...</div>
+          <div className="text-zinc-400 font-mono text-xs">No executive data available...</div>
         </div>
       )}
     </div>

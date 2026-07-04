@@ -204,7 +204,7 @@ function AssignRolesDialog({ user, open, onClose }: { user: User | null; open: b
                 {selectedRoleIds.includes(role.id) && <span className="text-white text-[10px]">✓</span>}
               </span>
               <span className="font-medium">{role.roleName}</span>
-              <span className="text-zinc-600 font-mono">{role.roleCode}</span>
+              <span className="text-zinc-400 font-mono">{role.roleCode}</span>
             </button>
           ))}
         </div>
@@ -257,11 +257,11 @@ export function AdminUsers() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-lg font-semibold text-zinc-100">用户管理</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">管理系统用户账号、状态与密码</p>
+          <p className="text-xs text-zinc-400 mt-0.5">管理系统用户账号、状态与密码</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-600" />
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
             <Input
               value={keyword}
               onChange={(e) => { setKeyword(e.target.value); setPage(1) }}
@@ -292,7 +292,7 @@ export function AdminUsers() {
 
       <div className="bg-zinc-900/40 border border-zinc-800 rounded-xl overflow-hidden">
         <table className="w-full text-xs">
-          <thead className="bg-zinc-900/60 text-zinc-500 font-mono">
+          <thead className="bg-zinc-900/60 text-zinc-400 font-mono">
             <tr>
               <th className="text-left py-3 px-4 font-medium">用户名</th>
               <th className="text-left py-3 px-4 font-medium">姓名</th>
@@ -306,9 +306,9 @@ export function AdminUsers() {
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={8} className="text-center py-10 text-zinc-600">加载中...</td></tr>
+              <tr><td colSpan={8} className="text-center py-10 text-zinc-400">加载中...</td></tr>
             ) : list.length === 0 ? (
-              <tr><td colSpan={8} className="text-center py-10 text-zinc-600">暂无用户</td></tr>
+              <tr><td colSpan={8} className="text-center py-10 text-zinc-400">暂无用户</td></tr>
             ) : (
               list.map((u: User) => (
                 <tr key={u.id} className="border-t border-zinc-800/60 hover:bg-zinc-900/40">
@@ -329,12 +329,12 @@ export function AdminUsers() {
                           {role.roleName}
                         </span>
                       ))}
-                      {(!u.roles || u.roles.length === 0) && <span className="text-zinc-600">-</span>}
+                      {(!u.roles || u.roles.length === 0) && <span className="text-zinc-400">-</span>}
                     </div>
                   </td>
                   <td className="py-3 px-4 text-zinc-400">{u.department ?? '-'}</td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${u.status === 'DISABLED' ? 'bg-zinc-800 text-zinc-500' : 'bg-emerald-500/10 text-emerald-400'}`}>
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${u.status === 'DISABLED' ? 'bg-zinc-800 text-zinc-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
                       {u.status === 'DISABLED' ? '已禁用' : '正常'}
                     </span>
                   </td>
@@ -344,7 +344,7 @@ export function AdminUsers() {
                       <button
                         onClick={() => setEditingUser(u)}
                         title="编辑"
-                        className="w-7 h-7 rounded border border-zinc-800 hover:border-indigo-500/40 hover:text-indigo-400 text-zinc-500 inline-flex items-center justify-center transition-colors"
+                        className="w-7 h-7 rounded border border-zinc-800 hover:border-indigo-500/40 hover:text-indigo-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <Edit size={12} />
                       </button>
@@ -353,7 +353,7 @@ export function AdminUsers() {
                       <button
                         onClick={() => setAssigningUser(u)}
                         title="分配角色"
-                        className="w-7 h-7 rounded border border-zinc-800 hover:border-amber-500/40 hover:text-amber-400 text-zinc-500 inline-flex items-center justify-center transition-colors"
+                        className="w-7 h-7 rounded border border-zinc-800 hover:border-amber-500/40 hover:text-amber-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <ShieldCheck size={12} />
                       </button>
@@ -363,7 +363,7 @@ export function AdminUsers() {
                         onClick={() => resetPwdMutation.mutate(u.id)}
                         disabled={resetPwdMutation.isPending}
                         title="重置密码"
-                        className="w-7 h-7 rounded border border-zinc-800 hover:border-amber-500/40 hover:text-amber-400 text-zinc-500 inline-flex items-center justify-center transition-colors"
+                        className="w-7 h-7 rounded border border-zinc-800 hover:border-amber-500/40 hover:text-amber-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <KeyRound size={12} />
                       </button>
@@ -373,7 +373,7 @@ export function AdminUsers() {
                         onClick={() => { if (confirm(`确认删除用户 ${u.username}？`)) deleteMutation.mutate(u.id) }}
                         disabled={deleteMutation.isPending}
                         title="删除"
-                        className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-500 inline-flex items-center justify-center transition-colors"
+                        className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <Trash2 size={12} />
                       </button>
