@@ -76,7 +76,7 @@ export const AIDraftPreviewCard = () => {
           <span className="text-xs font-bold text-zinc-200">
             📋 {t('views.dashboard.aiDraft.paneTitle')}
           </span>
-          <span className="text-[10px] text-zinc-500 mt-0.5">
+          <span className="text-[10px] text-zinc-400 mt-0.5">
             {t('views.dashboard.aiDraft.paneDesc')}
           </span>
         </div>
@@ -110,11 +110,11 @@ export const AIDraftPreviewCard = () => {
                   <div className="flex flex-wrap items-center gap-4 shrink-0">
                     {/* Assignee Input */}
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="text-[10px] text-zinc-500 font-mono">
+                      <span className="text-[10px] text-zinc-400 font-mono">
                         {t('views.dashboard.aiDraft.assignTo')}
                       </span>
                       <div className="relative">
-                        <User className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-500 w-3 h-3" />
+                        <User className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-400 w-3 h-3" />
                         <input
                           type="text"
                           value={task.assignee}
@@ -128,7 +128,7 @@ export const AIDraftPreviewCard = () => {
 
                     {/* Priority Selector */}
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="text-[10px] text-zinc-500 font-mono">
+                      <span className="text-[10px] text-zinc-400 font-mono">
                         {t('views.dashboard.aiDraft.priority')}
                       </span>
                       <select
@@ -156,7 +156,7 @@ export const AIDraftPreviewCard = () => {
                     <button
                       onClick={() => agentStore.deleteDraftTask(task.id)}
                       disabled={isThinking}
-                      className="p-1 text-zinc-600 hover:text-red-400 transition-colors cursor-pointer disabled:opacity-50"
+                      className="p-1 text-zinc-400 hover:text-red-400 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -182,7 +182,7 @@ export const AIDraftPreviewCard = () => {
             {/* Timeline comparison */}
             <div className="flex flex-col sm:flex-row items-center justify-around gap-6 bg-zinc-950/20 border border-zinc-850 p-6 rounded-2xl">
               <div className="w-full sm:max-w-[180px] p-4 bg-zinc-900/40 border border-zinc-800/80 rounded-xl text-center space-y-1.5">
-                <span className="text-[10px] text-zinc-500 font-mono block">
+                <span className="text-[10px] text-zinc-400 font-mono block">
                   📅 {t('views.dashboard.aiDraft.originalTimeline')}
                 </span>
                 <span className="font-mono text-base font-bold text-zinc-400">
@@ -196,7 +196,7 @@ export const AIDraftPreviewCard = () => {
               </div>
 
               <div className={`w-full sm:max-w-[180px] p-4 border rounded-xl text-center space-y-1.5 ${getRiskBadgeClass(agentStore.whatIfResult.riskLevel)}`}>
-                <span className="text-[10px] text-zinc-500 font-mono block">
+                <span className="text-[10px] text-zinc-400 font-mono block">
                   🚀 {t('views.dashboard.aiDraft.aiPredicted')}
                 </span>
                 <span className="font-mono text-base font-bold text-glow">
@@ -230,7 +230,7 @@ export const AIDraftPreviewCard = () => {
             {/* Explanation box */}
             <div className="flex gap-2.5 bg-indigo-500/5 border border-indigo-500/10 p-4 rounded-xl">
               <Info size={16} className="text-indigo-400 shrink-0 mt-0.5" />
-              <p className="text-[11px] text-zinc-500 leading-relaxed">
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
                 {t('views.dashboard.aiDraft.cpmTheory')}
               </p>
             </div>
@@ -247,7 +247,7 @@ export const AIDraftPreviewCard = () => {
                 className={`text-xs py-1.5 px-3 rounded-lg font-medium transition-all duration-300 cursor-pointer disabled:opacity-50 ${
                   !isExecutiveView
                     ? 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-400'
-                    : 'text-zinc-500 hover:text-zinc-300'
+                    : 'text-zinc-400 hover:text-zinc-300'
                 }`}
               >
                 🛠️ {t('views.dashboard.aiDraft.devView')}
@@ -258,7 +258,7 @@ export const AIDraftPreviewCard = () => {
                 className={`text-xs py-1.5 px-3 rounded-lg font-medium transition-all duration-300 cursor-pointer disabled:opacity-50 ${
                   isExecutiveView
                     ? 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-400'
-                    : 'text-zinc-500 hover:text-zinc-300'
+                    : 'text-zinc-400 hover:text-zinc-300'
                 }`}
               >
                 👑 {t('views.dashboard.aiDraft.execView')}
@@ -271,11 +271,11 @@ export const AIDraftPreviewCard = () => {
                   <span className="bg-blue-600/25 border border-blue-500/30 text-blue-400 text-[9px] font-mono font-bold px-1 rounded uppercase">
                     WORD
                   </span>
-                  <span className="text-[10px] font-mono text-zinc-500">
+                  <span className="text-[10px] font-mono text-zinc-400">
                     {t('views.dashboard.aiDraft.weeklyReportDraft')}.md
                   </span>
                 </div>
-                <Terminal className="text-zinc-600" size={12} />
+                <Terminal className="text-zinc-400" size={12} />
               </div>
               <div className="flex-1 p-4 overflow-y-auto text-zinc-300 text-xs leading-relaxed space-y-2 select-text">
                 <div

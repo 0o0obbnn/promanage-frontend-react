@@ -22,7 +22,7 @@ export const ImpactPanel: React.FC<ImpactPanelProps> = ({ impact }) => {
         
         {isStructuredImpactEnabled && (
           <div className="bg-zinc-950/50 border border-zinc-800/50 rounded-lg p-3 mb-3">
-            <span className="text-[10px] text-zinc-500 block mb-1 font-mono">[FEATURE: STRUCTURED_IMPACT ACTIVE]</span>
+            <span className="text-[10px] text-zinc-400 block mb-1 font-mono">[FEATURE: STRUCTURED_IMPACT ACTIVE]</span>
             <div className="text-xs text-zinc-400">
               结构化关联信息（待对接 tb_change_request_impact 关联实体）
             </div>

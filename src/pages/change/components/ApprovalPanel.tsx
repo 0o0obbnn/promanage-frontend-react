@@ -62,7 +62,7 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
         </h3>
 
         {approvals.length === 0 ? (
-          <div className="text-xs text-zinc-500 text-center py-6 bg-zinc-950/10 border border-dashed border-zinc-800 rounded-lg">
+          <div className="text-xs text-zinc-400 text-center py-6 bg-zinc-950/10 border border-dashed border-zinc-800 rounded-lg">
             暂无审批记录
           </div>
         ) : (
@@ -86,7 +86,7 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-1">
                     <span className="text-xs font-semibold text-zinc-200">{approval.approverName}</span>
-                    <span className="text-[10px] text-zinc-500">{formatDateTime(approval.approvedAt || approval.createdAt)}</span>
+                    <span className="text-[10px] text-zinc-400">{formatDateTime(approval.approvedAt || approval.createdAt)}</span>
                   </div>
                   
                   <div className="flex items-center gap-1.5 mb-2">
@@ -132,7 +132,7 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
               className="w-full min-h-[90px] text-sm text-zinc-200 bg-zinc-950/40 border border-zinc-800 focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/50 rounded-lg p-3 outline-none transition-all resize-none placeholder-zinc-600 font-sans"
             />
             <div className="flex items-center justify-end gap-3">
-              <Can permission="change:approve" fallback={<span className="text-xs text-zinc-600">无审批权限</span>}>
+              <Can permission="change:approve" fallback={<span className="text-xs text-zinc-400">无审批权限</span>}>
                 <Button
                   id="btn-reject-confirm"
                   variant="outline"

@@ -365,7 +365,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                           className={`flex items-center gap-1.5 px-3 py-1 text-xs rounded-lg transition-all ${
                             stepExec.status === 'PASSED'
                               ? 'bg-emerald-950/40 border border-emerald-900/60 text-emerald-300'
-                              : 'text-zinc-500 hover:text-zinc-300'
+                              : 'text-zinc-400 hover:text-zinc-300'
                           }`}
                         >
                           <CheckCircle className="w-3.5 h-3.5" />
@@ -379,7 +379,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                           className={`flex items-center gap-1.5 px-3 py-1 text-xs rounded-lg transition-all ${
                             stepExec.status === 'FAILED'
                               ? 'bg-rose-950/40 border border-rose-900/60 text-rose-300 font-bold'
-                              : 'text-zinc-500 hover:text-zinc-300'
+                              : 'text-zinc-400 hover:text-zinc-300'
                           }`}
                         >
                           <XCircle className="w-3.5 h-3.5" />
@@ -393,7 +393,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                           className={`flex items-center gap-1.5 px-3 py-1 text-xs rounded-lg transition-all ${
                             stepExec.status === 'BLOCKED'
                               ? 'bg-amber-950/40 border border-amber-900/60 text-amber-300'
-                              : 'text-zinc-500 hover:text-zinc-300'
+                              : 'text-zinc-400 hover:text-zinc-300'
                           }`}
                         >
                           <AlertCircle className="w-3.5 h-3.5" />
@@ -404,11 +404,11 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                       <div className="bg-zinc-900/40 p-2.5 border border-zinc-850 rounded-lg">
-                        <span className="text-[10px] font-semibold text-zinc-500 uppercase block mb-1">预期结果</span>
+                        <span className="text-[10px] font-semibold text-zinc-400 uppercase block mb-1">预期结果</span>
                         <p className="text-xs text-zinc-400">{step.expectedResult}</p>
                       </div>
                       <div>
-                        <span className="text-[10px] font-semibold text-zinc-500 uppercase block mb-1">实际输出</span>
+                        <span className="text-[10px] font-semibold text-zinc-400 uppercase block mb-1">实际输出</span>
                         <input
                           type="text"
                           placeholder="请输入该步骤的实际结果（可不填）"
@@ -457,9 +457,9 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
               onPaste={(e) => handlePaste(e, handleAddGlobalScreenshot)}
               className="w-full min-h-[120px] bg-zinc-900/40 border border-dashed border-zinc-800 hover:border-zinc-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg flex flex-col items-center justify-center cursor-pointer p-4 outline-none transition-all"
             >
-              <div className="text-center space-y-1 text-zinc-500">
+              <div className="text-center space-y-1 text-zinc-400">
                 <p className="text-sm font-semibold">点击此区域后直接 Ctrl+V / Cmd+V 粘贴截图</p>
-                <p className="text-xs text-zinc-600">图片将自动上传并在上方缩略图展示，支持多张粘贴</p>
+                <p className="text-xs text-zinc-400">图片将自动上传并在上方缩略图展示，支持多张粘贴</p>
               </div>
             </div>
           </div>
@@ -583,7 +583,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                 className="max-w-full max-h-full object-contain"
               />
             </div>
-            <div className="text-center py-2 text-xs text-zinc-500">
+            <div className="text-center py-2 text-xs text-zinc-400">
               按 ESC 键或点击背景任意位置关闭
             </div>
           </div>

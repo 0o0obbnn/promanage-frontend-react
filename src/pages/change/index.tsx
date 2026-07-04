@@ -86,7 +86,7 @@ export const ProjectChangeList = () => {
           <span className="text-xs font-semibold text-zinc-400">总申请量</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-zinc-100">{statistics?.total ?? 0}</span>
-            <span className="text-[10px] text-zinc-500">笔变更</span>
+            <span className="text-[10px] text-zinc-400">笔变更</span>
           </div>
         </div>
 
@@ -94,7 +94,7 @@ export const ProjectChangeList = () => {
           <span className="text-xs font-semibold text-zinc-400">评审与待审批</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-indigo-400">{(statistics?.submitted ?? 0) + (statistics?.underReview ?? 0)}</span>
-            <span className="text-[10px] text-zinc-500">待处理</span>
+            <span className="text-[10px] text-zinc-400">待处理</span>
           </div>
         </div>
 
@@ -102,7 +102,7 @@ export const ProjectChangeList = () => {
           <span className="text-xs font-semibold text-zinc-400">实施中</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-cyan-400">{statistics?.implementing ?? 0}</span>
-            <span className="text-[10px] text-zinc-500">实施中</span>
+            <span className="text-[10px] text-zinc-400">实施中</span>
           </div>
         </div>
 
@@ -110,7 +110,7 @@ export const ProjectChangeList = () => {
           <span className="text-xs font-semibold text-zinc-400">已闭环</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-emerald-400">{statistics?.implemented ?? 0}</span>
-            <span className="text-[10px] text-zinc-500">已实施</span>
+            <span className="text-[10px] text-zinc-400">已实施</span>
           </div>
         </div>
       </div>
@@ -119,7 +119,7 @@ export const ProjectChangeList = () => {
       <div className="flex flex-wrap items-center justify-between gap-4 bg-zinc-900/20 border border-zinc-850 p-4 rounded-xl">
         <div className="flex flex-wrap items-center gap-4 flex-1">
           <div className="relative w-full md:w-64">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
             <Input
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
@@ -129,7 +129,7 @@ export const ProjectChangeList = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-500">状态</span>
+            <span className="text-xs text-zinc-400">状态</span>
             <select
               value={selectedStatus}
               onChange={(e) => {
@@ -154,7 +154,7 @@ export const ProjectChangeList = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-500">项目</span>
+            <span className="text-xs text-zinc-400">项目</span>
             <select
               value={selectedProjectId}
               onChange={(e) => {
@@ -192,7 +192,7 @@ export const ProjectChangeList = () => {
         <div className="flex flex-col items-center justify-center py-20 bg-zinc-900/10 border border-dashed border-zinc-800 rounded-xl">
           <GitPullRequest size={48} className="text-zinc-650 mb-4 animate-pulse" />
           <h3 className="text-sm font-semibold text-zinc-350 mb-1">暂无变更请求</h3>
-          <p className="text-xs text-zinc-500 mb-6 max-w-sm text-center leading-relaxed">
+          <p className="text-xs text-zinc-400 mb-6 max-w-sm text-center leading-relaxed">
             没有找到与过滤条件相匹配的变更申请，点击下方按钮发起您的第一个变更申请。
           </p>
           <Can permission="change:create" fallback={null}>
@@ -223,7 +223,7 @@ export const ProjectChangeList = () => {
                 <div>
                   <div className="flex justify-between items-start gap-3 mb-3">
                     <div className="flex flex-col gap-1">
-                      <span className="text-[9px] font-semibold tracking-wider font-mono text-zinc-500 select-none uppercase">
+                      <span className="text-[9px] font-semibold tracking-wider font-mono text-zinc-400 select-none uppercase">
                         {getPriorityLabel(change.priority)}
                       </span>
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded border bg-zinc-800/40 border-zinc-700 text-zinc-400 uppercase tracking-wider w-fit select-none">

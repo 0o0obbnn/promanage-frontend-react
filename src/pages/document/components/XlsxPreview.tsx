@@ -85,7 +85,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
   const sheet = workbook.Sheets[activeSheetName]
   if (!sheet) {
     return (
-      <div className="p-6 text-center text-xs text-zinc-500 border border-zinc-800 rounded-lg bg-zinc-950/20">
+      <div className="p-6 text-center text-xs text-zinc-400 border border-zinc-800 rounded-lg bg-zinc-950/20">
         工作表为空
       </div>
     )
@@ -194,16 +194,16 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
       {/* Excel Toolbar & Formula Bar */}
       <div className="flex flex-col border-b border-zinc-850 bg-zinc-900/40 text-xs text-zinc-400 font-sans">
         <div className="flex items-center gap-2 px-3 py-2 border-b border-zinc-850">
-          <Grid size={14} className="text-zinc-500" />
+          <Grid size={14} className="text-zinc-400" />
           <span className="font-semibold text-zinc-300">在线表格修改面板</span>
-          <span className="text-[10px] text-zinc-500">(双击单元格或在输入框中直接编辑)</span>
+          <span className="text-[10px] text-zinc-400">(双击单元格或在输入框中直接编辑)</span>
         </div>
         {/* Formula bar input */}
         <div className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-950/40 text-xs font-mono border-b border-zinc-850">
           <div className="w-16 bg-zinc-850 text-zinc-300 text-center py-0.5 rounded border border-zinc-800 text-[10px] select-none font-semibold truncate">
             {activeCell ? `${getColLabel(activeCell.col)}${activeCell.row + 1}` : '无选中'}
           </div>
-          <span className="text-zinc-600 font-semibold select-none">fx</span>
+          <span className="text-zinc-400 font-semibold select-none">fx</span>
           <input
             type="text"
             disabled={!activeCell}
@@ -220,7 +220,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
         <table className="border-collapse table-fixed w-full min-w-[600px] text-xs font-mono text-zinc-300">
           <thead>
             <tr className="bg-zinc-900/80 sticky top-0 z-20 border-b border-zinc-800">
-              <th className="w-10 bg-zinc-900 border-r border-zinc-800 text-center font-normal text-zinc-500 select-none py-1">
+              <th className="w-10 bg-zinc-900 border-r border-zinc-800 text-center font-normal text-zinc-400 select-none py-1">
                 #
               </th>
               {cols.map((c) => (
@@ -236,7 +236,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
           <tbody>
             {rows.map((r) => (
               <tr key={r} className="border-b border-zinc-850 hover:bg-zinc-900/10">
-                <td className="bg-zinc-900/80 sticky left-0 z-10 border-r border-zinc-800 text-center text-zinc-500 select-none py-1">
+                <td className="bg-zinc-900/80 sticky left-0 z-10 border-r border-zinc-800 text-center text-zinc-400 select-none py-1">
                   {r + 1}
                 </td>
                 {cols.map((c) => {
@@ -301,7 +301,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
                   'px-2.5 py-1 rounded transition-colors',
                   isActive
                     ? 'bg-zinc-800 text-zinc-100 font-semibold border border-zinc-700'
-                    : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-850'
+                    : 'text-zinc-400 hover:text-zinc-300 hover:bg-zinc-850'
                 )}
               >
                 {name}

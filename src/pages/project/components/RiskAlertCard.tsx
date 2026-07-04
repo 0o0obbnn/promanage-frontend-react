@@ -35,15 +35,15 @@ export const RiskAlertCard: React.FC<RiskAlertCardProps> = ({ riskProject }) => 
         {/* Metrics */}
         <div className="grid grid-cols-3 gap-6 py-3 border-y border-zinc-800/80">
           <div className="flex flex-col gap-1">
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider">HEALTH_INDEX</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">HEALTH_INDEX</span>
             <span className="text-lg font-bold font-mono text-pink-400 tabular-nums">62%</span>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider">PROGRESS</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">PROGRESS</span>
             <span className="text-lg font-bold font-mono text-zinc-100 tabular-nums">89%</span>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-[9px] font-mono text-zinc-500 tracking-wider">BUDGET_BURN</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">BUDGET_BURN</span>
             <span className="text-lg font-bold font-mono text-amber-500 tabular-nums">94%</span>
           </div>
         </div>
@@ -73,7 +73,7 @@ export const RiskAlertCard: React.FC<RiskAlertCardProps> = ({ riskProject }) => 
       {/* Right Panel: Burndown Chart */}
       <div className="w-full lg:w-[240px] border-t lg:border-t-0 lg:border-l border-zinc-850 pt-4 lg:pt-0 lg:pl-6 flex flex-col justify-between gap-4">
         <div>
-          <span className="text-[9px] font-mono text-zinc-500 tracking-wider uppercase block mb-3">
+          <span className="text-[9px] font-mono text-zinc-400 tracking-wider uppercase block mb-3">
             Burndown Velocity
           </span>
           <div className="flex items-end gap-1.5 h-24">
@@ -90,7 +90,7 @@ export const RiskAlertCard: React.FC<RiskAlertCardProps> = ({ riskProject }) => 
               />
             ))}
           </div>
-          <div className="flex justify-between mt-1 text-[9px] font-mono text-zinc-500">
+          <div className="flex justify-between mt-1 text-[9px] font-mono text-zinc-400">
             <span>W12</span>
             <span>W18</span>
           </div>

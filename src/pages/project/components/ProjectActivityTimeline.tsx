@@ -27,7 +27,7 @@ export const ProjectActivityTimeline: React.FC<ProjectActivityTimelineProps> = (
       case 'task_complete':
         return <CheckCircle size={13} className="text-green-400" />
       default:
-        return <Clock size={13} className="text-zinc-500" />
+        return <Clock size={13} className="text-zinc-400" />
     }
   }
 
@@ -79,7 +79,7 @@ export const ProjectActivityTimeline: React.FC<ProjectActivityTimelineProps> = (
     return (
       <div className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-5 flex flex-col items-center justify-center min-h-[160px]">
         <div className="w-6 h-6 border-2 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
-        <p className="text-xs text-zinc-500 font-mono mt-3">活动加载中...</p>
+        <p className="text-xs text-zinc-400 font-mono mt-3">活动加载中...</p>
       </div>
     )
   }
@@ -95,7 +95,7 @@ export const ProjectActivityTimeline: React.FC<ProjectActivityTimelineProps> = (
 
       {activities.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-zinc-500 text-xs font-mono">暂无活动记录</p>
+          <p className="text-zinc-400 text-xs font-mono">暂无活动记录</p>
         </div>
       ) : (
         <div className="flex flex-col gap-6 relative pl-3.5 border-l border-zinc-850/80 ml-2 py-1.5">
@@ -124,7 +124,7 @@ export const ProjectActivityTimeline: React.FC<ProjectActivityTimelineProps> = (
                       {act.userName || act.username}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono text-zinc-500 tracking-wider">
+                  <span className="text-[10px] font-mono text-zinc-400 tracking-wider">
                     {formatTime(act.createdAt)}
                   </span>
                 </div>

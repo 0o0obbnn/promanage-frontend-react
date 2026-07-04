@@ -44,7 +44,7 @@ export function SettingsPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
         <h1 className="text-lg font-semibold text-zinc-100">设置</h1>
-        <p className="text-xs text-zinc-500 mt-0.5">管理个人资料与通知偏好</p>
+        <p className="text-xs text-zinc-400 mt-0.5">管理个人资料与通知偏好</p>
       </div>
 
       {/* 个人资料 */}
@@ -53,7 +53,7 @@ export function SettingsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs text-zinc-400">用户名</Label>
-            <Input value={me?.username ?? ''} disabled className="bg-zinc-950 border-zinc-800 text-xs text-zinc-500" />
+            <Input value={me?.username ?? ''} disabled className="bg-zinc-950 border-zinc-800 text-xs text-zinc-400" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-zinc-400">姓名</Label>
@@ -88,7 +88,7 @@ export function SettingsPage() {
             <div key={item.key} className="flex items-center justify-between py-2 border-b border-zinc-800/60 last:border-0">
               <div>
                 <div className="text-xs text-zinc-200">{item.label}</div>
-                <div className="text-[10px] text-zinc-600 mt-0.5">{item.desc}</div>
+                <div className="text-[10px] text-zinc-400 mt-0.5">{item.desc}</div>
               </div>
               <button
                 onClick={() => updateSettings.mutate({ [item.key]: !notifSettings?.[item.key] })}

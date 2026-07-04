@@ -21,7 +21,7 @@ export const AdminWorkbench = () => {
     <section className="space-y-6" aria-label="系统管理员工作台">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
             SYSTEM ADMIN
           </p>
           <h1 className="mt-2 text-2xl font-semibold tracking-wide text-zinc-100">
@@ -54,7 +54,7 @@ export const AdminWorkbench = () => {
             {governanceQueue.map((item) => (
               <div key={item.title} className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-3">
                 <span className="text-sm font-medium text-zinc-200">{item.title}</span>
-                <span className="font-mono text-xs text-zinc-500">{item.meta}</span>
+                <span className="font-mono text-xs text-zinc-400">{item.meta}</span>
               </div>
             ))}
           </div>
@@ -64,7 +64,7 @@ export const AdminWorkbench = () => {
           <div className="space-y-3">
             {systemSignals.map((signal) => (
               <div key={signal.label} className="flex items-center justify-between border-b border-zinc-800/70 pb-3 last:border-b-0 last:pb-0">
-                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-500">{signal.label}</span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-400">{signal.label}</span>
                 <span className={`text-sm font-semibold ${signal.tone}`}>{signal.value}</span>
               </div>
             ))}

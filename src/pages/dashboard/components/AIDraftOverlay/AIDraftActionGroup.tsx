@@ -67,10 +67,10 @@ export const AIDraftActionGroup = () => {
         <button
           onClick={handleApply}
           disabled={isThinking}
-          className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 py-2 px-5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:from-zinc-900 disabled:to-zinc-900 text-white disabled:text-zinc-600 border border-indigo-500/20 disabled:border-zinc-850/80 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 transition-all font-semibold text-xs cursor-pointer disabled:cursor-not-allowed text-glow"
+          className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 py-2 px-5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:from-zinc-900 disabled:to-zinc-900 text-white disabled:text-zinc-400 border border-indigo-500/20 disabled:border-zinc-850/80 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 transition-all font-semibold text-xs cursor-pointer disabled:cursor-not-allowed text-glow"
         >
           {isThinking ? (
-            <Loader2 size={13} className="animate-spin text-zinc-500" />
+            <Loader2 size={13} className="animate-spin text-zinc-400" />
           ) : (
             <Check size={13} />
           )}

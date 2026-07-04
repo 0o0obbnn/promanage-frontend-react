@@ -70,7 +70,7 @@ export const TaskWorkspace: React.FC = () => {
     <div className="p-6 space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-zinc-100">我的工作任务</h2>
-        <p className="text-xs text-zinc-500 mt-1">处理在全部项目下指派给您的研发任务</p>
+        <p className="text-xs text-zinc-400 mt-1">处理在全部项目下指派给您的研发任务</p>
       </div>
 
       <TaskFilterBar

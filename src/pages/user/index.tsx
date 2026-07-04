@@ -45,8 +45,8 @@ export function UserProfilePage() {
 
   const Field = ({ icon: Icon, label, value, editing: e, onChange }: { icon: typeof Mail; label: string; value: string; editing?: boolean; onChange?: (v: string) => void }) => (
     <div className="flex items-center gap-3 py-2.5 border-b border-zinc-800/60 last:border-0">
-      <Icon size={14} className="text-zinc-500 shrink-0" />
-      <span className="text-xs text-zinc-500 w-20 shrink-0">{label}</span>
+      <Icon size={14} className="text-zinc-400 shrink-0" />
+      <span className="text-xs text-zinc-400 w-20 shrink-0">{label}</span>
       {e && onChange ? (
         <Input value={value} onChange={(e2) => onChange(e2.target.value)} className="flex-1 h-7 bg-zinc-950 border-zinc-800 text-xs" />
       ) : (
@@ -60,7 +60,7 @@ export function UserProfilePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-lg font-semibold text-zinc-100">用户信息</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">查看与编辑个人资料</p>
+          <p className="text-xs text-zinc-400 mt-0.5">查看与编辑个人资料</p>
         </div>
         {!editing ? (
           <Button onClick={() => setEditing(true)} variant="outline" className="border-zinc-800 text-zinc-300 text-xs h-8">编辑</Button>
@@ -79,7 +79,7 @@ export function UserProfilePage() {
           </div>
           <div>
             <div className="text-sm font-medium text-zinc-100">{me?.username ?? '-'}</div>
-            <div className="text-xs text-zinc-500">{me?.realName || '未设置姓名'}</div>
+            <div className="text-xs text-zinc-400">{me?.realName || '未设置姓名'}</div>
           </div>
         </div>
         <div className="mt-2">

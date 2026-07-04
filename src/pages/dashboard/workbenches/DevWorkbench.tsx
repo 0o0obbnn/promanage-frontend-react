@@ -135,7 +135,7 @@ export const DevWorkbench = () => {
           </h2>
         </div>
         {!loading && devData && (
-          <div className="flex items-center gap-4 text-xs font-mono text-zinc-500 select-none">
+          <div className="flex items-center gap-4 text-xs font-mono text-zinc-400 select-none">
             <div>
               ACTIVE AGENTS:{' '}
               <span className="text-cyan-400 font-bold ml-1">
@@ -216,7 +216,7 @@ export const DevWorkbench = () => {
                     <div className="lg:col-span-7 space-y-6">
                       {/* Critical Defects */}
                       <div className="space-y-3">
-                        <div className="text-[10px] font-mono text-zinc-500 border-b border-zinc-800/60 pb-1.5 uppercase tracking-wider">
+                        <div className="text-[10px] font-mono text-zinc-400 border-b border-zinc-800/60 pb-1.5 uppercase tracking-wider">
                           // CRITICAL DEFECT QUEUE · {locale === 'zh-CN' ? '严重缺陷队列' : 'CRITICAL DEFECTS'}
                         </div>
                         <div className="space-y-2.5">
@@ -251,13 +251,13 @@ export const DevWorkbench = () => {
 
                       {/* My Tasks */}
                       <div className="space-y-3">
-                        <div className="text-[10px] font-mono text-zinc-500 border-b border-zinc-800/60 pb-1.5 uppercase tracking-wider">
+                        <div className="text-[10px] font-mono text-zinc-400 border-b border-zinc-800/60 pb-1.5 uppercase tracking-wider">
                           // MY TASKS · {locale === 'zh-CN' ? '我的工单列表' : 'MY TASKS'}
                         </div>
                         <div className="space-y-2">
                           {devData.myTasks.map((task) => (
                             <div key={task.id} className="flex items-center justify-between p-2.5 bg-zinc-950/20 border-l-2 border-l-cyan-500 border border-zinc-850/40 rounded-r-lg text-xs font-mono">
-                              <span className="text-zinc-500">SPRINT-{task.sprintId}</span>
+                              <span className="text-zinc-400">SPRINT-{task.sprintId}</span>
                               <span className="text-zinc-300 flex-1 truncate ml-4 text-left">{task.title}</span>
                               <span className={`font-bold shrink-0 ml-4 ${task.priority === 'HIGH' ? 'text-rose-400' : 'text-cyan-400'}`}>{task.priority}</span>
                             </div>
@@ -269,7 +269,7 @@ export const DevWorkbench = () => {
                     {/* Right Pipelines & logs */}
                     <div className="lg:col-span-5 space-y-6">
                       <div className="space-y-3">
-                        <div className="text-[10px] font-mono text-zinc-500 border-b border-zinc-800/60 pb-1.5 uppercase tracking-wider">
+                        <div className="text-[10px] font-mono text-zinc-400 border-b border-zinc-800/60 pb-1.5 uppercase tracking-wider">
                           // CI_CD PIPELINE · {locale === 'zh-CN' ? '编译与测试流水线' : 'BUILD PIPELINE'}
                         </div>
                         <div className="space-y-2.5">
@@ -277,7 +277,7 @@ export const DevWorkbench = () => {
                             <div key={stage.stage} className="flex items-center justify-between p-2.5 bg-zinc-950/20 border border-zinc-850/60 rounded-xl text-xs font-mono">
                               <div className="flex items-center gap-2">
                                 <span className="text-zinc-200">{stage.stage.toUpperCase()}</span>
-                                {stage.durationMs && <span className="text-[10px] text-zinc-500">{(stage.durationMs / 1000).toFixed(1)}s</span>}
+                                {stage.durationMs && <span className="text-[10px] text-zinc-400">{(stage.durationMs / 1000).toFixed(1)}s</span>}
                               </div>
                               <div className="flex items-center gap-1.5 font-semibold">
                                 {stage.status === 'success' && (
@@ -287,7 +287,7 @@ export const DevWorkbench = () => {
                                   <span className="flex items-center gap-1 text-cyan-400"><Loader2 size={12} className="animate-spin" /> RUNNING</span>
                                 )}
                                 {stage.status === 'pending' && (
-                                  <span className="flex items-center gap-1 text-zinc-500"><Clock size={12} /> PENDING</span>
+                                  <span className="flex items-center gap-1 text-zinc-400"><Clock size={12} /> PENDING</span>
                                 )}
                                 {stage.status === 'failure' && (
                                   <span className="flex items-center gap-1 text-rose-400"><XCircle size={12} /> FAILURE</span>
@@ -299,7 +299,7 @@ export const DevWorkbench = () => {
                       </div>
 
                       {/* Terminal logs simulation */}
-                      <div className="bg-zinc-950/60 border border-zinc-850 p-4 rounded-xl font-mono text-[10px] text-zinc-500 leading-relaxed max-h-[120px] overflow-y-auto space-y-1 select-text">
+                      <div className="bg-zinc-950/60 border border-zinc-850 p-4 rounded-xl font-mono text-[10px] text-zinc-400 leading-relaxed max-h-[120px] overflow-y-auto space-y-1 select-text">
                         <div className="text-cyan-400/80">[SYSTEM] Establish connection to core database ... OK</div>
                         <div>[AUTO_HEAL] Monitoring current files for any white-screen crashes ... ACTIVE</div>
                         <div className="text-emerald-500/80">[INTEGRITY] Unit testing 100% covered. A11y Contrast standards passed.</div>
@@ -313,7 +313,7 @@ export const DevWorkbench = () => {
         </div>
       ) : (
         <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="text-zinc-500 font-mono text-xs">No dashboard data available...</div>
+          <div className="text-zinc-400 font-mono text-xs">No dashboard data available...</div>
         </div>
       )}
       {aiDraftEnabled && (

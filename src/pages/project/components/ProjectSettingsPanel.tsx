@@ -226,7 +226,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
               onChange={(e) => handleNameChange(e.target.value)}
               disabled={isDisabled}
               placeholder="请输入项目名称"
-              className="bg-zinc-950/40 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus-visible:ring-indigo-500"
+              className="bg-zinc-950/40 border-zinc-800 text-zinc-100 placeholder:text-zinc-400 focus-visible:ring-indigo-500"
               maxLength={100}
               required
             />
@@ -243,7 +243,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
               readOnly
               className="bg-zinc-950/20 border-zinc-850 text-zinc-400 font-mono"
             />
-            <p className="text-xs text-zinc-500">创建后不可修改</p>
+            <p className="text-xs text-zinc-400">创建后不可修改</p>
           </div>
 
           {/* Project Description */}
@@ -257,7 +257,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
               placeholder="请输入项目描述"
               rows={4}
               maxLength={500}
-              className="w-full rounded-md border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-zinc-500 resize-none transition-colors"
+              className="w-full rounded-md border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-zinc-400 resize-none transition-colors"
             />
             {errors.description && <p className="text-xs text-red-500 font-mono mt-1">{errors.description}</p>}
           </div>
@@ -311,7 +311,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="startDate" className="text-zinc-300 flex items-center gap-1.5">
-                <Calendar size={14} className="text-zinc-500" />
+                <Calendar size={14} className="text-zinc-400" />
                 <span>计划开始日期</span>
               </Label>
               <Input
@@ -326,7 +326,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
 
             <div className="space-y-1.5">
               <Label htmlFor="endDate" className="text-zinc-300 flex items-center gap-1.5">
-                <Calendar size={14} className="text-zinc-500" />
+                <Calendar size={14} className="text-zinc-400" />
                 <span>计划结束日期</span>
               </Label>
               <Input
@@ -388,16 +388,16 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
         {/* Info Card */}
         <div className="bg-zinc-900/30 backdrop-blur-md border border-zinc-800/60 rounded-xl p-6 shadow-xl shadow-black/20 space-y-4">
           <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
-            <User size={16} className="text-zinc-500" />
+            <User size={16} className="text-zinc-400" />
             <span>项目所有权与元数据</span>
           </h3>
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between py-2 border-b border-zinc-850">
-              <span className="text-xs text-zinc-500">项目所有者</span>
+              <span className="text-xs text-zinc-400">项目所有者</span>
               <span className="text-sm font-medium text-zinc-200">{project.ownerName || '未分配'}</span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-zinc-850">
-              <span className="text-xs text-zinc-500">创建时间</span>
+              <span className="text-xs text-zinc-400">创建时间</span>
               <span className="text-sm font-mono text-zinc-300">{formatDateTime(project.createdAt)}</span>
             </div>
           </div>

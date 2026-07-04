@@ -15,6 +15,8 @@ import { AuthImage } from '@/components/common/AuthImage'
 import { useProjects } from '@/hooks/useProject'
 import { useBugs, useCreateBug, useUpdateBugStatus } from '@/hooks/useTest'
 import { useProjectMembers } from '@/hooks/useProject'
+import { useAuthStore } from '@/stores/useAuthStore'
+import { can } from '@/lib/permissions'
 import { Bug, BugSeverity, BugStatus, TestCasePriority, BugFormData } from '@/types/test'
 import { uploadDocument } from '@/api/modules/document'
 import { Button } from '@/components/ui/button'
@@ -195,6 +197,12 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
   const createBugMutation = useCreateBug(Number(activeProjectId))
   const updateBugStatusMutation = useUpdateBugStatus(0, Number(activeProjectId))
 
+  // Permission: 拖拽改状态为写操作,无 bug:update 时禁用拖拽(对齐 TaskKanbanView)
+  const permissions = useAuthStore((s) => s.permissions)
+  const userInfo = useAuthStore((s) => s.userInfo)
+  const roleCodes = (userInfo?.roles ?? []).map((r) => r.roleCode)
+  const canUpdateBug = can(permissions, ['bug:update'], true, roleCodes)
+
   // Drag and drop state
   const [draggedBugId, setDraggedBugId] = useState<number | null>(null)
   const [dragOverCol, setDragOverCol] = useState<string | null>(null)
@@ -204,7 +212,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
     { id: 'OPEN', label: '待处理 (Open)', bg: 'bg-zinc-900/40 border-zinc-800/80', text: 'text-zinc-400' },
     { id: 'IN_PROGRESS', label: '修复中 (In Progress)', bg: 'bg-indigo-950/10 border-indigo-900/20', text: 'text-indigo-400' },
     { id: 'RESOLVED', label: '已解决 (Resolved)', bg: 'bg-emerald-950/10 border-emerald-900/20', text: 'text-emerald-400' },
-    { id: 'CLOSED', label: '已关闭 (Closed)', bg: 'bg-zinc-950/40 border-zinc-900/40', text: 'text-zinc-600' }
+    { id: 'CLOSED', label: '已关闭 (Closed)', bg: 'bg-zinc-950/40 border-zinc-900/40', text: 'text-zinc-400' }
   ]
 
   // Group bugs by column
@@ -234,12 +242,14 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
   }
 
   const handleDragOver = (e: React.DragEvent, colId: string) => {
+    if (!canUpdateBug) return
     e.preventDefault()
     setDragOverCol(colId)
   }
 
   const handleDrop = async (e: React.DragEvent, colId: string) => {
     e.preventDefault()
+    if (!canUpdateBug) return
     setDragOverCol(null)
     const bugId = Number(e.dataTransfer.getData('text/plain') || draggedBugId)
     if (!bugId) return
@@ -357,7 +367,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       case TestCasePriority.MEDIUM:
         return 'text-blue-400 bg-blue-950/20'
       case TestCasePriority.LOW:
-        return 'text-zinc-500 bg-zinc-900/40'
+        return 'text-zinc-400 bg-zinc-900/40'
     }
   }
 
@@ -380,7 +390,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-zinc-500 font-semibold whitespace-nowrap">当前项目:</span>
+            <span className="text-xs text-zinc-400 font-semibold whitespace-nowrap">当前项目:</span>
             <select
               value={selectedProjectId}
               onChange={(e) => setSelectedProjectId(e.target.value ? Number(e.target.value) : '')}
@@ -400,7 +410,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3 flex-1 max-w-lg">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-2.5" />
             <Input
               placeholder="搜索 Bug 标题或 ID..."
               value={searchKeyword}
@@ -463,7 +473,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       {showFilters && (
         <div className="bg-zinc-900/35 border border-zinc-800/80 p-4 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-4 animate-in slide-in-from-top-2 duration-200">
           <div>
-            <Label className="text-xs text-zinc-500">严重程度 (Severity)</Label>
+            <Label className="text-xs text-zinc-400">严重程度 (Severity)</Label>
             <select
               value={filterSeverity}
               onChange={(e) => setFilterSeverity(FILTER_SEVERITY_MAP[e.target.value] ?? 'ALL')}
@@ -479,7 +489,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
           </div>
 
           <div>
-            <Label className="text-xs text-zinc-500">优先级 (Priority)</Label>
+            <Label className="text-xs text-zinc-400">优先级 (Priority)</Label>
             <select
               value={filterPriority}
               onChange={(e) => setFilterPriority(FILTER_PRIORITY_MAP[e.target.value] ?? 'ALL')}
@@ -499,9 +509,9 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       {view === 'list' ? (
         <div className="bg-zinc-900/20 border border-zinc-850 rounded-xl overflow-hidden shadow-xl animate-in fade-in duration-200">
           {isBugsLoading ? (
-            <p className="text-center text-zinc-500 text-sm py-12">正在加载缺陷列表...</p>
+            <p className="text-center text-zinc-400 text-sm py-12">正在加载缺陷列表...</p>
           ) : bugs.length === 0 ? (
-            <div className="text-center py-16 text-zinc-500">
+            <div className="text-center py-16 text-zinc-400">
               <Sparkles className="w-10 h-10 mx-auto mb-3 text-zinc-700" />
               <p className="text-sm">暂无缺陷记录，开始报告一个吧！</p>
             </div>
@@ -509,7 +519,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-zinc-850 bg-zinc-900/40 text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                  <tr className="border-b border-zinc-850 bg-zinc-900/40 text-xs font-semibold text-zinc-400 uppercase tracking-wider">
                     <th className="py-4 px-4 w-24">ID</th>
                     <th className="py-4 px-3">缺陷标题</th>
                     <th className="py-4 px-3 w-32">严重程度</th>
@@ -526,7 +536,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                       onClick={() => navigate(`/test/bugs/${bug.id}`)}
                       className="hover:bg-zinc-900/30 cursor-pointer transition-colors duration-150"
                     >
-                      <td className="py-3.5 px-4 font-mono text-xs text-zinc-500">
+                      <td className="py-3.5 px-4 font-mono text-xs text-zinc-400">
                         #BUG-{bug.id}
                       </td>
                       <td className="py-3.5 px-3 font-bold text-zinc-200">
@@ -546,7 +556,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                         <span className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold ${
                           bug.status === BugStatus.RESOLVED ? 'text-emerald-400 bg-emerald-950/30' :
                           bug.status === BugStatus.IN_PROGRESS ? 'text-indigo-400 bg-indigo-950/30' :
-                          bug.status === BugStatus.CLOSED ? 'text-zinc-500 bg-zinc-900' :
+                          bug.status === BugStatus.CLOSED ? 'text-zinc-400 bg-zinc-900' :
                           'text-rose-400 bg-rose-950/30'
                         }`}>
                           {bug.status === BugStatus.REOPENED ? 'REOPENED' : bug.status}
@@ -554,11 +564,11 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                       </td>
                       <td className="py-3.5 px-3 text-zinc-400">
                         <span className="flex items-center gap-1">
-                          <User className="w-3.5 h-3.5 text-zinc-500" />
+                          <User className="w-3.5 h-3.5 text-zinc-400" />
                           {bug.assignee?.name ?? '未指派'}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-zinc-500 font-mono">
+                      <td className="py-3.5 px-4 text-xs text-zinc-400 font-mono">
                         {bug.createdAt ? new Date(bug.createdAt).toLocaleString() : '-'}
                       </td>
                     </tr>
@@ -597,7 +607,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                 {/* Column scrollable content */}
                 <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                   {isBugsLoading ? (
-                    <p className="text-center text-xs text-zinc-600 py-4">载入中...</p>
+                    <p className="text-center text-xs text-zinc-400 py-4">载入中...</p>
                   ) : columnBugs.length === 0 ? (
                     <div className="text-center py-8 text-zinc-700 text-xs border border-dashed border-zinc-800/40 rounded-lg">
                       拖入卡片放置此处
@@ -606,13 +616,13 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                     columnBugs.map((bug) => (
                       <div
                         key={bug.id}
-                        draggable
-                        onDragStart={(e) => handleDragStart(e, bug.id)}
+                        draggable={canUpdateBug}
+                        onDragStart={canUpdateBug ? (e) => handleDragStart(e, bug.id) : undefined}
                         onClick={() => navigate(`/test/bugs/${bug.id}`)}
-                        className="bg-zinc-950/60 border border-zinc-850 hover:border-zinc-800 p-4 rounded-xl shadow-md cursor-grab active:cursor-grabbing hover:shadow-lg transition-all duration-150 relative group"
+                        className={`bg-zinc-950/60 border border-zinc-850 hover:border-zinc-800 p-4 rounded-xl shadow-md ${canUpdateBug ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'} hover:shadow-lg transition-all duration-150 relative group`}
                       >
                         <div className="flex items-center justify-between mb-2.5">
-                          <span className="text-[10px] font-bold text-zinc-500 font-mono">
+                          <span className="text-[10px] font-bold text-zinc-400 font-mono">
                             #BUG-{bug.id}
                           </span>
                           <span className={`text-[9px] px-1.5 py-0.5 rounded border font-semibold ${getSeverityColor(bug.severity)}`}>
@@ -635,7 +645,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                         </div>
 
                         {/* Card Footer Metadata */}
-                        <div className="border-t border-zinc-900 mt-3 pt-3 flex items-center justify-between text-[10px] text-zinc-500">
+                        <div className="border-t border-zinc-900 mt-3 pt-3 flex items-center justify-between text-[10px] text-zinc-400">
                           <span className="flex items-center gap-1">
                             <User className="w-3 h-3" />
                             {bug.assignee?.name ?? '未指派'}
@@ -681,7 +691,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
 
                 <div>
                   <Label htmlFor="bug-desc" className="text-sm font-semibold text-zinc-300">
-                    缺陷详细描述 <span className="text-xs text-zinc-500 font-normal">(支持直接粘贴截图)</span> <span className="text-red-500">*</span>
+                    缺陷详细描述 <span className="text-xs text-zinc-400 font-normal">(支持直接粘贴截图)</span> <span className="text-red-500">*</span>
                   </Label>
                   <div className="flex flex-col gap-2">
                     <textarea
@@ -841,7 +851,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                       size="icon"
                       onClick={() => removeStepInput(idx)}
                       disabled={stepsInput.length <= 1}
-                      className="text-zinc-500 hover:text-rose-400 disabled:opacity-30"
+                      className="text-zinc-400 hover:text-rose-400 disabled:opacity-30"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -895,7 +905,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                 className="max-w-full max-h-full object-contain"
               />
             </div>
-            <div className="text-center py-2 text-xs text-zinc-500">
+            <div className="text-center py-2 text-xs text-zinc-400">
               按 ESC 键或点击空白区域关闭预览
             </div>
           </div>

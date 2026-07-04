@@ -278,7 +278,7 @@ export function TestPlanFormModal({ open, onClose, projectId, testPlan }: TestPl
 
               {/* Case Search Input */}
               <div className="relative mb-3">
-                <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
+                <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-2.5" />
                 <Input
                   placeholder="搜索项目中的测试用例标题..."
                   value={caseKeyword}
@@ -290,8 +290,8 @@ export function TestPlanFormModal({ open, onClose, projectId, testPlan }: TestPl
               {/* Case Picker Box */}
               <div className="flex-1 border border-zinc-800 bg-zinc-900/10 rounded-lg max-h-80 overflow-y-auto p-3 space-y-2.5">
                 {availableTestCases.length === 0 ? (
-                  <div className="text-center py-12 text-zinc-500 text-xs">
-                    <AlertCircle className="w-6 h-6 mx-auto mb-2 text-zinc-600" />
+                  <div className="text-center py-12 text-zinc-400 text-xs">
+                    <AlertCircle className="w-6 h-6 mx-auto mb-2 text-zinc-400" />
                     没有找到符合条件的测试用例
                   </div>
                 ) : (
@@ -315,7 +315,7 @@ export function TestPlanFormModal({ open, onClose, projectId, testPlan }: TestPl
                         />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-bold text-zinc-200 truncate">{c.title}</p>
-                          <div className="flex items-center gap-2 mt-1 text-[10px] text-zinc-500">
+                          <div className="flex items-center gap-2 mt-1 text-[10px] text-zinc-400">
                             <span>#{c.id}</span>
                             <span>优先级: {c.priority}</span>
                             <span>类型: {c.type}</span>

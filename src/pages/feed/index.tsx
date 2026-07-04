@@ -32,7 +32,7 @@ export function FeedPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-lg font-semibold text-zinc-100">内容流</h1>
-        <p className="text-xs text-zinc-500 mt-0.5">订阅的项目动态与协作活动</p>
+        <p className="text-xs text-zinc-400 mt-0.5">订阅的项目动态与协作活动</p>
       </div>
 
       <div className="flex items-center gap-1.5">
@@ -49,9 +49,9 @@ export function FeedPage() {
 
       <div className="space-y-2">
         {isLoading ? (
-          <div className="text-center py-10 text-zinc-600 text-xs">加载中...</div>
+          <div className="text-center py-10 text-zinc-400 text-xs">加载中...</div>
         ) : list.length === 0 ? (
-          <div className="text-center py-10 text-zinc-600 text-xs border border-dashed border-zinc-800 rounded-xl">暂无动态</div>
+          <div className="text-center py-10 text-zinc-400 text-xs border border-dashed border-zinc-800 rounded-xl">暂无动态</div>
         ) : (
           list.map((item) => {
             const Icon = TYPE_ICON[item.type] ?? FileText
@@ -63,11 +63,11 @@ export function FeedPage() {
                 <div className="flex-1 min-w-0">
                   <div className="text-xs text-zinc-200">
                     <span className="font-medium">{item.creator.name}</span>
-                    <span className="text-zinc-500 mx-1">{item.action}</span>
+                    <span className="text-zinc-400 mx-1">{item.action}</span>
                     <span className="text-indigo-300">{item.title}</span>
                   </div>
-                  {item.content && <p className="text-[10px] text-zinc-600 mt-1 line-clamp-2">{item.content}</p>}
-                  <div className="text-[10px] text-zinc-600 mt-1">{item.createdAt}</div>
+                  {item.content && <p className="text-[10px] text-zinc-400 mt-1 line-clamp-2">{item.content}</p>}
+                  <div className="text-[10px] text-zinc-400 mt-1">{item.createdAt}</div>
                 </div>
               </div>
             )

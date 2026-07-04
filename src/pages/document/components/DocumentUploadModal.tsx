@@ -152,9 +152,9 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                   aria-label="选择文件"
                 />
-                <Upload className="h-10 w-10 text-zinc-500 mb-2" />
+                <Upload className="h-10 w-10 text-zinc-400 mb-2" />
                 <span className="text-sm font-medium text-zinc-300">点击或拖拽文件至此处上传</span>
-                <span className="text-xs text-zinc-500 mt-1">支持 PDF、Office 文档、图片、ZIP 归档等格式</span>
+                <span className="text-xs text-zinc-400 mt-1">支持 PDF、Office 文档、图片、ZIP 归档等格式</span>
               </div>
             ) : (
               <div className="border border-zinc-850 bg-zinc-900/50 rounded-lg p-4 flex items-center justify-between">
@@ -164,7 +164,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-zinc-200 truncate">{file.name}</p>
-                    <p className="text-xs text-zinc-500">{formatFileSize(file.size)}</p>
+                    <p className="text-xs text-zinc-400">{formatFileSize(file.size)}</p>
                   </div>
                 </div>
                 <Button
@@ -172,7 +172,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
                   variant="ghost"
                   size="icon"
                   onClick={() => setFile(null)}
-                  className="text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800"
+                  className="text-zinc-400 hover:text-zinc-300 hover:bg-zinc-800"
                 >
                   <X className="h-4 w-4" />
                 </Button>

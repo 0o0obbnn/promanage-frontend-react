@@ -46,7 +46,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-3 border-b border-zinc-800/60">
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-64">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
           <Input
             placeholder="搜索任务标题..."
             value={keyword}

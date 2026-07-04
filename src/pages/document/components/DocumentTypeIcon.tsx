@@ -35,6 +35,6 @@ export const DocumentTypeIcon: React.FC<DocumentTypeIconProps> = ({ type, classN
     case 'ZIP':
       return <FileArchive className={`${className} text-cyan-500`} />
     default:
-      return <File className={`${className} text-zinc-500`} />
+      return <File className={`${className} text-zinc-400`} />
   }
 }

@@ -17,7 +17,7 @@ const STATUS_CLS: Record<InboxItemStatus, string> = {
   PENDING: 'bg-amber-500/10 text-amber-400',
   PROCESSING: 'bg-indigo-500/10 text-indigo-400',
   DONE: 'bg-emerald-500/10 text-emerald-400',
-  ARCHIVED: 'bg-zinc-800 text-zinc-500',
+  ARCHIVED: 'bg-zinc-800 text-zinc-400',
 }
 
 export function InboxPage() {
@@ -58,7 +58,7 @@ export function InboxPage() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-lg font-semibold text-zinc-100">收件箱</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">分配给我的任务、待审批与 @提及</p>
+          <p className="text-xs text-zinc-400 mt-0.5">分配给我的任务、待审批与 @提及</p>
         </div>
         <div className="flex items-center gap-2">
           {selected.size > 0 && (
@@ -85,9 +85,9 @@ export function InboxPage() {
 
       <div className="space-y-2">
         {isLoading ? (
-          <div className="text-center py-10 text-zinc-600 text-xs">加载中...</div>
+          <div className="text-center py-10 text-zinc-400 text-xs">加载中...</div>
         ) : list.length === 0 ? (
-          <div className="text-center py-10 text-zinc-600 text-xs border border-dashed border-zinc-800 rounded-xl">收件箱已清空</div>
+          <div className="text-center py-10 text-zinc-400 text-xs border border-dashed border-zinc-800 rounded-xl">收件箱已清空</div>
         ) : (
           list.map((item) => (
             <div key={item.id} className="flex items-center gap-3 bg-zinc-900/40 border border-zinc-800 rounded-lg px-4 py-3 hover:border-zinc-700">
@@ -100,7 +100,7 @@ export function InboxPage() {
               <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-zinc-400 w-12 text-center">{TYPE_LABEL[item.type]}</span>
               <div className="flex-1 min-w-0">
                 <div className="text-xs text-zinc-200 truncate">{item.title}</div>
-                <div className="text-[10px] text-zinc-600 mt-0.5">{item.createdAt}</div>
+                <div className="text-[10px] text-zinc-400 mt-0.5">{item.createdAt}</div>
               </div>
               <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${STATUS_CLS[item.status]}`}>{item.status}</span>
             </div>

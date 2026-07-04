@@ -392,7 +392,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
                         type="button"
                         onClick={() => moveStep(idx, 'up')}
                         disabled={idx === 0}
-                        className="text-zinc-500 hover:text-zinc-300 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                        className="text-zinc-400 hover:text-zinc-300 disabled:opacity-30 disabled:pointer-events-none transition-colors"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -400,7 +400,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
                         type="button"
                         onClick={() => moveStep(idx, 'down')}
                         disabled={idx === steps.length - 1}
-                        className="text-zinc-500 hover:text-zinc-300 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                        className="text-zinc-400 hover:text-zinc-300 disabled:opacity-30 disabled:pointer-events-none transition-colors"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -437,7 +437,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
                       size="icon"
                       onClick={() => deleteStep(idx)}
                       disabled={steps.length <= 1}
-                      className="text-zinc-500 hover:text-red-400 disabled:opacity-35 transition-colors"
+                      className="text-zinc-400 hover:text-red-400 disabled:opacity-35 transition-colors"
                     >
                       <Trash className="w-4 h-4" />
                     </Button>

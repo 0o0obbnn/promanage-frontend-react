@@ -44,7 +44,6 @@ import { NotificationType, NotificationPriority } from '@/types/notification'
 import type { ApprovalItem } from '@/api/modules/inbox'
 import { Button } from '@/components/ui/button'
 import { Can } from '@/components/common/Can'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Dialog,
@@ -54,7 +53,9 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import dayjs from 'dayjs'
+import { UserPicker } from './components/UserPicker'
 
 export function NotificationsPage() {
   const navigate = useNavigate()
@@ -122,7 +123,7 @@ export function NotificationsPage() {
     } else if (approvalActionType === 'reassign') {
       const assigneeId = parseInt(reassignUserId)
       if (!assigneeId) {
-        alert('请输入目标指派人 ID')
+        toast.error('请选择转派目标用户')
         return
       }
       reassignMutation.mutate({
@@ -307,7 +308,7 @@ export function NotificationsPage() {
           <div className="space-y-4">
             {/* Filters */}
             <div className="flex flex-wrap gap-2 items-center bg-zinc-950 border border-zinc-850 p-3 rounded-lg text-xs">
-              <span className="text-zinc-500 font-semibold mr-2">状态:</span>
+              <span className="text-zinc-400 font-semibold mr-2">状态:</span>
               <button
                 onClick={() => setNotiFilterRead('UNREAD')}
                 className={`px-2.5 py-1 rounded cursor-pointer ${
@@ -325,9 +326,9 @@ export function NotificationsPage() {
                 全部
               </button>
 
-              <span className="text-zinc-500 font-semibold mx-3">|</span>
+              <span className="text-zinc-400 font-semibold mx-3">|</span>
 
-              <span className="text-zinc-500 font-semibold mr-2">类别:</span>
+              <span className="text-zinc-400 font-semibold mr-2">类别:</span>
               <button
                 onClick={() => setNotiFilterType('ALL')}
                 className={`px-2.5 py-1 rounded cursor-pointer ${
@@ -353,12 +354,12 @@ export function NotificationsPage() {
             {isLoadingNoti ? (
               <div className="h-48 flex items-center justify-center gap-2">
                 <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
-                <span className="text-xs text-zinc-500 font-mono">加载通知列表中...</span>
+                <span className="text-xs text-zinc-400 font-mono">加载通知列表中...</span>
               </div>
             ) : !notificationsData || notificationsData.list.length === 0 ? (
               <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
                 <Bell className="w-8 h-8 text-zinc-700" />
-                <span className="text-xs text-zinc-500">没有查找到符合条件的通知</span>
+                <span className="text-xs text-zinc-400">没有查找到符合条件的通知</span>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-2.5">
@@ -387,13 +388,13 @@ export function NotificationsPage() {
                           {!item.isRead && (
                             <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-pulse" />
                           )}
-                          <span className="text-[9px] px-1.5 py-0.2 bg-zinc-900 border border-zinc-850 rounded text-zinc-500">
+                          <span className="text-[9px] px-1.5 py-0.2 bg-zinc-900 border border-zinc-850 rounded text-zinc-400">
                             {getNotiTypeLabel(item.type)}
                           </span>
                         </div>
                         <p className="text-xs text-zinc-400 leading-relaxed font-sans">{item.content}</p>
                         
-                        <div className="flex items-center gap-1.5 text-[9px] text-zinc-500 font-mono">
+                        <div className="flex items-center gap-1.5 text-[9px] text-zinc-400 font-mono">
                           {item.sender && (
                             <>
                               <User className="w-2.5 h-2.5" />
@@ -420,7 +421,7 @@ export function NotificationsPage() {
                       <Can permission="notification:delete" fallback={null}>
                         <button
                           onClick={() => deleteNotiMutation.mutate(item.id)}
-                          className="w-7 h-7 bg-zinc-900 hover:bg-zinc-850/80 border border-zinc-800 rounded flex items-center justify-center text-zinc-500 hover:text-pink-400 transition-colors"
+                          className="w-7 h-7 bg-zinc-900 hover:bg-zinc-850/80 border border-zinc-800 rounded flex items-center justify-center text-zinc-400 hover:text-pink-400 transition-colors"
                           title="删除通知"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -439,7 +440,7 @@ export function NotificationsPage() {
           <div className="space-y-4">
             {/* Filters */}
             <div className="flex gap-2 items-center bg-zinc-950 border border-zinc-850 p-3 rounded-lg text-xs">
-              <span className="text-zinc-500 font-semibold mr-2">状态:</span>
+              <span className="text-zinc-400 font-semibold mr-2">状态:</span>
               <button
                 onClick={() => setInboxFilterStatus('PENDING')}
                 className={`px-2.5 py-1 rounded cursor-pointer ${
@@ -470,12 +471,12 @@ export function NotificationsPage() {
             {isLoadingInbox ? (
               <div className="h-48 flex items-center justify-center gap-2">
                 <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
-                <span className="text-xs text-zinc-500 font-mono">加载待办列表中...</span>
+                <span className="text-xs text-zinc-400 font-mono">加载待办列表中...</span>
               </div>
             ) : !inboxData || inboxData.list.length === 0 ? (
               <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
                 <Mail className="w-8 h-8 text-zinc-700" />
-                <span className="text-xs text-zinc-500">没有查找到符合条件的待办事项</span>
+                <span className="text-xs text-zinc-400">没有查找到符合条件的待办事项</span>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-2.5">
@@ -509,7 +510,7 @@ export function NotificationsPage() {
                       <h4 className="text-sm font-semibold text-zinc-200 group-hover:text-white truncate">
                         {item.title}
                       </h4>
-                      <p className="text-[10px] text-zinc-500 font-mono mt-1">
+                      <p className="text-[10px] text-zinc-400 font-mono mt-1">
                         类型: {item.entityType} | ID: {item.entityId} | 创建: {dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}
                       </p>
                     </div>
@@ -547,12 +548,12 @@ export function NotificationsPage() {
             {isLoadingApprovals ? (
               <div className="h-48 flex items-center justify-center gap-2">
                 <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
-                <span className="text-xs text-zinc-500 font-mono">加载审批申请中...</span>
+                <span className="text-xs text-zinc-400 font-mono">加载审批申请中...</span>
               </div>
             ) : !approvalsData || approvalsData.list.length === 0 ? (
               <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
                 <FileCheck className="w-8 h-8 text-zinc-700" />
-                <span className="text-xs text-zinc-500">没有需要您审批的申请事项</span>
+                <span className="text-xs text-zinc-400">没有需要您审批的申请事项</span>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3">
@@ -570,14 +571,14 @@ export function NotificationsPage() {
                         }`}>
                           风险级别: {item.riskLevel}
                         </span>
-                        <span className="text-xs text-zinc-500">
+                        <span className="text-xs text-zinc-400">
                           实体: {item.sourceType} ({item.sourceId})
                         </span>
                       </div>
                       <h4 className="text-sm font-semibold text-zinc-200">
                         {item.title}
                       </h4>
-                      <div className="flex items-center gap-2 text-[10px] text-zinc-500">
+                      <div className="flex items-center gap-2 text-[10px] text-zinc-400">
                         <span>发起日期: {dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}</span>
                         {item.assigneeName && (
                           <>
@@ -649,7 +650,7 @@ export function NotificationsPage() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
                       <Label className="text-zinc-300 text-xs">邮件通知渠道</Label>
-                      <p className="text-[10px] text-zinc-500">关键变更将发送邮件至邮箱</p>
+                      <p className="text-[10px] text-zinc-400">关键变更将发送邮件至邮箱</p>
                     </div>
                     <input
                       type="checkbox"
@@ -662,7 +663,7 @@ export function NotificationsPage() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
                       <Label className="text-zinc-300 text-xs">站内推送通知</Label>
-                      <p className="text-[10px] text-zinc-500">顶部通知栏及消息中心推送</p>
+                      <p className="text-[10px] text-zinc-400">顶部通知栏及消息中心推送</p>
                     </div>
                     <input
                       type="checkbox"
@@ -673,7 +674,7 @@ export function NotificationsPage() {
                   </div>
                 </div>
               ) : (
-                <div className="text-xs text-zinc-600">加载通道配置中...</div>
+                <div className="text-xs text-zinc-400">加载通道配置中...</div>
               )}
             </div>
 
@@ -685,7 +686,7 @@ export function NotificationsPage() {
               </h3>
 
               {rulesList.length === 0 ? (
-                <div className="py-8 flex flex-col items-center justify-center border border-dashed border-zinc-850 rounded-lg text-zinc-600">
+                <div className="py-8 flex flex-col items-center justify-center border border-dashed border-zinc-850 rounded-lg text-zinc-400">
                   <Sliders className="w-6 h-6 mb-1 text-zinc-700" />
                   <span className="text-xs">暂无订阅过滤规则</span>
                 </div>
@@ -700,7 +701,7 @@ export function NotificationsPage() {
                         <div className="font-semibold text-zinc-200 flex items-center gap-2">
                           {rule.name}
                           <span className={`text-[9px] px-1.5 rounded ${
-                            rule.enabled ? 'bg-indigo-950 text-indigo-400' : 'bg-zinc-900 text-zinc-500'
+                            rule.enabled ? 'bg-indigo-950 text-indigo-400' : 'bg-zinc-900 text-zinc-400'
                           }`}>
                             {rule.enabled ? '启用中' : '已禁用'}
                           </span>
@@ -710,7 +711,7 @@ export function NotificationsPage() {
                             匹配条件: {rule.trigger.field} {rule.trigger.operator} "{rule.trigger.value}"
                           </div>
                         )}
-                        <div className="text-[9px] text-zinc-500">
+                        <div className="text-[9px] text-zinc-400">
                           推送目标: {rule.channels.join(', ')}
                         </div>
                       </div>
@@ -746,22 +747,15 @@ export function NotificationsPage() {
           <div className="space-y-4 py-2">
             {selectedApproval && (
               <div className="p-3 bg-zinc-900 rounded border border-zinc-850 text-xs">
-                <span className="text-zinc-500 font-semibold">待审事项:</span>
+                <span className="text-zinc-400 font-semibold">待审事项:</span>
                 <p className="text-zinc-300 mt-1 font-semibold">{selectedApproval.title}</p>
               </div>
             )}
 
             {approvalActionType === 'reassign' && (
               <div className="space-y-1.5">
-                <Label htmlFor="reassign-id" className="text-zinc-400 font-semibold text-xs">转派目标用户 ID</Label>
-                <Input
-                  id="reassign-id"
-                  type="number"
-                  value={reassignUserId}
-                  onChange={(e) => setReassignUserId(e.target.value)}
-                  placeholder="请输入目标用户的唯一整数 ID..."
-                  className="bg-zinc-900 border-zinc-800 text-zinc-100 text-sm"
-                />
+                <Label className="text-zinc-400 font-semibold text-xs">转派给</Label>
+                <UserPicker onSelect={(userId, _name) => setReassignUserId(String(userId))} />
               </div>
             )}
 
@@ -773,7 +767,7 @@ export function NotificationsPage() {
                 onChange={(e) => setApprovalComment(e.target.value)}
                 placeholder="请输入审批意见说明 (选填)..."
                 rows={3}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-md p-2 text-sm text-zinc-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 placeholder:text-zinc-500"
+                className="w-full bg-zinc-900 border border-zinc-800 rounded-md p-2 text-sm text-zinc-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 placeholder:text-zinc-400"
               />
             </div>
           </div>

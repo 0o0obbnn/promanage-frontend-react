@@ -8,7 +8,7 @@ export const SsoChipRow = ({ onSsoClick }: SsoChipRowProps) => {
       {/* Divider */}
       <div className="flex items-center gap-4 my-2">
         <span className="flex-1 h-px bg-zinc-800" />
-        <span className="text-[10px] font-['JetBrains_Mono',ui-monospace,monospace] text-zinc-500 tracking-[0.1em]">
+        <span className="text-[10px] font-['JetBrains_Mono',ui-monospace,monospace] text-zinc-400 tracking-[0.1em]">
           SSO LINK
         </span>
         <span className="flex-1 h-px bg-zinc-800" />

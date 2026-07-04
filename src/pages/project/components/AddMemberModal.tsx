@@ -167,9 +167,9 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
             {!selectedUserId && searchQuery && (
               <div className="absolute z-10 w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-md shadow-lg max-h-48 overflow-y-auto">
                 {userLoading ? (
-                  <div className="p-3 text-zinc-500 text-xs text-center">正在搜索...</div>
+                  <div className="p-3 text-zinc-400 text-xs text-center">正在搜索...</div>
                 ) : users.length === 0 ? (
-                  <div className="p-3 text-zinc-500 text-xs text-center">未检索到匹配用户</div>
+                  <div className="p-3 text-zinc-400 text-xs text-center">未检索到匹配用户</div>
                 ) : (
                   users.map((u) => {
                     const initials = (u.realName || u.username || 'U').slice(0, 2).toUpperCase()
@@ -193,7 +193,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                           <span className="text-zinc-200 text-xs font-medium mr-2">
                             {u.realName || u.username}
                           </span>
-                          <span className="text-zinc-500 text-[10px] font-mono">
+                          <span className="text-zinc-400 text-[10px] font-mono">
                             {u.email}
                           </span>
                         </div>
@@ -208,9 +208,9 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
             {!selectedUserId && !searchQuery && (
               <div className="border border-zinc-850 bg-zinc-900/40 rounded-lg p-2 max-h-36 overflow-y-auto space-y-1">
                 {userLoading ? (
-                  <div className="text-center text-zinc-500 text-xs py-4">加载中...</div>
+                  <div className="text-center text-zinc-400 text-xs py-4">加载中...</div>
                 ) : users.length === 0 ? (
-                  <div className="text-center text-zinc-500 text-xs py-4">没有可添加的用户</div>
+                  <div className="text-center text-zinc-400 text-xs py-4">没有可添加的用户</div>
                 ) : (
                   users.slice(0, 10).map((u) => {
                     const initials = (u.realName || u.username || 'U').slice(0, 2).toUpperCase()
@@ -230,7 +230,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                         <span className="text-zinc-200 text-xs font-medium truncate flex-1">
                           {u.realName || u.username}
                         </span>
-                        <span className="text-[10px] text-zinc-500 font-mono truncate max-w-[120px]">
+                        <span className="text-[10px] text-zinc-400 font-mono truncate max-w-[120px]">
                           {u.email}
                         </span>
                       </button>
@@ -273,7 +273,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
           <div className="space-y-1.5">
             <Label htmlFor="role-select" className="text-zinc-300">项目角色</Label>
             {rolesLoading ? (
-              <p className="text-xs text-zinc-500">正在加载角色列表...</p>
+              <p className="text-xs text-zinc-400">正在加载角色列表...</p>
             ) : (
               <select
                 id="role-select"

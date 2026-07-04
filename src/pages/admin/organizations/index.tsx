@@ -67,7 +67,7 @@ function AddMemberDialog({ orgId, open, onClose }: { orgId: number; open: boolea
           <div>
             <Label className="text-xs text-zinc-400">搜索用户</Label>
             <div className="relative">
-              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-600" />
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
               <Input
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
@@ -86,7 +86,7 @@ function AddMemberDialog({ orgId, open, onClose }: { orgId: number; open: boolea
                     }`}
                   >
                     <span className="font-medium">{user.username}</span>
-                    <span className="text-zinc-500">{user.realName}</span>
+                    <span className="text-zinc-400">{user.realName}</span>
                   </button>
                 ))}
               </div>
@@ -157,11 +157,11 @@ export function AdminOrganizations() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-lg font-semibold text-zinc-100">组织管理</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">管理组织成员的启用/禁用状态</p>
+          <p className="text-xs text-zinc-400 mt-0.5">管理组织成员的启用/禁用状态</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-600" />
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
             <Input
               value={keyword}
               onChange={(e) => { setKeyword(e.target.value); setPage(1) }}
@@ -180,7 +180,7 @@ export function AdminOrganizations() {
 
       <div className="bg-zinc-900/40 border border-zinc-800 rounded-xl overflow-hidden">
         <table className="w-full text-xs">
-          <thead className="bg-zinc-900/60 text-zinc-500 font-mono">
+          <thead className="bg-zinc-900/60 text-zinc-400 font-mono">
             <tr>
               <th className="text-left py-3 px-4 font-medium">用户名</th>
               <th className="text-left py-3 px-4 font-medium">姓名</th>
@@ -192,9 +192,9 @@ export function AdminOrganizations() {
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={6} className="text-center py-10 text-zinc-600">加载中...</td></tr>
+              <tr><td colSpan={6} className="text-center py-10 text-zinc-400">加载中...</td></tr>
             ) : list.length === 0 ? (
-              <tr><td colSpan={6} className="text-center py-10 text-zinc-600">暂无成员</td></tr>
+              <tr><td colSpan={6} className="text-center py-10 text-zinc-400">暂无成员</td></tr>
             ) : (
               list.map((m: OrganizationMember) => (
                 <tr key={m.id} className="border-t border-zinc-800/60 hover:bg-zinc-900/40">
@@ -208,11 +208,11 @@ export function AdminOrganizations() {
                           {code}
                         </span>
                       ))}
-                      {(!m.roleCodes || m.roleCodes.length === 0) && <span className="text-zinc-600">-</span>}
+                      {(!m.roleCodes || m.roleCodes.length === 0) && <span className="text-zinc-400">-</span>}
                     </div>
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${m.status === 'DISABLED' ? 'bg-zinc-800 text-zinc-500' : 'bg-emerald-500/10 text-emerald-400'}`}>
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${m.status === 'DISABLED' ? 'bg-zinc-800 text-zinc-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
                       {m.status === 'DISABLED' ? '已禁用' : '正常'}
                     </span>
                   </td>
@@ -222,7 +222,7 @@ export function AdminOrganizations() {
                         <button
                           onClick={() => statusMutation.mutate({ userId: m.id, status: 'DISABLED' })}
                           title="禁用"
-                          className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-500 inline-flex items-center justify-center transition-colors"
+                          className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                         >
                           <Ban size={12} />
                         </button>
@@ -230,7 +230,7 @@ export function AdminOrganizations() {
                         <button
                           onClick={() => statusMutation.mutate({ userId: m.id, status: 'ENABLED' })}
                           title="启用"
-                          className="w-7 h-7 rounded border border-zinc-800 hover:border-emerald-500/40 hover:text-emerald-400 text-zinc-500 inline-flex items-center justify-center transition-colors"
+                          className="w-7 h-7 rounded border border-zinc-800 hover:border-emerald-500/40 hover:text-emerald-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                         >
                           <CheckCircle2 size={12} />
                         </button>
@@ -240,7 +240,7 @@ export function AdminOrganizations() {
                       <button
                         onClick={() => { if (confirm(`确认移除成员 ${m.username}？`)) removeMutation.mutate(m.id) }}
                         title="移除成员"
-                        className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-500 inline-flex items-center justify-center transition-colors"
+                        className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <Trash2 size={12} />
                       </button>

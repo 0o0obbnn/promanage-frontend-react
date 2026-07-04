@@ -158,7 +158,7 @@ export function AdminRoles() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-lg font-semibold text-zinc-100">角色管理</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">管理系统角色及其权限分配</p>
+          <p className="text-xs text-zinc-400 mt-0.5">管理系统角色及其权限分配</p>
         </div>
         <Can permission="permission:create" fallback={null}>
           <Button
@@ -189,15 +189,15 @@ export function AdminRoles() {
                   <div className="flex items-center gap-2">
                     <span className="font-medium truncate">{r.roleName}</span>
                     <span className={`px-1.5 py-0.5 rounded text-[10px] ${
-                      r.type === 'SYSTEM' ? 'bg-indigo-500/10 text-indigo-400' : 'bg-zinc-800 text-zinc-500'
+                      r.type === 'SYSTEM' ? 'bg-indigo-500/10 text-indigo-400' : 'bg-zinc-800 text-zinc-400'
                     }`}>
                       {r.type === 'SYSTEM' ? '系统' : '自定义'}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 mt-1">
-                    <span className="text-zinc-600 font-mono">{r.roleCode}</span>
-                    <span className="text-zinc-600">{r.permissionCount ?? '-'} 权限</span>
-                    <span className="text-zinc-600">{r.userCount ?? '-'} 用户</span>
+                    <span className="text-zinc-400 font-mono">{r.roleCode}</span>
+                    <span className="text-zinc-400">{r.permissionCount ?? '-'} 权限</span>
+                    <span className="text-zinc-400">{r.userCount ?? '-'} 用户</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
@@ -213,12 +213,12 @@ export function AdminRoles() {
                       </button>
                     </Can>
                   )}
-                  <ChevronRight size={12} className="text-zinc-600" />
+                  <ChevronRight size={12} className="text-zinc-400" />
                 </div>
               </button>
             ))}
             {(!roles || roles.length === 0) && (
-              <div className="px-4 py-8 text-center text-zinc-600 text-xs">暂无角色</div>
+              <div className="px-4 py-8 text-center text-zinc-400 text-xs">暂无角色</div>
             )}
           </div>
         </div>
@@ -227,12 +227,12 @@ export function AdminRoles() {
         <div className="lg:col-span-2 bg-zinc-900/40 border border-zinc-800 rounded-xl overflow-hidden">
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-800">
             <span className="text-xs font-medium text-zinc-400">
-              权限分配 {selectedRoleId == null && <span className="text-zinc-600">（请选择角色）</span>}
+              权限分配 {selectedRoleId == null && <span className="text-zinc-400">（请选择角色）</span>}
             </span>
             <div className="flex items-center gap-2">
               {selectedRoleId != null && (
                 <div className="relative">
-                  <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-600" />
+                  <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-zinc-400" />
                   <Input
                     value={searchCode}
                     onChange={(e) => setSearchCode(e.target.value)}
@@ -257,9 +257,9 @@ export function AdminRoles() {
           </div>
           <div className="p-4 max-h-[60vh] overflow-y-auto">
             {selectedRoleId == null ? (
-              <div className="text-center py-10 text-zinc-600 text-xs">选择左侧角色以查看/编辑权限</div>
+              <div className="text-center py-10 text-zinc-400 text-xs">选择左侧角色以查看/编辑权限</div>
             ) : filteredTree.length === 0 ? (
-              <div className="text-center py-10 text-zinc-600 text-xs">
+              <div className="text-center py-10 text-zinc-400 text-xs">
                 {searchCode ? '无匹配权限' : '加载中...'}
               </div>
             ) : (
@@ -274,7 +274,7 @@ export function AdminRoles() {
                         {node.checked && <Check size={10} className="text-white" />}
                       </span>
                       <span className="font-medium">{node.name}</span>
-                      <span className="text-zinc-600 font-mono">{node.code}</span>
+                      <span className="text-zinc-400 font-mono">{node.code}</span>
                     </button>
                     {node.children && (
                       <div className="ml-6 border-l border-zinc-800 pl-2">
@@ -294,7 +294,7 @@ export function AdminRoles() {
                                 {child.checked && <Check size={10} className="text-white" />}
                               </span>
                               {child.name}
-                              <span className="text-zinc-600 font-mono ml-1">{child.code}</span>
+                              <span className="text-zinc-400 font-mono ml-1">{child.code}</span>
                             </button>
                           ))}
                       </div>

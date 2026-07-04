@@ -220,7 +220,7 @@ export const ProjectDetail = () => {
     return (
       <div className="flex-1 flex flex-col items-center justify-center py-32">
         <div className="w-10 h-10 border-4 border-indigo-500/25 border-t-indigo-500 rounded-full animate-spin" />
-        <p className="text-zinc-500 font-mono text-xs mt-4">正在载入项目详情...</p>
+        <p className="text-zinc-400 font-mono text-xs mt-4">正在载入项目详情...</p>
       </div>
     )
   }
@@ -232,7 +232,7 @@ export const ProjectDetail = () => {
           <AlertIcon className="w-6 h-6" />
         </div>
         <h3 className="text-lg font-semibold text-zinc-200">项目加载失败</h3>
-        <p className="text-zinc-500 text-xs mt-1.5 max-w-xs leading-relaxed">
+        <p className="text-zinc-400 text-xs mt-1.5 max-w-xs leading-relaxed">
           {projectError?.message || '项目不存在或已被删除，请检查项目ID。'}
         </p>
         <div className="flex gap-3 mt-6">
@@ -252,7 +252,7 @@ export const ProjectDetail = () => {
     <div className="flex-1 flex flex-col gap-5">
       {/* Breadcrumbs */}
       <div className="flex items-center gap-2 text-xs font-mono select-none">
-        <Link to="/projects" className="text-zinc-500 hover:text-indigo-400 flex items-center gap-1 transition-colors">
+        <Link to="/projects" className="text-zinc-400 hover:text-indigo-400 flex items-center gap-1 transition-colors">
           <ArrowLeft size={13} />
           项目列表
         </Link>
@@ -503,9 +503,9 @@ export const ProjectDetail = () => {
         {/* Roadmap Roadmap/Tasks placeholder tabs */}
         {activeTab === 'documents' && (
           <div className="flex flex-col items-center justify-center py-24 border border-dashed border-zinc-850 rounded-xl bg-zinc-900/10 text-center">
-            <Lock className="w-8 h-8 text-zinc-600 mb-3" />
+            <Lock className="w-8 h-8 text-zinc-400 mb-3" />
             <h3 className="text-sm font-semibold text-zinc-300">子模块重构中 (COMING_SOON)</h3>
-            <p className="text-xs text-zinc-500 font-mono mt-1.5 max-w-sm leading-relaxed">
+            <p className="text-xs text-zinc-400 font-mono mt-1.5 max-w-sm leading-relaxed">
               文档中心属于重构蓝图中的下一阶段，将很快与您见面。
             </p>
           </div>

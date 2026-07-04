@@ -156,7 +156,7 @@ export function SearchPage() {
         <form onSubmit={handleSearchSubmit} className="space-y-4">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <span className="absolute inset-y-0 left-3 flex items-center text-zinc-500">
+              <span className="absolute inset-y-0 left-3 flex items-center text-zinc-400">
                 <Search className="w-5 h-5" />
               </span>
               <Input
@@ -164,10 +164,10 @@ export function SearchPage() {
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="键入关键词进行搜索... (至少2个字符)"
-                className="pl-10 h-11 bg-zinc-900 border-zinc-800 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-zinc-100 placeholder:text-zinc-500 rounded-lg text-sm"
+                className="pl-10 h-11 bg-zinc-900 border-zinc-800 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-zinc-100 placeholder:text-zinc-400 rounded-lg text-sm"
               />
               {isLoadingSuggestions && (
-                <span className="absolute inset-y-0 right-3 flex items-center text-zinc-500">
+                <span className="absolute inset-y-0 right-3 flex items-center text-zinc-400">
                   <Loader2 className="w-4 h-4 animate-spin text-indigo-500" />
                 </span>
               )}
@@ -175,7 +175,7 @@ export function SearchPage() {
               {/* Real-time search suggestions drop-down */}
               {debouncedKeyword.trim().length >= 2 && suggestions.length > 0 && (
                 <div className="absolute left-0 right-0 mt-1 bg-zinc-950 border border-zinc-850 rounded-lg shadow-2xl z-50 overflow-hidden divide-y divide-zinc-850/50">
-                  <div className="px-3 py-1.5 bg-zinc-900/60 text-[10px] text-zinc-500 font-semibold tracking-wider flex items-center gap-1">
+                  <div className="px-3 py-1.5 bg-zinc-900/60 text-[10px] text-zinc-400 font-semibold tracking-wider flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     联想搜索建议
                   </div>
@@ -195,7 +195,7 @@ export function SearchPage() {
                           {item.title}
                         </span>
                       </div>
-                      <span className="text-[10px] px-2 py-0.5 bg-zinc-900 rounded-full border border-zinc-850 text-zinc-500 group-hover:text-zinc-400">
+                      <span className="text-[10px] px-2 py-0.5 bg-zinc-900 rounded-full border border-zinc-850 text-zinc-400 group-hover:text-zinc-400">
                         {getTypeLabel(item.type)}
                       </span>
                     </button>
@@ -294,17 +294,17 @@ export function SearchPage() {
         {isLoadingResults ? (
           <div className="h-48 flex items-center justify-center flex-col gap-2">
             <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
-            <span className="text-xs text-zinc-500">正在搜索中，请稍候...</span>
+            <span className="text-xs text-zinc-400">正在搜索中，请稍候...</span>
           </div>
         ) : keywordParam.trim() === '' ? (
           <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
-            <Search className="w-8 h-8 text-zinc-600" />
-            <span className="text-xs text-zinc-500">键入关键词并点击“搜索”以开始</span>
+            <Search className="w-8 h-8 text-zinc-400" />
+            <span className="text-xs text-zinc-400">键入关键词并点击“搜索”以开始</span>
           </div>
         ) : !searchResults || searchResults.list.length === 0 ? (
           <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
             <AlertInfoIcon />
-            <span className="text-xs text-zinc-500">未找到匹配的结果，请尝试其他关键词</span>
+            <span className="text-xs text-zinc-400">未找到匹配的结果，请尝试其他关键词</span>
           </div>
         ) : (
           <div className="space-y-4">
@@ -332,7 +332,7 @@ export function SearchPage() {
                         }}
                       />
                     </div>
-                    <ArrowRight className="w-4 h-4 text-zinc-600 group-hover:text-indigo-400 transition-colors shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-indigo-400 transition-colors shrink-0" />
                   </div>
 
                   {(item.highlight?.content || item.content || item.description) && (
@@ -344,19 +344,19 @@ export function SearchPage() {
                     />
                   )}
 
-                  <div className="flex items-center justify-between text-[10px] text-zinc-500 pt-1 border-t border-zinc-850/50">
+                  <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-1 border-t border-zinc-850/50">
                     <div className="flex items-center gap-1.5">
                       {item.creator && (
                         <>
-                          <User className="w-3 h-3 text-zinc-600" />
+                          <User className="w-3 h-3 text-zinc-400" />
                           <span className="font-medium text-zinc-400">{item.creator.name}</span>
                           <span className="text-zinc-700">•</span>
                         </>
                       )}
-                      <Calendar className="w-3 h-3 text-zinc-600" />
+                      <Calendar className="w-3 h-3 text-zinc-400" />
                       <span>{dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}</span>
                     </div>
-                    <span className="font-mono text-zinc-600 group-hover:text-zinc-500 transition-colors">
+                    <span className="font-mono text-zinc-400 group-hover:text-zinc-400 transition-colors">
                       ID: {item.id}
                     </span>
                   </div>
@@ -372,7 +372,7 @@ export function SearchPage() {
 
 function AlertInfoIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-600" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-400" aria-hidden="true">
       <circle cx="12" cy="12" r="10" />
       <path d="M12 16v-4" />
       <path d="M12 8h.01" />

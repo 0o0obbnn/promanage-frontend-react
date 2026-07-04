@@ -65,7 +65,7 @@ export const AuthImage: React.FC<AuthImageProps> = ({
   if (loading) {
     return (
       <div className={`flex items-center justify-center bg-zinc-950/40 border border-zinc-850 rounded-lg ${className}`}>
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-500" />
+        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
       </div>
     )
   }
@@ -75,7 +75,7 @@ export const AuthImage: React.FC<AuthImageProps> = ({
       fallback ? (
         <>{fallback}</>
       ) : (
-        <div className={`flex items-center justify-center bg-zinc-950/40 border border-zinc-850 rounded-lg text-zinc-600 text-[10px] ${className}`}>
+        <div className={`flex items-center justify-center bg-zinc-950/40 border border-zinc-850 rounded-lg text-zinc-400 text-[10px] ${className}`}>
           加载失败
         </div>
       )

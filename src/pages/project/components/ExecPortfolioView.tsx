@@ -57,7 +57,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
       <div className="space-y-8">
         {portfolioGroups.length === 0 ? (
           <div className="text-center py-12 border border-dashed border-zinc-800 rounded-xl bg-zinc-900/10">
-            <p className="text-sm text-zinc-500 font-mono">暂无组合数据</p>
+            <p className="text-sm text-zinc-400 font-mono">暂无组合数据</p>
           </div>
         ) : (
           portfolioGroups.map((g) => (
