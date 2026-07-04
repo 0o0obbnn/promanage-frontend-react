@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 const DEFAULT_ORG_ID = 1
 
@@ -127,6 +128,7 @@ export function AdminOrganizations() {
   const { page, pageSize, setPage } = usePagination(10)
   const [keyword, setKeyword] = useState('')
   const [showAddDialog, setShowAddDialog] = useState(false)
+  const [confirmState, setConfirmState] = useState<{ open: boolean; message: string; action: () => void }>({ open: false, message: '', action: () => {} })
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-org-members', orgId, page, pageSize],
@@ -238,7 +240,11 @@ export function AdminOrganizations() {
                     </Can>
                     <Can permission="org:update" fallback={null}>
                       <button
-                        onClick={() => { if (confirm(`确认移除成员 ${m.username}？`)) removeMutation.mutate(m.id) }}
+                        onClick={() => setConfirmState({
+                          open: true,
+                          message: `确认移除成员 ${m.username}？`,
+                          action: () => removeMutation.mutate(m.id),
+                        })}
                         title="移除成员"
                         className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
@@ -264,6 +270,13 @@ export function AdminOrganizations() {
 
       {/* 添加成员弹窗 */}
       <AddMemberDialog orgId={orgId} open={showAddDialog} onClose={() => setShowAddDialog(false)} />
+      <ConfirmDialog
+        open={confirmState.open}
+        message={confirmState.message}
+        variant="danger"
+        onConfirm={() => { confirmState.action(); setConfirmState((s) => ({ ...s, open: false })) }}
+        onCancel={() => setConfirmState((s) => ({ ...s, open: false }))}
+      />
     </div>
   )
 }
