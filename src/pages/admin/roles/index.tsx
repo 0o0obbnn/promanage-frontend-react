@@ -14,6 +14,76 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 
+/**
+ * 权限码 → 中文说明（hover tooltip）。
+ * 来源：后端 dev-auth-bootstrap.sql 权限种子（41 个权限码）。
+ * 未命中的权限码回退展示原始 code（见 descriptionFor）。
+ */
+const PERMISSION_DESCRIPTIONS: Record<string, string> = {
+  // 个人空间
+  'profile:view': '查看个人资料',
+  'profile:permissions': '查看当前账号拥有的权限列表',
+  // 项目
+  'project:view': '查看项目列表与详情',
+  'project:create': '创建新项目',
+  'project:update': '编辑项目信息',
+  'project:delete': '删除项目',
+  // 任务
+  'task:view': '查看任务列表与详情',
+  'task:create': '创建新任务',
+  'task:update': '编辑/更新任务（状态、指派、优先级等）',
+  'task:delete': '删除任务',
+  // 文档
+  'document:view': '查看文档列表与内容',
+  'document:edit': '在线编辑文档内容',
+  'document:create': '创建/上传新文档',
+  'document:update': '更新文档（元信息/内容/版本）',
+  'document:delete': '删除文档',
+  // 变更
+  'change:view': '查看变更申请',
+  'change:create': '发起变更申请',
+  'change:update': '编辑/提交变更',
+  'change:approve': '审批变更申请',
+  // 测试
+  'test:view': '查看测试模块',
+  'testcase:list': '查看测试用例列表',
+  'testcase:view': '查看测试用例详情',
+  'testcase:create': '创建测试用例',
+  'testcase:update': '更新测试用例',
+  'testcase:delete': '删除测试用例',
+  'testcase:execute': '执行测试用例',
+  // 用户管理
+  'user:view': '查看用户资料',
+  'user:list': '查看用户列表',
+  'user:create': '创建新用户账号',
+  'user:update': '编辑用户信息',
+  'user:delete': '删除用户',
+  'user:reset-password': '重置用户密码',
+  'user:assign-role': '给用户分配角色',
+  // 系统/组织/角色/策略/审计
+  'system:view': '查看系统设置',
+  'org:view': '查看组织信息',
+  'role:view': '查看角色列表',
+  'role:update': '编辑角色（含权限分配）',
+  'role:create': '创建新角色',
+  'role:delete': '删除角色',
+  'permission:create': '创建新权限项',
+  'permission:delete': '删除权限项',
+  'policy:view': '查看安全策略',
+  'audit:view': '查看审计日志',
+  // 收件箱/审批/通知
+  'inbox:view': '查看收件箱',
+  'approval:view': '查看待审批事项',
+  'notification:view': '查看通知',
+  'notification:update': '更新通知（标记已读等）',
+  'notification:delete': '删除通知',
+}
+
+/** 取权限说明，未命中回退到原始 code。 */
+function descriptionFor(code: string): string {
+  return PERMISSION_DESCRIPTIONS[code] || code
+}
+
 function toggleNode(node: RolePermissionNode, checkedSet: Set<string>): RolePermissionNode[] {
   const next = { ...node, checked: !node.checked }
   if (!node.checked) checkedSet.add(node.code)
@@ -268,6 +338,7 @@ export function AdminRoles() {
                   <div key={node.code}>
                     <button
                       onClick={() => handleToggle(node.code)}
+                      title={descriptionFor(node.code)}
                       className="flex items-center gap-2 px-2 py-1.5 rounded text-xs text-zinc-200 hover:bg-zinc-800/60 w-full"
                     >
                       <span className={`w-4 h-4 rounded border flex items-center justify-center ${node.checked ? 'bg-indigo-600 border-indigo-500' : 'border-zinc-700'}`}>
@@ -288,6 +359,7 @@ export function AdminRoles() {
                             <button
                               key={child.code}
                               onClick={() => handleToggle(child.code)}
+                              title={descriptionFor(child.code)}
                               className="flex items-center gap-2 px-2 py-1 rounded text-xs text-zinc-400 hover:bg-zinc-800/60 w-full"
                             >
                               <span className={`w-4 h-4 rounded border flex items-center justify-center ${child.checked ? 'bg-indigo-600 border-indigo-500' : 'border-zinc-700'}`}>
