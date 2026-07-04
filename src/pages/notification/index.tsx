@@ -18,7 +18,8 @@ import {
   FileCheck,
   Loader2,
   ShieldCheck,
-  XCircle
+  XCircle,
+  Pause
 } from 'lucide-react'
 import {
   useNotifications,
@@ -517,14 +518,26 @@ export function NotificationsPage() {
 
                     <div className="flex items-center gap-2 shrink-0">
                       {item.status === 'PENDING' && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => claimMutation.mutate({ itemIds: [item.id] })}
-                          className="h-8 px-3 text-xs bg-zinc-900 border-zinc-800 hover:bg-zinc-800 text-zinc-300"
-                        >
-                          认领/挂起
-                        </Button>
+                        <>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => claimMutation.mutate({ itemIds: [item.id] })}
+                            className="h-8 px-3 text-xs bg-zinc-900 border-zinc-800 hover:bg-zinc-800 text-zinc-300"
+                          >
+                            认领
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled
+                            title="功能开发中（后端接口待实现）"
+                            className="h-8 px-3 text-xs border-zinc-800 text-zinc-500"
+                          >
+                            <Pause className="w-3.5 h-3.5 mr-1" />
+                            挂起
+                          </Button>
+                        </>
                       )}
                       <Button
                         variant="outline"
