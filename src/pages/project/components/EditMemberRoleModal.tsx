@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -27,6 +28,7 @@ export const EditMemberRoleModal: React.FC<EditMemberRoleModalProps> = ({
   member,
   onUpdateRole
 }) => {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [rolesLoading, setRolesLoading] = useState(false)
   const [roles, setRoles] = useState<RoleSummary[]>([])
@@ -39,7 +41,7 @@ export const EditMemberRoleModal: React.FC<EditMemberRoleModalProps> = ({
         const roleRes = await getRoleList()
         setRoles(roleRes || [])
       } catch {
-        toast.error('加载系统角色列表失败')
+        toast.error(t('toast.project.loadRolesFailed'))
       } finally {
         setRolesLoading(false)
       }
@@ -55,17 +57,17 @@ export const EditMemberRoleModal: React.FC<EditMemberRoleModalProps> = ({
     e.preventDefault()
     if (!member) return
     if (!selectedRoleId) {
-      toast.error('请选择角色')
+      toast.error(t('toast.project.selectRole'))
       return
     }
 
     setLoading(true)
     try {
       await onUpdateRole(member.userId, selectedRoleId)
-      toast.success('成员角色更新成功')
+      toast.success(t('toast.project.memberRoleUpdated'))
       onOpenChange(false)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '更新成员角色失败')
+      toast.error(err instanceof Error ? err.message : t('toast.project.memberRoleUpdateFailed'))
     } finally {
       setLoading(false)
     }

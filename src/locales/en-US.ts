@@ -381,5 +381,67 @@ export default {
         unknown: 'Unknown'
       }
     }
+  },
+  toast: {
+    project: {
+      // TaskDetailDrawer
+      descriptionUpdated: 'Task description updated successfully',
+      descriptionUpdateFailed: 'Failed to update task description',
+      statusUpdated: 'Status updated to: {{label}}',
+      statusUpdateFailed: 'Failed to update status',
+      priorityUpdated: 'Priority updated to: {{label}}',
+      priorityUpdateFailed: 'Failed to update priority',
+      assigneeUpdated: 'Assignee updated',
+      assigneeUpdateFailed: 'Failed to update assignee',
+      timeParamsUpdated: 'Time parameters updated',
+      timeUpdateFailed: 'Failed to update time',
+      hoursUpdated: 'Work hours updated',
+      hoursUpdateFailed: 'Failed to update work hours',
+      subtaskAdded: 'Checklist subtask added successfully',
+      subtaskAddFailed: 'Failed to add subtask',
+      subtaskCompleted: 'Checklist item completed',
+      subtaskReset: 'Checklist item reset',
+      subtaskStatusUpdateFailed: 'Failed to update checklist item status',
+      subtaskDeleted: 'Checklist item deleted',
+      subtaskDeleteFailed: 'Failed to delete checklist item',
+      fileUploadFailed: 'File upload failed: {{error}}',
+      unknownError: 'Unknown error',
+      uploadingScreenshot: 'Uploading pasted screenshot...',
+      screenshotPasted: 'Screenshot pasted and uploaded successfully',
+      screenshotUploadFailed: 'Failed to upload screenshot',
+      commentPublished: 'Comment published successfully',
+      commentPublishFailed: 'Failed to publish comment',
+      // ProjectDetail (detail.tsx)
+      taskStatusUpdated: 'Task status updated successfully',
+      taskStatusUpdateFailed: 'Failed to update task status',
+      taskDeleted: 'Task deleted',
+      taskDeleteFailed: 'Failed to delete task',
+      taskCreated: 'Task created successfully',
+      taskCreateFailed: 'Failed to create task',
+      projectArchived: 'Project archived successfully',
+      archiveProjectFailed: 'Failed to archive project',
+      projectRestored: 'Project restored successfully',
+      restoreProjectFailed: 'Failed to restore project',
+      projectDeleted: 'Project permanently deleted',
+      deleteProjectFailed: 'Failed to delete project',
+      // ProjectSettingsPanel
+      settingsSaved: 'Project settings saved successfully',
+      saveFailedRetry: 'Failed to save changes, please try again',
+      operationFailed: 'Operation failed',
+      // AddMemberModal
+      memberAdded: 'Member added successfully',
+      memberAddFailed: 'Failed to add member',
+      initFailed: 'Failed to load initial data: {{detail}}',
+      selectUser: 'Please select a user',
+      selectRole: 'Please select a role',
+      // EditMemberRoleModal
+      loadRolesFailed: 'Failed to load system role list',
+      memberRoleUpdated: 'Member role updated successfully',
+      memberRoleUpdateFailed: 'Failed to update member role',
+      // ProjectFormModal
+      projectUpdated: 'Project updated successfully',
+      projectCreated: 'Project created successfully',
+      operationFailedRetry: 'Operation failed, please try again'
+    }
   }
 }

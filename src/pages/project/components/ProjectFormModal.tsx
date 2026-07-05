@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
   onCreate,
   onUpdate
 }) => {
+  const { t } = useTranslation()
   const isEdit = !!project
   const [loading, setLoading] = useState(false)
 
@@ -135,15 +137,15 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
 
       if (isEdit && project) {
         await onUpdate(project.id, payload)
-        toast.success('项目更新成功')
+        toast.success(t('toast.project.projectUpdated'))
       } else {
         await onCreate(payload)
-        toast.success('项目创建成功')
+        toast.success(t('toast.project.projectCreated'))
       }
       onSuccess()
       onOpenChange(false)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '操作失败，请重试')
+      toast.error(err instanceof Error ? err.message : t('toast.project.operationFailedRetry'))
     } finally {
       setLoading(false)
     }

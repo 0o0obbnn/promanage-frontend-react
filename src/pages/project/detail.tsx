@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 interface ConfirmState {
@@ -79,6 +80,7 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 
 export const ProjectDetail = () => {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const projectId = Number(id)
   const navigate = useNavigate()
@@ -134,9 +136,9 @@ export const ProjectDetail = () => {
   const handleUpdateTaskStatus = async (id: number, statusVal: TaskStatus) => {
     try {
       await updateStatusMutation.mutateAsync({ id, status: statusVal })
-      toast.success('任务状态更新成功')
+      toast.success(t('toast.project.taskStatusUpdated'))
     } catch {
-      toast.error('任务状态更新失败')
+      toast.error(t('toast.project.taskStatusUpdateFailed'))
     }
   }
 
@@ -146,8 +148,8 @@ export const ProjectDetail = () => {
       message: '确定要删除该任务吗？',
       action: () => {
         deleteTaskMutation.mutateAsync(id)
-          .then(() => toast.success('任务已删除'))
-          .catch(() => toast.error('删除任务失败'))
+          .then(() => toast.success(t('toast.project.taskDeleted')))
+          .catch(() => toast.error(t('toast.project.taskDeleteFailed')))
       },
       variant: 'danger',
     })
@@ -169,7 +171,7 @@ export const ProjectDetail = () => {
         dueDate: newTaskDueDate || undefined,
         estimatedHours: newTaskEstimatedHours ? Number(newTaskEstimatedHours) : undefined
       })
-      toast.success('任务创建成功')
+      toast.success(t('toast.project.taskCreated'))
       setCreateTaskOpen(false)
       // Reset form
       setNewTaskTitle('')
@@ -181,7 +183,7 @@ export const ProjectDetail = () => {
       setNewTaskDueDate('')
       setNewTaskEstimatedHours('')
     } catch {
-      toast.error('创建任务失败')
+      toast.error(t('toast.project.taskCreateFailed'))
     }
   }
 
@@ -197,8 +199,8 @@ export const ProjectDetail = () => {
       message: '确定要归档该项目吗？归档后项目将处于只读状态。',
       action: () => {
         archiveMutation.mutateAsync(projectId)
-          .then(() => toast.success('项目已成功归档'))
-          .catch((err: unknown) => toast.error(err instanceof Error ? err.message : '归档项目失败'))
+          .then(() => toast.success(t('toast.project.projectArchived')))
+          .catch((err: unknown) => toast.error(err instanceof Error ? err.message : t('toast.project.archiveProjectFailed')))
       },
     })
   }
@@ -206,9 +208,9 @@ export const ProjectDetail = () => {
   const handleRestore = async () => {
     try {
       await restoreMutation.mutateAsync(projectId)
-      toast.success('项目已成功恢复')
+      toast.success(t('toast.project.projectRestored'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '恢复项目失败')
+      toast.error(err instanceof Error ? err.message : t('toast.project.restoreProjectFailed'))
     }
   }
 
@@ -218,8 +220,8 @@ export const ProjectDetail = () => {
       message: '警告：确定要永久删除该项目吗？此操作不可撤销，且将删除该项目下的所有关联任务和文档！',
       action: () => {
         deleteMutation.mutateAsync(projectId)
-          .then(() => { toast.success('项目已永久删除'); navigate('/projects') })
-          .catch((err: unknown) => toast.error(err instanceof Error ? err.message : '删除项目失败'))
+          .then(() => { toast.success(t('toast.project.projectDeleted')); navigate('/projects') })
+          .catch((err: unknown) => toast.error(err instanceof Error ? err.message : t('toast.project.deleteProjectFailed')))
       },
       variant: 'danger',
     })

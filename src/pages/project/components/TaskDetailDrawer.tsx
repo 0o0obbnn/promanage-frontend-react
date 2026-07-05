@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { AuthImage } from '@/components/common/AuthImage';
 import { Can } from '@/components/common/Can';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { uploadDocument } from '@/api/modules/document';
 import { useProjectMembers } from '@/hooks/useProject';
 import {
@@ -134,6 +135,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
   onUpdatePriority,
   onSelectTask,
 }) => {
+  const { t } = useTranslation();
   // Live queries
   const { data: freshTask } = useTaskDetail(task.id);
   const currentTask = freshTask || task;
@@ -192,9 +194,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     try {
       await updateTaskMutation.mutateAsync({ description: editedDescription });
       setIsEditingDescription(false);
-      toast.success('任务描述更新成功');
+      toast.success(t('toast.project.descriptionUpdated'));
     } catch {
-      toast.error('任务描述更新失败');
+      toast.error(t('toast.project.descriptionUpdateFailed'));
     }
   };
 
@@ -203,9 +205,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     try {
       await updateTaskStatusMutation.mutateAsync(newStatus);
       if (onUpdateStatus) onUpdateStatus(newStatus);
-      toast.success(`状态已更新为：${STATUS_LABELS[newStatus]}`);
+      toast.success(t('toast.project.statusUpdated', { label: STATUS_LABELS[newStatus] }));
     } catch {
-      toast.error('状态更新失败');
+      toast.error(t('toast.project.statusUpdateFailed'));
     }
   };
 
@@ -214,9 +216,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     try {
       await updateTaskMutation.mutateAsync({ priority: newPriority });
       if (onUpdatePriority) onUpdatePriority(newPriority);
-      toast.success(`优先级已更新为：${PRIORITY_LABELS[newPriority]}`);
+      toast.success(t('toast.project.priorityUpdated', { label: PRIORITY_LABELS[newPriority] }));
     } catch {
-      toast.error('优先级更新失败');
+      toast.error(t('toast.project.priorityUpdateFailed'));
     }
   };
 
@@ -225,9 +227,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     const parsedId = assigneeIdVal ? Number(assigneeIdVal) : undefined;
     try {
       await updateTaskMutation.mutateAsync({ assigneeId: parsedId });
-      toast.success('负责人已更新');
+      toast.success(t('toast.project.assigneeUpdated'));
     } catch {
-      toast.error('更新负责人失败');
+      toast.error(t('toast.project.assigneeUpdateFailed'));
     }
   };
 
@@ -235,9 +237,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
   const handleDateChange = async (field: 'startDate' | 'dueDate', val: string) => {
     try {
       await updateTaskMutation.mutateAsync({ [field]: val || undefined });
-      toast.success('时间参数已更新');
+      toast.success(t('toast.project.timeParamsUpdated'));
     } catch {
-      toast.error('时间更新失败');
+      toast.error(t('toast.project.timeUpdateFailed'));
     }
   };
 
@@ -245,9 +247,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     const numVal = val ? Number(val) : undefined;
     try {
       await updateTaskMutation.mutateAsync({ [field]: numVal });
-      toast.success('工时已更新');
+      toast.success(t('toast.project.hoursUpdated'));
     } catch {
-      toast.error('工时更新失败');
+      toast.error(t('toast.project.hoursUpdateFailed'));
     }
   };
 
@@ -258,27 +260,27 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     try {
       await createSubTaskMutation.mutateAsync({ title: newSubTaskTitle.trim() });
       setNewSubTaskTitle('');
-      toast.success('清单子任务添加成功');
+      toast.success(t('toast.project.subtaskAdded'));
     } catch {
-      toast.error('添加子任务失败');
+      toast.error(t('toast.project.subtaskAddFailed'));
     }
   };
 
   const handleToggleSubTask = async (subtaskId: number, completed: boolean) => {
     try {
       await toggleSubTaskMutation.mutateAsync({ id: subtaskId, completed });
-      toast.success(completed ? '清单项已完成' : '清单项已重置');
+      toast.success(completed ? t('toast.project.subtaskCompleted') : t('toast.project.subtaskReset'));
     } catch {
-      toast.error('更新清单项状态失败');
+      toast.error(t('toast.project.subtaskStatusUpdateFailed'));
     }
   };
 
   const handleDeleteSubTask = async (subtaskId: number) => {
     try {
       await deleteSubTaskMutation.mutateAsync(subtaskId);
-      toast.success('清单项已删除');
+      toast.success(t('toast.project.subtaskDeleted'));
     } catch {
-      toast.error('删除清单项失败');
+      toast.error(t('toast.project.subtaskDeleteFailed'));
     }
   };
 
@@ -295,8 +297,8 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
       const res = await uploadDocument(formData);
       return res.url;
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : '未知错误';
-      toast.error(`文件上传失败: ${errMsg}`);
+      const errMsg = err instanceof Error ? err.message : t('toast.project.unknownError');
+      toast.error(t('toast.project.fileUploadFailed', { error: errMsg }));
       throw err;
     } finally {
       setIsUploading(false);
@@ -312,13 +314,13 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
         const file = items[i].getAsFile();
         if (file) {
           e.preventDefault();
-          const toastId = toast.loading('正在上传粘贴的截图...');
+          const toastId = toast.loading(t('toast.project.uploadingScreenshot'));
           try {
             const url = await handleUploadFile(file);
             setCommentScreenshots(prev => [...prev, url]);
-            toast.success('截图粘贴并上传成功', { id: toastId });
+            toast.success(t('toast.project.screenshotPasted'), { id: toastId });
           } catch {
-            toast.error('截图上传失败', { id: toastId });
+            toast.error(t('toast.project.screenshotUploadFailed'), { id: toastId });
           }
         }
       }
@@ -340,9 +342,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
       await addCommentMutation.mutateAsync({ content: finalContent });
       setCommentContent('');
       setCommentScreenshots([]);
-      toast.success('评论发布成功');
+      toast.success(t('toast.project.commentPublished'));
     } catch {
-      toast.error('评论发布失败');
+      toast.error(t('toast.project.commentPublishFailed'));
     }
   };
 

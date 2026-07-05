@@ -381,5 +381,67 @@ export default {
         unknown: '未知'
       }
     }
+  },
+  toast: {
+    project: {
+      // TaskDetailDrawer
+      descriptionUpdated: '任务描述更新成功',
+      descriptionUpdateFailed: '任务描述更新失败',
+      statusUpdated: '状态已更新为：{{label}}',
+      statusUpdateFailed: '状态更新失败',
+      priorityUpdated: '优先级已更新为：{{label}}',
+      priorityUpdateFailed: '优先级更新失败',
+      assigneeUpdated: '负责人已更新',
+      assigneeUpdateFailed: '更新负责人失败',
+      timeParamsUpdated: '时间参数已更新',
+      timeUpdateFailed: '时间更新失败',
+      hoursUpdated: '工时已更新',
+      hoursUpdateFailed: '工时更新失败',
+      subtaskAdded: '清单子任务添加成功',
+      subtaskAddFailed: '添加子任务失败',
+      subtaskCompleted: '清单项已完成',
+      subtaskReset: '清单项已重置',
+      subtaskStatusUpdateFailed: '更新清单项状态失败',
+      subtaskDeleted: '清单项已删除',
+      subtaskDeleteFailed: '删除清单项失败',
+      fileUploadFailed: '文件上传失败: {{error}}',
+      unknownError: '未知错误',
+      uploadingScreenshot: '正在上传粘贴的截图...',
+      screenshotPasted: '截图粘贴并上传成功',
+      screenshotUploadFailed: '截图上传失败',
+      commentPublished: '评论发布成功',
+      commentPublishFailed: '评论发布失败',
+      // ProjectDetail (detail.tsx)
+      taskStatusUpdated: '任务状态更新成功',
+      taskStatusUpdateFailed: '任务状态更新失败',
+      taskDeleted: '任务已删除',
+      taskDeleteFailed: '删除任务失败',
+      taskCreated: '任务创建成功',
+      taskCreateFailed: '创建任务失败',
+      projectArchived: '项目已成功归档',
+      archiveProjectFailed: '归档项目失败',
+      projectRestored: '项目已成功恢复',
+      restoreProjectFailed: '恢复项目失败',
+      projectDeleted: '项目已永久删除',
+      deleteProjectFailed: '删除项目失败',
+      // ProjectSettingsPanel
+      settingsSaved: '项目设置保存成功',
+      saveFailedRetry: '保存修改失败，请重试',
+      operationFailed: '操作失败',
+      // AddMemberModal
+      memberAdded: '成员添加成功',
+      memberAddFailed: '添加成员失败',
+      initFailed: '获取初始化数据失败: {{detail}}',
+      selectUser: '请选择用户',
+      selectRole: '请选择角色',
+      // EditMemberRoleModal
+      loadRolesFailed: '加载系统角色列表失败',
+      memberRoleUpdated: '成员角色更新成功',
+      memberRoleUpdateFailed: '更新成员角色失败',
+      // ProjectFormModal
+      projectUpdated: '项目更新成功',
+      projectCreated: '项目创建成功',
+      operationFailedRetry: '操作失败，请重试'
+    }
   }
 }
