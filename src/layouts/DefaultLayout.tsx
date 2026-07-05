@@ -1,10 +1,12 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { User, Settings as SettingsIcon, LogOut } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import AppShell from './chassis/AppShell'
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
+import { ShortcutHelp } from '@/components/common/ShortcutHelp'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +20,9 @@ export const DefaultLayout = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
+  const [showShortcutHelp, setShowShortcutHelp] = useState(false)
+
+  useKeyboardShortcuts({ onShowHelp: () => setShowShortcutHelp(true) })
 
   const userInfo = useAuthStore((state) => state.userInfo)
   const logout = useAuthStore((state) => state.logout)
@@ -64,6 +69,8 @@ export const DefaultLayout = () => {
           <Outlet />
         </motion.div>
       </AnimatePresence>
+
+      <ShortcutHelp open={showShortcutHelp} onOpenChange={setShowShortcutHelp} />
     </AppShell>
   )
 }
