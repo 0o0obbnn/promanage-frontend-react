@@ -70,7 +70,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
       setUserLoading(false)
       setRolesLoading(false)
     }
-  }, [existingMemberIds])
+  }, [existingMemberIds, t])
 
   useEffect(() => {
     if (open) {

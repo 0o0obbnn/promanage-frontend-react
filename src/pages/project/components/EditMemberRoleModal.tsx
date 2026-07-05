@@ -51,7 +51,7 @@ export const EditMemberRoleModal: React.FC<EditMemberRoleModalProps> = ({
       fetchRoles()
       setSelectedRoleId(member?.roleId || null)
     }
-  }, [open, member])
+  }, [open, member, t])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
