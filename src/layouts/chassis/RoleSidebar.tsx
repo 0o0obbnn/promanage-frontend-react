@@ -189,6 +189,7 @@ export const RoleSidebar = ({
       )}
 
       <motion.aside
+        data-tour="sidebar"
         initial={isPinned ? "visible" : "hidden"}
         animate={isPinned ? "visible" : (isHoveredActive ? "visible" : "hidden")}
         variants={sidebarVariants}

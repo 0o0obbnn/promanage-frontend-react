@@ -7,6 +7,7 @@ import { useAuthStore } from '@/stores/useAuthStore'
 import AppShell from './chassis/AppShell'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { ShortcutHelp } from '@/components/common/ShortcutHelp'
+import { Tour } from '@/components/onboarding/Tour'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -71,6 +72,7 @@ export const DefaultLayout = () => {
       </AnimatePresence>
 
       <ShortcutHelp open={showShortcutHelp} onOpenChange={setShowShortcutHelp} />
+      <Tour />
     </AppShell>
   )
 }
