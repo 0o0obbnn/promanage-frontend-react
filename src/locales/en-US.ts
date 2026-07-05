@@ -442,6 +442,75 @@ export default {
       projectUpdated: 'Project updated successfully',
       projectCreated: 'Project created successfully',
       operationFailedRetry: 'Operation failed, please try again'
+    },
+    document: {
+      // detail.tsx
+      saveExcelVersionFailed: 'Failed to save new spreadsheet version: {{error}}',
+      rollbackFailed: 'Failed to rollback version',
+      deleteFailed: 'Failed to delete document',
+      selectFileToUpload: 'Please select a file to upload',
+      enterVersionChanges: 'Please enter change notes for the new version',
+      statusChangeFailed: 'Failed to change status: {{error}}',
+      publishCommentFailed: 'Failed to publish comment',
+      submitAnnotationFailed: 'Failed to submit annotation',
+      acceptAnnotationFailed: 'Failed to accept annotation',
+      undoAcceptFailed: 'Failed to undo acceptance',
+      deleteCommentFailed: 'Failed to delete comment'
+    },
+    test: {
+      // index.tsx
+      noModulesForExport: 'No modules in the current list, cannot export scheme',
+      schemeExportSuccess: 'Test scheme Markdown exported successfully',
+      selectValidProject: 'Please select a valid project first',
+      noCasesForExport: 'No test cases available for export',
+      csvExportSuccess: 'Test cases CSV exported successfully',
+      // TestCaseFormModal.tsx
+      fillValidStep: 'Please fill in at least one valid test step',
+      // bug-detail.tsx / bugs.tsx
+      bugStatusTransitioned: 'Bug status successfully transitioned to {{status}}',
+      bugStatusUpdated: 'Bug #{{id}} status updated to {{status}}'
+    },
+    admin: {
+      // users/index.tsx
+      userUpdated: 'User updated',
+      roleAssigned: 'Role assigned',
+      roleAssignFailed: 'Failed to assign role',
+      userDeleted: 'User deleted',
+      passwordReset: 'Password has been reset and sent to the user email',
+      // CreateUserDialog.tsx
+      userCreated: 'User created',
+      userCreateFailed: 'Failed to create user',
+      fillUsernamePassword: 'Please fill in username and password',
+      // organizations/index.tsx
+      memberAdded: 'Member added',
+      memberEnabled: 'Member enabled',
+      memberDisabled: 'Member disabled',
+      memberRemoved: 'Member removed',
+      // roles/index.tsx
+      permissionsUpdated: 'Permissions updated',
+      // policies/index.tsx
+      policyConfigUpdated: 'Policy configuration updated',
+      policyEnabled: 'Policy enabled',
+      policyDisabled: 'Policy disabled'
+    },
+    task: {
+      // index.tsx
+      deleteSuccess: 'Task deleted successfully',
+      deleteFailed: 'Failed to delete task',
+      statusUpdateSuccess: 'Task status updated successfully',
+      statusUpdateFailed: 'Failed to update task status'
+    },
+    common: {
+      operationFailed: 'Operation failed',
+      // inbox/index.tsx
+      selectItemsFirst: 'Please select items first',
+      batchActionResult: '{{label}} {{count}} item(s)',
+      // notification/index.tsx
+      selectReassignUser: 'Please select a user to reassign to',
+      // settings/index.tsx
+      profileSaved: 'Profile saved',
+      // user/index.tsx
+      profileUpdated: 'Profile updated'
     }
   }
 }

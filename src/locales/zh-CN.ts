@@ -442,6 +442,75 @@ export default {
       projectUpdated: '项目更新成功',
       projectCreated: '项目创建成功',
       operationFailedRetry: '操作失败，请重试'
+    },
+    document: {
+      // detail.tsx
+      saveExcelVersionFailed: '保存表格新版本失败: {{error}}',
+      rollbackFailed: '回滚版本失败',
+      deleteFailed: '删除文档失败',
+      selectFileToUpload: '请选择需要上传的文件',
+      enterVersionChanges: '请输入新版本变更说明',
+      statusChangeFailed: '状态变更失败: {{error}}',
+      publishCommentFailed: '发表评论失败',
+      submitAnnotationFailed: '提交批注失败',
+      acceptAnnotationFailed: '采纳批注失败',
+      undoAcceptFailed: '撤销采纳失败',
+      deleteCommentFailed: '删除评论失败'
+    },
+    test: {
+      // index.tsx
+      noModulesForExport: '当前列表无模块，无法导出方案',
+      schemeExportSuccess: '测试方案 Markdown 导出成功',
+      selectValidProject: '请先选择一个有效的项目',
+      noCasesForExport: '当前列表没有可用例供导出',
+      csvExportSuccess: '导出用例 CSV 成功',
+      // TestCaseFormModal.tsx
+      fillValidStep: '请至少填写一个有效的测试步骤',
+      // bug-detail.tsx / bugs.tsx
+      bugStatusTransitioned: '缺陷状态成功流转为 {{status}}',
+      bugStatusUpdated: '缺陷 #{{id}} 状态已更新为 {{status}}'
+    },
+    admin: {
+      // users/index.tsx
+      userUpdated: '用户已更新',
+      roleAssigned: '角色已分配',
+      roleAssignFailed: '角色分配失败',
+      userDeleted: '用户已删除',
+      passwordReset: '密码已重置，已发送至用户邮箱',
+      // CreateUserDialog.tsx
+      userCreated: '用户已创建',
+      userCreateFailed: '创建用户失败',
+      fillUsernamePassword: '请填写用户名和密码',
+      // organizations/index.tsx
+      memberAdded: '成员已添加',
+      memberEnabled: '成员已启用',
+      memberDisabled: '成员已禁用',
+      memberRemoved: '成员已移除',
+      // roles/index.tsx
+      permissionsUpdated: '权限已更新',
+      // policies/index.tsx
+      policyConfigUpdated: '策略配置已更新',
+      policyEnabled: '策略已启用',
+      policyDisabled: '策略已禁用'
+    },
+    task: {
+      // index.tsx
+      deleteSuccess: '任务删除成功',
+      deleteFailed: '任务删除失败',
+      statusUpdateSuccess: '任务状态更新成功',
+      statusUpdateFailed: '任务状态更新失败'
+    },
+    common: {
+      operationFailed: '操作失败',
+      // inbox/index.tsx
+      selectItemsFirst: '请先选择条目',
+      batchActionResult: '{{label}} {{count}} 项',
+      // notification/index.tsx
+      selectReassignUser: '请选择转派目标用户',
+      // settings/index.tsx
+      profileSaved: '个人资料已保存',
+      // user/index.tsx
+      profileUpdated: '资料已更新'
     }
   }
 }

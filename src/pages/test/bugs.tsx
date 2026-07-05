@@ -32,6 +32,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 const FILTER_SEVERITY_MAP: Record<string, BugSeverity | 'ALL'> = {
   'ALL': 'ALL',
   [BugSeverity.BLOCKER]: BugSeverity.BLOCKER,
@@ -71,6 +72,7 @@ interface BugListProps {
 
 export function BugList({ projectId: propProjectId, showHeader = true }: BugListProps = {}) {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
   const view = searchParams.get('view') || 'kanban'
 
@@ -153,8 +155,8 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       const res = await uploadDocument(formData)
       return res.url
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : '未知错误'
-      toast.error(`图片上传失败: ${errMsg}`)
+      const errMsg = err instanceof Error ? err.message : t('toast.project.unknownError')
+      toast.error(t('toast.project.fileUploadFailed', { error: errMsg }))
       throw err
     } finally {
       setIsUploading(false)
@@ -169,13 +171,13 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
         const file = items[i].getAsFile()
         if (file) {
           e.preventDefault()
-          const toastId = toast.loading('正在上传粘贴的截图...')
+          const toastId = toast.loading(t('toast.project.uploadingScreenshot'))
           try {
             const url = await handleUploadFile(file)
             setDescriptionScreenshots(prev => [...prev, url])
-            toast.success('截图粘贴并上传成功', { id: toastId })
+            toast.success(t('toast.project.screenshotPasted'), { id: toastId })
           } catch {
-            toast.error('截图上传失败', { id: toastId })
+            toast.error(t('toast.project.screenshotUploadFailed'), { id: toastId })
           }
         }
       }
@@ -286,7 +288,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
           updateBugStatusMutation.reset()
         }
       })
-      toast.success(`缺陷 #${bugId} 状态已更新为 ${toColId}`)
+      toast.success(t('toast.test.bugStatusUpdated', { id: bugId, status: toColId }))
     } catch {
       // Handled by hook
     }

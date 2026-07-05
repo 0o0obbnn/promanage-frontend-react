@@ -19,6 +19,8 @@ import {
 import { useCreateTestCase, useUpdateTestCase } from '@/hooks/useTest'
 import { useProjectMembers } from '@/hooks/useProject'
 import { Plus, Trash, ArrowUp, ArrowDown, X, Sparkles } from 'lucide-react'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 interface TestCaseFormModalProps {
   open: boolean
@@ -46,6 +48,7 @@ const PRIORITY_MAP: Record<string, TestCasePriority> = {
 }
 
 export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCaseFormModalProps) {
+  const { t } = useTranslation()
   const isEdit = !!testCase
 
   // Form states
@@ -179,7 +182,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
     // Simple validation for steps
     const validSteps = steps.filter(s => s.description.trim())
     if (validSteps.length === 0) {
-      toast.error('请至少填写一个有效的测试步骤')
+      toast.error(t('toast.test.fillValidStep'))
       return
     }
 

@@ -37,6 +37,7 @@ import {
 import { toast } from 'sonner'
 import { AuthImage } from '@/components/common/AuthImage'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { useTranslation } from 'react-i18next'
 
 interface ConfirmState {
   open: boolean
@@ -130,6 +131,7 @@ export function BugDetail() {
   const { id } = useParams<{ id: string }>()
   const bugId = Number(id)
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   // Image Lightbox preview url
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -193,8 +195,8 @@ export function BugDetail() {
       const res = await uploadDocument(formData)
       return res.url
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : '未知错误'
-      toast.error(`图片上传失败: ${errMsg}`)
+      const errMsg = err instanceof Error ? err.message : t('toast.project.unknownError')
+      toast.error(t('toast.project.fileUploadFailed', { error: errMsg }))
       throw err
     } finally {
       setIsUploading(false)
@@ -209,13 +211,13 @@ export function BugDetail() {
         const file = items[i].getAsFile()
         if (file) {
           e.preventDefault()
-          const toastId = toast.loading('正在上传粘贴的截图...')
+          const toastId = toast.loading(t('toast.project.uploadingScreenshot'))
           try {
             const url = await handleUploadFile(file)
             setCommentScreenshots(prev => [...prev, url])
-            toast.success('截图粘贴并上传成功', { id: toastId })
+            toast.success(t('toast.project.screenshotPasted'), { id: toastId })
           } catch {
-            toast.error('截图上传失败', { id: toastId })
+            toast.error(t('toast.project.screenshotUploadFailed'), { id: toastId })
           }
         }
       }
@@ -230,13 +232,13 @@ export function BugDetail() {
         const file = items[i].getAsFile()
         if (file) {
           e.preventDefault()
-          const toastId = toast.loading('正在上传粘贴的截图...')
+          const toastId = toast.loading(t('toast.project.uploadingScreenshot'))
           try {
             const url = await handleUploadFile(file)
             setStatusScreenshotUrl(url)
-            toast.success('截图粘贴并上传成功', { id: toastId })
+            toast.success(t('toast.project.screenshotPasted'), { id: toastId })
           } catch {
-            toast.error('截图上传失败', { id: toastId })
+            toast.error(t('toast.project.screenshotUploadFailed'), { id: toastId })
           }
         }
       }
@@ -251,13 +253,13 @@ export function BugDetail() {
         const file = items[i].getAsFile()
         if (file) {
           e.preventDefault()
-          const toastId = toast.loading('正在上传粘贴的截图...')
+          const toastId = toast.loading(t('toast.project.uploadingScreenshot'))
           try {
             const url = await handleUploadFile(file)
             setEditDescriptionScreenshots(prev => [...prev, url])
-            toast.success('截图粘贴并上传成功', { id: toastId })
+            toast.success(t('toast.project.screenshotPasted'), { id: toastId })
           } catch {
-            toast.error('截图上传失败', { id: toastId })
+            toast.error(t('toast.project.screenshotUploadFailed'), { id: toastId })
           }
         }
       }
@@ -371,7 +373,7 @@ export function BugDetail() {
         comment: finalComment || undefined
       })
       setStatusModalOpen(false)
-      toast.success(`缺陷状态成功流转为 ${targetStatus}`)
+      toast.success(t('toast.test.bugStatusTransitioned', { status: targetStatus }))
     } catch {
       // Handled
     }

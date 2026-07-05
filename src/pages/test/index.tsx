@@ -48,6 +48,7 @@ import { BugList } from './bugs'
 import { toast } from 'sonner'
 import { AuthImage } from '@/components/common/AuthImage'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { useTranslation } from 'react-i18next'
 
 interface ConfirmState {
   open: boolean
@@ -89,6 +90,7 @@ const FILTER_STATUS_MAP: Record<string, TestCaseStatus | 'ALL'> = {
 }
 
 export function TestCenter() {
+  const { t } = useTranslation()
   // Active Project Selection
   const { data: projectsData } = useProjects()
   const projects = useMemo(() => projectsData?.list || [], [projectsData])
@@ -236,7 +238,7 @@ export function TestCenter() {
 
   const handleExportSchemeMarkdown = () => {
     if (schemes.length === 0) {
-      toast.error('当前列表无模块，无法导出方案')
+      toast.error(t('toast.test.noModulesForExport'))
       return
     }
 
@@ -269,7 +271,7 @@ ${schemes.map(s => `
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    toast.success('测试方案 Markdown 导出成功')
+    toast.success(t('toast.test.schemeExportSuccess'))
   }
 
   const { data: testPlans = [], isLoading: isPlansLoading } = useTestPlans(
@@ -319,7 +321,7 @@ ${schemes.map(s => `
     const file = e.target.files?.[0]
     if (!file) return
     if (!activeProjectId) {
-      toast.error('请先选择一个有效的项目')
+      toast.error(t('toast.test.selectValidProject'))
       return
     }
     await importCasesMutation.mutateAsync(file)
@@ -330,7 +332,7 @@ ${schemes.map(s => `
   const handleExportTestCases = () => {
     // Generate a quick CSV client-side since backend blobs can be flaky on memory drivers
     if (testCases.length === 0) {
-      toast.error('当前列表没有可用例供导出')
+      toast.error(t('toast.test.noCasesForExport'))
       return
     }
 
@@ -356,7 +358,7 @@ ${schemes.map(s => `
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
-    toast.success('导出用例 CSV 成功')
+    toast.success(t('toast.test.csvExportSuccess'))
   }
 
   // Row operations

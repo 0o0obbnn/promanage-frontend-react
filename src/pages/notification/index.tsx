@@ -55,10 +55,12 @@ import {
 } from '@/components/ui/dialog'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 import { UserPicker } from './components/UserPicker'
 
 export function NotificationsPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<'notifications' | 'inbox' | 'approvals' | 'settings'>('notifications')
 
@@ -124,7 +126,7 @@ export function NotificationsPage() {
     } else if (approvalActionType === 'reassign') {
       const assigneeId = parseInt(reassignUserId)
       if (!assigneeId) {
-        toast.error('请选择转派目标用户')
+        toast.error(t('toast.common.selectReassignUser'))
         return
       }
       reassignMutation.mutate({

@@ -16,11 +16,13 @@ import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { CreateUserDialog } from './CreateUserDialog'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 // 编辑用户弹窗
 function EditUserDialog({ user, open, onClose }: { user: User | null; open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [form, setForm] = useState({
     realName: '',
@@ -48,7 +50,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
       return userApi.updateUser(user.id, data)
     },
     onSuccess: () => {
-      toast.success('用户已更新')
+      toast.success(t('toast.admin.userUpdated'))
       qc.invalidateQueries({ queryKey: ['admin-users'] })
       onClose()
     },
@@ -145,6 +147,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
 
 // 角色分配弹窗
 function AssignRolesDialog({ user, open, onClose }: { user: User | null; open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([])
 
@@ -166,12 +169,12 @@ function AssignRolesDialog({ user, open, onClose }: { user: User | null; open: b
       return userApi.assignRoles(user.id, selectedRoleIds)
     },
     onSuccess: () => {
-      toast.success('角色已分配')
+      toast.success(t('toast.admin.roleAssigned'))
       qc.invalidateQueries({ queryKey: ['admin-users'] })
       onClose()
     },
     onError: () => {
-      toast.error('角色分配失败')
+      toast.error(t('toast.admin.roleAssignFailed'))
     },
   })
 
@@ -221,6 +224,7 @@ function AssignRolesDialog({ user, open, onClose }: { user: User | null; open: b
 }
 
 export function AdminUsers() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const { page, pageSize, setPage } = usePagination(10)
   const [keyword, setKeyword] = useState('')
@@ -244,12 +248,12 @@ export function AdminUsers() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => userApi.deleteUser(id),
-    onSuccess: () => { toast.success('用户已删除'); invalidate() },
+    onSuccess: () => { toast.success(t('toast.admin.userDeleted')); invalidate() },
   })
 
   const resetPwdMutation = useMutation({
     mutationFn: (id: number) => userApi.resetPassword(id),
-    onSuccess: () => toast.success('密码已重置，已发送至用户邮箱'),
+    onSuccess: () => toast.success(t('toast.admin.passwordReset')),
   })
 
   const list = data?.list ?? []

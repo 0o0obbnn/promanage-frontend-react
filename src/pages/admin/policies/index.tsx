@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 const RISK_LABEL: Record<string, { text: string; cls: string }> = {
   LOW: { text: '低', cls: 'bg-zinc-800 text-zinc-400' },
@@ -22,6 +23,7 @@ const RISK_LABEL: Record<string, { text: string; cls: string }> = {
 
 // 策略配置编辑表单
 function PolicyConfigForm({ policy, onClose }: { policy: PolicyItem; onClose: () => void }) {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [config, setConfig] = useState<Record<string, string | number | boolean>>({})
 
@@ -39,7 +41,7 @@ function PolicyConfigForm({ policy, onClose }: { policy: PolicyItem; onClose: ()
   const updateMutation = useMutation({
     mutationFn: () => systemApi.updatePolicy(policy.id, { config }),
     onSuccess: () => {
-      toast.success('策略配置已更新')
+      toast.success(t('toast.admin.policyConfigUpdated'))
       qc.invalidateQueries({ queryKey: ['admin-policies'] })
       onClose()
     },
@@ -102,6 +104,7 @@ function PolicyConfigForm({ policy, onClose }: { policy: PolicyItem; onClose: ()
 }
 
 export function AdminPolicies() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const { data: policies, isLoading } = useQuery({
@@ -113,7 +116,7 @@ export function AdminPolicies() {
     mutationFn: ({ id, enabled }: { id: number; enabled: boolean }) =>
       systemApi.updatePolicyStatus(id, enabled),
     onSuccess: (_d, vars) => {
-      toast.success(vars.enabled ? '策略已启用' : '策略已禁用')
+      toast.success(vars.enabled ? t('toast.admin.policyEnabled') : t('toast.admin.policyDisabled'))
       qc.invalidateQueries({ queryKey: ['admin-policies'] })
     },
   })
