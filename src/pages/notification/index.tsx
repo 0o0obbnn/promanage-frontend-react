@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Bell,
   Mail,
@@ -58,6 +58,7 @@ import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 import { UserPicker } from './components/UserPicker'
+import { BulkActions } from '@/components/common/BulkActions'
 
 export function NotificationsPage() {
   const { t } = useTranslation()
@@ -90,6 +91,34 @@ export function NotificationsPage() {
   })
   const claimMutation = useBatchClaimInboxItems()
   const archiveMutation = useBatchArchiveInboxItems()
+  const [selectedInboxIds, setSelectedInboxIds] = useState<number[]>([])
+
+  // Reset inbox selection when filter changes (the visible list changes).
+  useEffect(() => {
+    setSelectedInboxIds([])
+  }, [inboxFilterStatus])
+
+  const toggleInboxItem = (id: number) => {
+    setSelectedInboxIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    )
+  }
+
+  const handleBatchClaim = () => {
+    if (selectedInboxIds.length === 0) return
+    claimMutation.mutate(
+      { itemIds: selectedInboxIds },
+      { onSuccess: () => setSelectedInboxIds([]) }
+    )
+  }
+
+  const handleBatchArchive = () => {
+    if (selectedInboxIds.length === 0) return
+    archiveMutation.mutate(
+      { itemIds: selectedInboxIds },
+      { onSuccess: () => setSelectedInboxIds([]) }
+    )
+  }
 
   // --- TAB 3: APPROVALS DATA ---
   const { data: approvalsData, isLoading: isLoadingApprovals } = useInboxApprovals({
@@ -483,11 +512,37 @@ export function NotificationsPage() {
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-2.5">
-                {inboxData.list.map((item) => (
+                {/* Select-all row */}
+                <label className="flex items-center gap-2 text-xs text-zinc-400 cursor-pointer select-none px-1">
+                  <input
+                    type="checkbox"
+                    checked={
+                      inboxData.list.length > 0 &&
+                      selectedInboxIds.length === inboxData.list.length
+                    }
+                    onChange={(e) =>
+                      setSelectedInboxIds(e.target.checked ? inboxData.list.map((i) => i.id) : [])
+                    }
+                    className="rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                  />
+                  全选当前页 ({inboxData.list.length})
+                </label>
+                {inboxData.list.map((item) => {
+                  const isChecked = selectedInboxIds.includes(item.id)
+                  return (
                   <div
                     key={item.id}
-                    className="border border-zinc-850 bg-zinc-950 hover:bg-zinc-900/60 rounded-xl p-4 flex items-center justify-between gap-4 transition-all group"
+                    className={`border bg-zinc-950 hover:bg-zinc-900/60 rounded-xl p-4 flex items-center justify-between gap-4 transition-all group ${
+                      isChecked ? 'border-indigo-600/60 ring-1 ring-indigo-600/30' : 'border-zinc-850'
+                    }`}
                   >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleInboxItem(item.id)}
+                        className="rounded border-zinc-700 bg-zinc-900 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
+                      />
                     <div
                       className="flex-1 min-w-0 cursor-pointer"
                       onClick={() => navigate(item.entityUrl)}
@@ -516,6 +571,7 @@ export function NotificationsPage() {
                       <p className="text-[10px] text-zinc-400 font-mono mt-1">
                         类型: {item.entityType} | ID: {item.entityId} | 创建: {dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}
                       </p>
+                    </div>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
@@ -551,7 +607,8 @@ export function NotificationsPage() {
                       </Button>
                     </div>
                   </div>
-                ))}
+                  )
+                })}
               </div>
             )}
           </div>
@@ -808,6 +865,18 @@ export function NotificationsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Bulk actions toolbar (inbox tab) */}
+      {activeTab === 'inbox' && (
+        <BulkActions
+          selectedCount={selectedInboxIds.length}
+          onClearSelection={() => setSelectedInboxIds([])}
+          actions={[
+            { label: '批量认领', onClick: handleBatchClaim, hidden: inboxFilterStatus !== 'PENDING' },
+            { label: '批量归档', onClick: handleBatchArchive },
+          ]}
+        />
+      )}
     </div>
   )
 }
