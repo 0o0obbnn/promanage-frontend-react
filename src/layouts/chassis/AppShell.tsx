@@ -61,12 +61,13 @@ export const AppShell = ({
   }, [effectiveRole, resolvedTheme, applyRoleTheme])
 
   // Watch and key listener for collapsing sidebar (Cmd+B / Ctrl+B)
+  // 三态:expanded ↔ rail 切换;overlay 仅由屏幕边缘 hover 触发,不参与快捷键循环
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent) => {
       const isMod = e.metaKey || e.ctrlKey
       if (isMod && e.key.toLowerCase() === 'b') {
         e.preventDefault()
-        setSidebarState((prev) => (prev === 'collapsed' ? 'expanded' : 'collapsed'))
+        setSidebarState((prev) => (prev === 'expanded' ? 'rail' : 'expanded'))
       }
     }
     document.addEventListener('keydown', handleKeydown)

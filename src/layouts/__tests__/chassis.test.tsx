@@ -7,13 +7,36 @@ import { TopBar } from '../chassis/TopBar'
 import { AppShell } from '../chassis/AppShell'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import zhCN from '../../locales/zh-CN'
 
-// Mock useMenuItems hook
+// i18n mock:解析 nav.* 等键(回退到原始 key)
+const getTranslation = (key: string): string => {
+  const parts = key.split('.')
+  let current: unknown = zhCN
+  for (const part of parts) {
+    if (current && typeof current === 'object' && part in current) {
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      current = (current as Record<string, unknown>)[part]
+    } else {
+      return key
+    }
+  }
+  return typeof current === 'string' ? current : key
+}
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (str: string, opts?: { defaultValue?: string }) =>
+      opts?.defaultValue ?? getTranslation(str),
+  }),
+}))
+
+// Mock useMenuItems hook(含新 useNavBadges 导出)
 vi.mock('@/hooks/useMenuItems', () => ({
   useMenuItems: () => ({
     filteredMenuItems: [
-      { key: 'dashboard', label: '指挥甲板', route: '/dashboard', icon: 'DashboardOutlined' },
-      { key: 'projects', label: '项目矩阵', route: '/projects', icon: 'ProjectOutlined', badge: '5' }
+      { key: 'dashboard', label: '指挥甲板', route: '/dashboard', icon: 'DashboardOutlined', group: 'collaboration' },
+      { key: 'projects', label: '项目矩阵', route: '/projects', icon: 'ProjectOutlined', badge: '5', group: 'collaboration' }
     ]
   })
 }))
@@ -52,10 +75,10 @@ describe('Chassis Layout Components', () => {
       expect(screen.getByText('5')).toBeInTheDocument() // Badge
     })
 
-    it('should not display labels in collapsed state', () => {
+    it('should not display labels in rail state', () => {
       render(
         <MemoryRouter>
-          <RoleSidebar {...defaultProps} state="collapsed" />
+          <RoleSidebar {...defaultProps} state="rail" />
         </MemoryRouter>
       )
 
@@ -83,9 +106,10 @@ describe('Chassis Layout Components', () => {
         </MemoryRouter>
       )
 
-      const toggleBtn = screen.getByRole('button', { name: /折叠侧边栏/i })
+      // nav.collapse = '折叠为图标栏'
+      const toggleBtn = screen.getByRole('button', { name: /折叠为图标栏/i })
       fireEvent.click(toggleBtn)
-      expect(defaultProps.onToggle).toHaveBeenCalledWith('collapsed')
+      expect(defaultProps.onToggle).toHaveBeenCalledWith('rail')
     })
   })
 

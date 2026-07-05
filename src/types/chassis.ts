@@ -8,7 +8,7 @@ import type { FeatureKey } from '@/config/features'
 
 export type ThemeMode = 'dark' | 'light' | 'auto'
 
-export type SidebarState = 'expanded' | 'collapsed'
+export type SidebarState = 'expanded' | 'rail' | 'overlay'
 
 export interface NavItem {
   key: string
@@ -19,7 +19,7 @@ export interface NavItem {
   badge?: number | string
   disabled?: boolean
   permissions?: string[]
-  group?: 'workspace' | 'admin'
+  group?: 'collaboration' | 'quality' | 'communication' | 'admin'
   shortcut?: string
   /** feature flag:该菜单项仅在对应 flag 开启时显示。未实现页面挂此字段。 */
   featureFlag?: FeatureKey
