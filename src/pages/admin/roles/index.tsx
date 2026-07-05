@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 /**
  * 权限码 → 中文说明（hover tooltip）。
@@ -165,6 +166,7 @@ function CreateRoleDialog({ open, onClose }: { open: boolean; onClose: () => voi
 }
 
 export function AdminRoles() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null)
   const [searchCode, setSearchCode] = useState('')
@@ -188,7 +190,7 @@ export function AdminRoles() {
     mutationFn: ({ roleId, codes }: { roleId: number; codes: string[] }) =>
       systemApi.updateRolePermissions(roleId, codes),
     onSuccess: () => {
-      toast.success('权限已更新')
+      toast.success(t('toast.admin.permissionsUpdated'))
       setWorkingTree(null)
       if (selectedRoleId != null) qc.invalidateQueries({ queryKey: ['admin-role-permissions', selectedRoleId] })
     },

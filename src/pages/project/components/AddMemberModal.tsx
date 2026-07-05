@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
   existingMemberIds,
   onAddMember
 }) => {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [userLoading, setUserLoading] = useState(false)
   const [rolesLoading, setRolesLoading] = useState(false)
@@ -63,7 +65,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
         setSelectedRoleId(devRole ? devRole.id : roleRes[0].id)
       }
     } catch (err: unknown) {
-      toast.error('获取初始化数据失败: ' + (err instanceof Error ? err.message : ''))
+      toast.error(t('toast.project.initFailed', { detail: err instanceof Error ? err.message : '' }))
     } finally {
       setUserLoading(false)
       setRolesLoading(false)
@@ -103,21 +105,21 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedUserId) {
-      toast.error('请选择用户')
+      toast.error(t('toast.project.selectUser'))
       return
     }
     if (!selectedRoleId) {
-      toast.error('请选择角色')
+      toast.error(t('toast.project.selectRole'))
       return
     }
 
     setLoading(true)
     try {
       await onAddMember(selectedUserId, selectedRoleId, remark || undefined)
-      toast.success('成员添加成功')
+      toast.success(t('toast.project.memberAdded'))
       onOpenChange(false)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '添加成员失败')
+      toast.error(err instanceof Error ? err.message : t('toast.project.memberAddFailed'))
     } finally {
       setLoading(false)
     }

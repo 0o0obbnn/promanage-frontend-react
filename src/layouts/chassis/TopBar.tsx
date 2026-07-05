@@ -62,6 +62,7 @@ export const TopBar = ({
         {showSearch && (
           <button
             onClick={onSearchFocus}
+            data-tour="search"
             className="flex items-center gap-2 px-3 py-1.5 bg-zinc-900 border border-zinc-800 hover:border-zinc-700/80 rounded-md cursor-pointer transition-all duration-150"
             aria-label="搜索 (⌘/)"
             type="button"
@@ -93,6 +94,7 @@ export const TopBar = ({
 
         <button
           onClick={onNotificationClick}
+          data-tour="notifications"
           className="relative flex items-center justify-center w-9 h-9 rounded-md text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 transition-all cursor-pointer border-none bg-transparent"
           title="通知"
           aria-label="通知"

@@ -11,6 +11,7 @@ import { TaskFilterBar } from '../project/components/TaskFilterBar';
 import { TaskDetailDrawer } from '../project/components/TaskDetailDrawer';
 import { TaskStatus, TaskPriority } from '@/types/task';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 
 interface ConfirmState {
@@ -32,6 +33,7 @@ function pickPriority(v: string): TaskPriority | undefined {
 }
 
 export const TaskWorkspace: React.FC = () => {
+  const { t } = useTranslation();
   const userInfo = useAuthStore(state => state.userInfo);
   const [keyword, setKeyword] = useState('');
   const [status, setStatus] = useState('ALL');
@@ -61,8 +63,8 @@ export const TaskWorkspace: React.FC = () => {
       message: '您确定要删除这个任务吗？',
       action: () => {
         deleteTaskMutation.mutateAsync(id)
-          .then(() => toast.success('任务删除成功'))
-          .catch(() => toast.error('任务删除失败'));
+          .then(() => toast.success(t('toast.task.deleteSuccess')))
+          .catch(() => toast.error(t('toast.task.deleteFailed')));
       },
       variant: 'danger',
     });
@@ -71,9 +73,9 @@ export const TaskWorkspace: React.FC = () => {
   const handleUpdateTaskStatus = async (id: number, newStatus: TaskStatus) => {
     try {
       await updateStatusMutation.mutateAsync({ id, status: newStatus });
-      toast.success('任务状态更新成功');
+      toast.success(t('toast.task.statusUpdateSuccess'));
     } catch {
-      toast.error('任务状态更新失败');
+      toast.error(t('toast.task.statusUpdateFailed'));
     }
   };
 

@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 const EMPTY_FORM = {
   username: '',
@@ -23,6 +24,7 @@ const EMPTY_FORM = {
 }
 
 export function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [form, setForm] = useState({ ...EMPTY_FORM })
 
@@ -36,18 +38,18 @@ export function CreateUserDialog({ open, onClose }: { open: boolean; onClose: ()
   const createMutation = useMutation({
     mutationFn: (data: UserCreate) => userApi.createUser(data),
     onSuccess: () => {
-      toast.success('用户已创建')
+      toast.success(t('toast.admin.userCreated'))
       qc.invalidateQueries({ queryKey: ['admin-users'] })
       onClose()
     },
     onError: () => {
-      toast.error('创建用户失败')
+      toast.error(t('toast.admin.userCreateFailed'))
     },
   })
 
   const handleSubmit = () => {
     if (!form.username || !form.password) {
-      toast.error('请填写用户名和密码')
+      toast.error(t('toast.admin.fillUsernamePassword'))
       return
     }
     createMutation.mutate({

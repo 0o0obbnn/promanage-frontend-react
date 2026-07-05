@@ -16,6 +16,7 @@ import { CheckCircle, XCircle, AlertCircle, Play, Bug as BugIcon, X } from 'luci
 import { uploadDocument } from '@/api/modules/document'
 import { toast } from 'sonner'
 import { AuthImage } from '@/components/common/AuthImage'
+import { useTranslation } from 'react-i18next'
 
 interface TestExecutionModalProps {
   open: boolean
@@ -41,6 +42,7 @@ const STATUS_MAP: Record<string, 'PASSED' | 'FAILED' | 'BLOCKED' | 'SKIPPED'> = 
 }
 
 export function TestExecutionModal({ open, onClose, projectId, testCase, testPlanId }: TestExecutionModalProps) {
+  const { t } = useTranslation()
   // 执行开始时间（用于计算真实耗时）
   const [startedAt] = useState(() => Date.now())
 
@@ -132,8 +134,8 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
       const res = await uploadDocument(formData)
       return res.url
     } catch (err) {
-      const errMsg = err instanceof Error ? err.message : '未知错误'
-      toast.error(`图片上传失败: ${errMsg}`)
+      const errMsg = err instanceof Error ? err.message : t('toast.project.unknownError')
+      toast.error(t('toast.project.fileUploadFailed', { error: errMsg }))
       throw err
     } finally {
       setIsUploading(false)
@@ -151,13 +153,13 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
         const file = items[i].getAsFile()
         if (file) {
           e.preventDefault()
-          const toastId = toast.loading('正在上传粘贴的截图...')
+          const toastId = toast.loading(t('toast.project.uploadingScreenshot'))
           try {
             const url = await handleUploadFile(file)
             callback(url)
-            toast.success('截图粘贴并上传成功', { id: toastId })
+            toast.success(t('toast.project.screenshotPasted'), { id: toastId })
           } catch {
-            toast.error('截图上传失败', { id: toastId })
+            toast.error(t('toast.project.screenshotUploadFailed'), { id: toastId })
           }
         }
       }

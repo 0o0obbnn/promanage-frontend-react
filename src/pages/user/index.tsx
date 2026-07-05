@@ -9,8 +9,10 @@ import { getCurrentUser, updateCurrentUser } from '@/api/modules/user'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 export function UserProfilePage() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const { data: me } = useQuery({
     queryKey: ['current-user'],
@@ -37,7 +39,7 @@ export function UserProfilePage() {
   const updateMutation = useMutation({
     mutationFn: () => updateCurrentUser({ realName, email, phone, department, position }),
     onSuccess: () => {
-      toast.success('资料已更新')
+      toast.success(t('toast.common.profileUpdated'))
       setEditing(false)
       qc.invalidateQueries({ queryKey: ['current-user'] })
     },

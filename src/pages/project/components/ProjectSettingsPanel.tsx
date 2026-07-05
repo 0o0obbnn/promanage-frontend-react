@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { format } from 'date-fns'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import {
   Archive,
   Trash2,
@@ -56,6 +57,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
   onRestore,
   onDelete
 }) => {
+  const { t } = useTranslation()
   const updateMutation = useUpdateProject(project.id)
 
   // Form states
@@ -162,9 +164,9 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
         startDate: startDate || undefined,
         endDate: endDate || undefined
       })
-      toast.success('项目设置保存成功')
+      toast.success(t('toast.project.settingsSaved'))
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '保存修改失败，请重试')
+      toast.error(err instanceof Error ? err.message : t('toast.project.saveFailedRetry'))
     } finally {
       setSaving(false)
     }
@@ -176,13 +178,13 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
     try {
       if (project.status === ProjectStatus.ARCHIVED) {
         await onRestore()
-        toast.success('项目已成功恢复')
+        toast.success(t('toast.project.projectRestored'))
       } else {
         await onArchive()
-        toast.success('项目已成功归档')
+        toast.success(t('toast.project.projectArchived'))
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '操作失败')
+      toast.error(err instanceof Error ? err.message : t('toast.project.operationFailed'))
     } finally {
       setActionLoading(false)
     }
@@ -193,10 +195,10 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
     setDeleteLoading(true)
     try {
       await onDelete()
-      toast.success('项目已永久删除')
+      toast.success(t('toast.project.projectDeleted'))
       setDeleteDialogOpen(false)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '删除项目失败')
+      toast.error(err instanceof Error ? err.message : t('toast.project.deleteProjectFailed'))
     } finally {
       setDeleteLoading(false)
     }

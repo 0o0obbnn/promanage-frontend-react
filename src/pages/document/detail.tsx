@@ -47,6 +47,7 @@ import { cn } from '@/utils/cn'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { useTranslation } from 'react-i18next'
 
 interface ConfirmState {
   open: boolean
@@ -70,6 +71,7 @@ export const DocumentDetail = () => {
   
   const { userInfo } = useAuthStore()
   const effectiveRole = useEffectiveRole()
+  const { t } = useTranslation()
 
   // API Hooks
   const { data: doc, isLoading: isDocLoading, error: docError } = useDocumentDetail(documentId)
@@ -129,7 +131,7 @@ export const DocumentDetail = () => {
       setSaveVersionModalOpen(false)
       setExcelChangesComment('')
     } catch (err: unknown) {
-      toast.error('保存表格新版本失败: ' + (err instanceof Error ? err.message : String(err)))
+      toast.error(t('toast.document.saveExcelVersionFailed', { error: err instanceof Error ? err.message : String(err) }))
     }
   }
 
@@ -162,7 +164,7 @@ export const DocumentDetail = () => {
       open: true,
       message: `确定要将文档内容回滚到版本 V${verString} 吗？`,
       action: () => {
-        rollbackMutation.mutateAsync(versionId).catch(() => toast.error('回滚版本失败'))
+        rollbackMutation.mutateAsync(versionId).catch(() => toast.error(t('toast.document.rollbackFailed')))
       },
     })
   }
@@ -174,7 +176,7 @@ export const DocumentDetail = () => {
       action: () => {
         deleteDocMutation.mutateAsync({ id: documentId, projectId: doc?.projectId })
           .then(() => navigate('/documents'))
-          .catch(() => toast.error('删除文档失败'))
+          .catch(() => toast.error(t('toast.document.deleteFailed')))
       },
       variant: 'danger',
     })
@@ -183,11 +185,11 @@ export const DocumentDetail = () => {
   const handleVersionUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!versionFile) {
-      toast.error('请选择需要上传的文件')
+      toast.error(t('toast.document.selectFileToUpload'))
       return
     }
     if (!versionChanges.trim()) {
-      toast.error('请输入新版本变更说明')
+      toast.error(t('toast.document.enterVersionChanges'))
       return
     }
 
@@ -252,7 +254,7 @@ export const DocumentDetail = () => {
       { id: documentId, data: { status: newStatus } },
       {
         onError: (err) => {
-          toast.error('状态变更失败: ' + (err instanceof Error ? err.message : String(err)))
+          toast.error(t('toast.document.statusChangeFailed', { error: err instanceof Error ? err.message : String(err) }))
         },
       }
     )
@@ -559,35 +561,35 @@ export const DocumentDetail = () => {
                 try {
                   await addCommentMutation.mutateAsync({ content })
                 } catch {
-                  toast.error('发表评论失败')
+                  toast.error(t('toast.document.publishCommentFailed'))
                 }
               }}
               onAddAnnotation={async (data) => {
                 try {
                   await addAnnotationMutation.mutateAsync(data)
                 } catch {
-                  toast.error('提交批注失败')
+                  toast.error(t('toast.document.submitAnnotationFailed'))
                 }
               }}
               onAccept={async (commentId) => {
                 try {
                   await acceptAnnotationMutation.mutateAsync(commentId)
                 } catch {
-                  toast.error('采纳批注失败')
+                  toast.error(t('toast.document.acceptAnnotationFailed'))
                 }
               }}
               onUndoAccept={async (commentId) => {
                 try {
                   await undoAcceptAnnotationMutation.mutateAsync(commentId)
                 } catch {
-                  toast.error('撤销采纳失败')
+                  toast.error(t('toast.document.undoAcceptFailed'))
                 }
               }}
               onDelete={async (commentId) => {
                 try {
                   await deleteCommentMutation.mutateAsync(commentId)
                 } catch {
-                  toast.error('删除评论失败')
+                  toast.error(t('toast.document.deleteCommentFailed'))
                 }
               }}
               isSubmittingComment={addCommentMutation.isPending}

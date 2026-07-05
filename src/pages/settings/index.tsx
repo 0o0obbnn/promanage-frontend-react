@@ -10,8 +10,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 export function SettingsPage() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const { data: me } = useQuery({
     queryKey: ['current-user'],
@@ -35,7 +37,7 @@ export function SettingsPage() {
   const profileMutation = useMutation({
     mutationFn: () => updateCurrentUser({ realName, email, phone }),
     onSuccess: () => {
-      toast.success('个人资料已保存')
+      toast.success(t('toast.common.profileSaved'))
       qc.invalidateQueries({ queryKey: ['current-user'] })
     },
   })

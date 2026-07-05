@@ -9,6 +9,7 @@ import type { InboxItemType, InboxItemStatus } from '@/api/modules/inbox'
 import { usePagination } from '@/lib/pagination'
 import { Pagination } from '@/components/common/Pagination'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 
 const TYPE_LABEL: Record<InboxItemType, string> = {
   TASK: '任务', APPROVAL: '审批', MENTION: '@提及', CHANGE: '变更', NOTIFICATION: '通知',
@@ -21,6 +22,7 @@ const STATUS_CLS: Record<InboxItemStatus, string> = {
 }
 
 export function InboxPage() {
+  const { t } = useTranslation()
   const { page, pageSize, setPage } = usePagination(15)
   const [typeFilter, setTypeFilter] = useState<InboxItemType | ''>('')
   const [selected, setSelected] = useState<Set<number>>(new Set())
@@ -36,9 +38,9 @@ export function InboxPage() {
 
   const batchAction = (mutation: { mutate: (ids: number[]) => void; isPending: boolean }, label: string) => {
     const ids = Array.from(selected)
-    if (ids.length === 0) { toast.warning('请先选择条目'); return }
+    if (ids.length === 0) { toast.warning(t('toast.common.selectItemsFirst')); return }
     mutation.mutate(ids)
-    toast.success(`${label} ${ids.length} 项`)
+    toast.success(t('toast.common.batchActionResult', { label, count: ids.length }))
     setSelected(new Set())
   }
 

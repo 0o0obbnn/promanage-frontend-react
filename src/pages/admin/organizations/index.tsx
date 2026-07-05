@@ -17,12 +17,14 @@ import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 const DEFAULT_ORG_ID = 1
 
 // 添加成员弹窗
 function AddMemberDialog({ orgId, open, onClose }: { orgId: number; open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [keyword, setKeyword] = useState('')
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
@@ -49,7 +51,7 @@ function AddMemberDialog({ orgId, open, onClose }: { orgId: number; open: boolea
       })
     },
     onSuccess: () => {
-      toast.success('成员已添加')
+      toast.success(t('toast.admin.memberAdded'))
       qc.invalidateQueries({ queryKey: ['admin-org-members'] })
       onClose()
       setKeyword('')
@@ -122,6 +124,7 @@ function AddMemberDialog({ orgId, open, onClose }: { orgId: number; open: boolea
 }
 
 export function AdminOrganizations() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const userInfo = useAuthStore((s) => s.userInfo)
   const orgId = (userInfo?.roles?.[0] && DEFAULT_ORG_ID) || DEFAULT_ORG_ID
@@ -139,7 +142,7 @@ export function AdminOrganizations() {
     mutationFn: ({ userId, status }: { userId: number; status: 'ENABLED' | 'DISABLED' }) =>
       systemApi.updateOrganizationMemberStatus(orgId, userId, status),
     onSuccess: (_d, vars) => {
-      toast.success(vars.status === 'ENABLED' ? '成员已启用' : '成员已禁用')
+      toast.success(vars.status === 'ENABLED' ? t('toast.admin.memberEnabled') : t('toast.admin.memberDisabled'))
       qc.invalidateQueries({ queryKey: ['admin-org-members', orgId] })
     },
   })
@@ -147,7 +150,7 @@ export function AdminOrganizations() {
   const removeMutation = useMutation({
     mutationFn: (userId: number) => systemApi.removeOrganizationMember(orgId, userId),
     onSuccess: () => {
-      toast.success('成员已移除')
+      toast.success(t('toast.admin.memberRemoved'))
       qc.invalidateQueries({ queryKey: ['admin-org-members', orgId] })
     },
   })

@@ -75,7 +75,7 @@ export const ExecWorkbench = () => {
         })
       }
     } catch (e) {
-      toast.error('Operation failed')
+      toast.error(t('toast.common.operationFailed'))
     } finally {
       setApprovingId(null)
     }
@@ -97,7 +97,7 @@ export const ExecWorkbench = () => {
         })
       }
     } catch (e) {
-      toast.error('Operation failed')
+      toast.error(t('toast.common.operationFailed'))
     } finally {
       setRejectingId(null)
     }
