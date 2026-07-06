@@ -13,6 +13,8 @@ import { TaskStatus, TaskPriority } from '@/types/task';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { Pagination } from '@/components/common/Pagination';
+import { usePagination } from '@/lib/pagination';
 
 interface ConfirmState {
   open: boolean;
@@ -41,6 +43,7 @@ export const TaskWorkspace: React.FC = () => {
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
   const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} });
+  const { page, pageSize, setPage } = usePagination(10);
 
   // Queries
   const { data, isLoading } = useTasks(undefined, {
@@ -48,6 +51,8 @@ export const TaskWorkspace: React.FC = () => {
     keyword: keyword || undefined,
     status: pickStatus(status),
     priority: pickPriority(priority),
+    page,
+    pageSize,
   });
 
   const tasks = data?.list || [];
@@ -115,6 +120,15 @@ export const TaskWorkspace: React.FC = () => {
           onUpdateTaskStatus={handleUpdateTaskStatus}
         />
       )}
+
+      <Pagination
+        total={data?.total || 0}
+        page={page}
+        pageSize={pageSize}
+        totalPages={data?.totalPages}
+        onPrev={() => setPage(page - 1)}
+        onNext={() => setPage(page + 1)}
+      />
 
       {selectedTask && (
         <TaskDetailDrawer
