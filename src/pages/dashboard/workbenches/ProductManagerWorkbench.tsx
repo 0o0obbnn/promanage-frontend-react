@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps */
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Zap,
@@ -34,7 +33,7 @@ import { AIDraftOverlay } from '../components/AIDraftOverlay/AIDraftOverlay'
 import { AIDraftButton } from '../components/AIDraftOverlay/AIDraftButton'
 
 export const ProductManagerWorkbench = () => {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const locale = i18n.language
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
@@ -71,7 +70,7 @@ export const ProductManagerWorkbench = () => {
     try {
       const res = await getPmFeedbackAggregate()
       setData(res)
-    } catch (err) {
+    } catch {
       toast.error(locale === 'zh-CN' ? '获取产品反馈数据失败' : 'Failed to fetch PM feedback aggregate')
     } finally {
       setLoading(false)
@@ -80,6 +79,7 @@ export const ProductManagerWorkbench = () => {
 
   useEffect(() => {
     fetchData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once fetch
   }, [])
 
   const formatDate = (dateStr: string) => {
