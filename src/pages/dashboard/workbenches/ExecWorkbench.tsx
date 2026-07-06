@@ -1,14 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps */
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ShieldCheck,
-  TrendingUp,
   Activity,
   ArrowUp,
-  ArrowDown,
   FileCheck,
-  ShieldAlert,
   Loader2,
   FolderDot,
   Check,
@@ -44,7 +40,7 @@ export const ExecWorkbench = () => {
     try {
       const res = await getExecPortfolio()
       setData(res)
-    } catch (error) {
+    } catch {
       toast.error(locale === 'zh-CN' ? '获取高层经营数据失败' : 'Failed to fetch executive portfolio data')
     } finally {
       setLoading(false)
@@ -53,6 +49,7 @@ export const ExecWorkbench = () => {
 
   useEffect(() => {
     fetchData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once fetch
   }, [])
 
   const handleApprove = async (id: number) => {
@@ -74,7 +71,7 @@ export const ExecWorkbench = () => {
           }
         })
       }
-    } catch (e) {
+    } catch {
       toast.error(t('toast.common.operationFailed'))
     } finally {
       setApprovingId(null)
@@ -96,7 +93,7 @@ export const ExecWorkbench = () => {
           riskApprovalQueue: data.riskApprovalQueue.filter((item) => item.id !== id)
         })
       }
-    } catch (e) {
+    } catch {
       toast.error(t('toast.common.operationFailed'))
     } finally {
       setRejectingId(null)
