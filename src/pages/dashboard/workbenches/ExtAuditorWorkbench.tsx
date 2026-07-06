@@ -1,16 +1,12 @@
-/* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps */
 import React, { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ShieldAlert,
-  CheckCircle2,
-  AlertTriangle,
   Printer,
   RefreshCw,
   History,
   Lock,
   Loader2,
-  ExternalLink,
   Scale
 } from 'lucide-react'
 import { getAuditorTimeline } from '@/api/modules/dashboard'
@@ -19,7 +15,7 @@ import { toast } from 'sonner'
 import dayjs from 'dayjs'
 
 export const ExtAuditorWorkbench = () => {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const locale = i18n.language
 
   const [loading, setLoading] = useState(true)
@@ -30,7 +26,7 @@ export const ExtAuditorWorkbench = () => {
     try {
       const res = await getAuditorTimeline()
       setData(res)
-    } catch (err) {
+    } catch {
       toast.error(
         locale === 'zh-CN'
           ? '获取合规审计大盘数据失败'
@@ -43,6 +39,7 @@ export const ExtAuditorWorkbench = () => {
 
   useEffect(() => {
     fetchData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once fetch
   }, [])
 
   const formatDate = (dateStr: string) => {
