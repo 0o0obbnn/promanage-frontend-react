@@ -28,6 +28,8 @@ import { DocumentUploadModal } from './components/DocumentUploadModal'
 import { FolderTree } from './components/FolderTree'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { Can } from '@/components/common/Can'
+import { Pagination } from '@/components/common/Pagination'
+import { usePagination } from '@/lib/pagination'
 import type { FileType, DocumentStatus } from '@/types/document'
 import { format } from 'date-fns'
 
@@ -54,10 +56,13 @@ export const DocumentCenter = () => {
   const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} })
   const [uploadOpen, setUploadOpen] = useState(false)
 
+  // Pagination
+  const { page, pageSize, setPage } = usePagination(12)
+
   // API Queries
   const queryParams = {
-    page: 1,
-    pageSize: 100, // Load enough documents for client sorting/rendering
+    page,
+    pageSize,
     status: selectedStatus === 'ALL' ? undefined : selectedStatus,
     fileType: selectedType === 'ALL' ? undefined : selectedType,
     projectId: selectedProjectId === 'ALL' ? undefined : selectedProjectId,
@@ -515,6 +520,15 @@ export const DocumentCenter = () => {
       )}
         </div>
       </div>
+
+      <Pagination
+        total={documentPage?.total || 0}
+        page={page}
+        pageSize={pageSize}
+        totalPages={documentPage?.totalPages}
+        onPrev={() => setPage(page - 1)}
+        onNext={() => setPage(page + 1)}
+      />
 
       {/* Forms & Modals */}
       <DocumentFormModal
