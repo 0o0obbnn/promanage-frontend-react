@@ -1,16 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Heart,
   Calendar,
-  CheckCircle,
-  Clock,
   MessageSquare,
-  CheckCircle2,
   AlertCircle,
   ThumbsUp,
-  ThumbsDown,
   RefreshCw,
   Loader2,
   Activity
@@ -65,7 +59,7 @@ const MOCK_CUSTOMER_DATA: CustomerHealth = {
 }
 
 export const ExtCustomerWorkbench = () => {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const locale = i18n.language
 
   const [loading, setLoading] = useState(true)
@@ -82,7 +76,7 @@ export const ExtCustomerWorkbench = () => {
         // Fallback to mock data if empty
         setData(MOCK_CUSTOMER_DATA)
       }
-    } catch (err) {
+    } catch {
       console.warn('Backend API getCustomerHealth failed, loading offline mock data.')
       setData(MOCK_CUSTOMER_DATA)
     } finally {
@@ -96,12 +90,6 @@ export const ExtCustomerWorkbench = () => {
 
   const formatDate = (dateStr: string) => {
     return dayjs(dateStr).format('YYYY-MM-DD HH:mm')
-  }
-
-  const getHealthColorClass = (score: number) => {
-    if (score >= 80) return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
-    if (score >= 60) return 'text-amber-400 bg-amber-500/10 border-amber-500/20'
-    return 'text-red-400 bg-red-500/10 border-red-500/20'
   }
 
   const getHealthTextClass = (score: number) => {
