@@ -1,16 +1,12 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Lock,
-  Unlock,
   Upload,
   FileText,
-  CreditCard,
   Coins,
   RefreshCw,
   Loader2,
-  CheckCircle,
   Briefcase,
   AlertCircle
 } from 'lucide-react'
@@ -70,7 +66,7 @@ const MOCK_VENDOR_DATA: VendorScope = {
 }
 
 export const ExtVendorWorkbench = () => {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const locale = i18n.language
 
   const [loading, setLoading] = useState(true)
@@ -87,7 +83,7 @@ export const ExtVendorWorkbench = () => {
       } else {
         setData(MOCK_VENDOR_DATA)
       }
-    } catch (err) {
+    } catch {
       console.warn('Backend API getVendorScope failed, loading offline mock data.')
       setData(MOCK_VENDOR_DATA)
     } finally {
