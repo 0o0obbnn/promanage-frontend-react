@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps, @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
@@ -14,15 +13,9 @@ import {
   BarChart2,
   Shield,
   Plus,
-  Play,
-  ArrowRight,
-  TrendingDown,
-  TrendingUp,
   Activity,
-  Check,
   ChevronUp,
-  ChevronDown,
-  X
+  ChevronDown
 } from 'lucide-react'
 import { useCopilotStore } from '@/stores/useCopilotStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
@@ -37,7 +30,7 @@ import { AIDraftButton } from '../components/AIDraftOverlay/AIDraftButton'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export const PMWorkbench = () => {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const locale = i18n.language
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
@@ -58,6 +51,7 @@ export const PMWorkbench = () => {
     workspaceStore.fetchPersonalizedCards()
     workspaceStore.fetchPendingActions()
     workspaceStore.fetchActivityStream()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once; workspaceStore is a stable zustand store ref
   }, [])
 
   // Resolve card ordering
@@ -70,8 +64,6 @@ export const PMWorkbench = () => {
   }, [workspaceStore.cards, cardOrder])
 
   // Telemetry items
-  const apiLatency = 24
-  const infraLoad = 78.2
   const activeNodesCurrent = 142
   const activeNodesMax = 150
 
@@ -107,7 +99,7 @@ export const PMWorkbench = () => {
       await changeApi.approve(Number(id), { status: 'APPROVED', comment: 'Approved via workspace' })
       toast.success(locale === 'zh-CN' ? '已同意' : 'Approved')
       await workspaceStore.fetchPendingActions()
-    } catch (error) {
+    } catch {
       toast.error(locale === 'zh-CN' ? '审批操作失败' : 'Approval failed')
     } finally {
       setApprovingId(null)
@@ -120,7 +112,7 @@ export const PMWorkbench = () => {
       await changeApi.approve(Number(id), { status: 'REJECTED', comment: 'Rejected via workspace' })
       toast.warning(locale === 'zh-CN' ? '已拒绝' : 'Denied')
       await workspaceStore.fetchPendingActions()
-    } catch (error) {
+    } catch {
       toast.error(locale === 'zh-CN' ? '拒绝操作失败' : 'Reject failed')
     } finally {
       setRejectingId(null)
@@ -408,7 +400,7 @@ export const PMWorkbench = () => {
                       {locale === 'zh-CN' ? '最近项目动态' : 'Recent Activities'}
                     </span>
                     <div className="space-y-2 max-h-[120px] overflow-y-auto pr-1">
-                      {activities.slice(0, 3).map((act: any) => (
+                      {activities.slice(0, 3).map((act) => (
                         <div key={act.id} className="flex items-center justify-between gap-2 text-[10px] font-mono border-b border-zinc-800/40 pb-1.5 last:border-0 last:pb-0">
                           <div className="truncate text-zinc-400">
                             <span className="text-zinc-300 font-semibold mr-1">{act.user}</span>
