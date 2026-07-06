@@ -1,22 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps */
 import React, { useState, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   RefreshCw,
   Plus,
-  Play,
-  ArrowRight,
-  TrendingDown,
-  TrendingUp,
-  Activity,
-  CheckCircle,
-  Clock,
-  XCircle,
-  HelpCircle,
-  Database,
-  FlaskConical,
-  Bug,
-  ShieldCheck,
   Zap,
   ChevronUp,
   ChevronDown,
@@ -27,15 +13,12 @@ import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { getQaLab } from '@/api/modules/dashboard'
 import type { QaLab } from '@/types/dashboard'
-import { BentoCell } from '../components/BentoCell'
-import { MetricValue } from '../components/MetricValue'
 import { CyberProgress } from '../components/CyberProgress'
 import { toast } from 'sonner'
-import dayjs from 'dayjs'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export const QAWorkbench = () => {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const locale = i18n.language
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
@@ -56,7 +39,7 @@ export const QAWorkbench = () => {
     try {
       const res = await getQaLab()
       setQaData(res)
-    } catch (err) {
+    } catch {
       toast.error(locale === 'zh-CN' ? '获取 QA 实验室大盘数据失败' : 'Failed to fetch QA data')
     } finally {
       setLoading(false)
@@ -66,6 +49,7 @@ export const QAWorkbench = () => {
   useEffect(() => {
     fetchQaData()
     workspaceStore.fetchPersonalizedCards()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once; workspaceStore is a stable zustand store ref
   }, [])
 
   // Resolve card ordering
@@ -106,10 +90,6 @@ export const QAWorkbench = () => {
     if (dec === 'block') return 'text-rose-400'
     return 'text-amber-400'
   }, [qaData])
-
-  const formatTime = (timeStr: string) => {
-    return dayjs(timeStr).format('YYYY-MM-DD HH:mm')
-  }
 
   const handleRunSuite = (name: string) => {
     toast.success(locale === 'zh-CN' ? `测试套件 [${name}] 执行计划已调度，正在启动 Docker 云沙箱...` : `Suite [${name}] scheduled on sandbox.`)
