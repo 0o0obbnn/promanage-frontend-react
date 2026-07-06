@@ -8,6 +8,7 @@ import { useInboxItems, useBatchClaimInboxItems, useBatchArchiveInboxItems } fro
 import type { InboxItemType, InboxItemStatus } from '@/api/modules/inbox'
 import { usePagination } from '@/lib/pagination'
 import { Pagination } from '@/components/common/Pagination'
+import { Can } from '@/components/common/Can'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 
@@ -66,8 +67,12 @@ export function InboxPage() {
           {selected.size > 0 && (
             <>
               <span className="text-xs text-zinc-400">已选 {selected.size} 项</span>
-              <button onClick={() => batchAction(claimMutation, '已认领')} disabled={claimMutation.isPending} className="px-2.5 py-1 rounded border border-zinc-800 hover:border-indigo-500/40 hover:text-indigo-400 text-zinc-400 text-xs transition-colors">认领</button>
-              <button onClick={() => batchAction(archiveMutation, '已归档')} disabled={archiveMutation.isPending} className="px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-700 text-zinc-400 text-xs transition-colors">归档</button>
+              <Can permission="notification:update">
+                <button onClick={() => batchAction(claimMutation, '已认领')} disabled={claimMutation.isPending} className="px-2.5 py-1 rounded border border-zinc-800 hover:border-indigo-500/40 hover:text-indigo-400 text-zinc-400 text-xs transition-colors">认领</button>
+              </Can>
+              <Can permission="notification:update">
+                <button onClick={() => batchAction(archiveMutation, '已归档')} disabled={archiveMutation.isPending} className="px-2.5 py-1 rounded border border-zinc-800 hover:border-zinc-700 text-zinc-400 text-xs transition-colors">归档</button>
+              </Can>
             </>
           )}
         </div>
