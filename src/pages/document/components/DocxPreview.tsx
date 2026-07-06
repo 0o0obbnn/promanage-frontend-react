@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { renderAsync } from 'docx-preview'
+import DOMPurify from 'dompurify'
 import axios from 'axios'
 import { Loader2, AlertCircle } from 'lucide-react'
 import { getToken } from '@/utils/auth'
@@ -45,6 +46,13 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({
             ignoreWidth: false,
             ignoreHeight: false,
             experimental: true,
+          })
+          // 供应链安全：docx-preview 库内部可能注入 HTML
+          // 对渲染结果做 DOMPurify 净化（字符串模式，确保 script/iframe 被移除）
+          const dirtyHtml = containerRef.current.innerHTML
+          containerRef.current.innerHTML = DOMPurify.sanitize(dirtyHtml, {
+            FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'],
+            FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover'],
           })
         }
       } catch (err: unknown) {
