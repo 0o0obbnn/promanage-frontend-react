@@ -71,13 +71,13 @@ describe('BugList 拖拽权限校验 (B7)', () => {
     })
   })
 
-  it('拥有 bug:update 权限时卡片可拖拽', () => {
-    useAuthStore.setState({ permissions: ['bug:update'] })
+  it('拥有 testcase:update 权限时卡片可拖拽', () => {
+    useAuthStore.setState({ permissions: ['testcase:update'] })
     const card = renderKanbanCard()
     expect(card.draggable).toBe(true)
   })
 
-  it('缺少 bug:update 权限时卡片不可拖拽', () => {
+  it('缺少 testcase:update 权限时卡片不可拖拽', () => {
     useAuthStore.setState({ permissions: [] })
     const card = renderKanbanCard()
     expect(card.draggable).toBe(false)

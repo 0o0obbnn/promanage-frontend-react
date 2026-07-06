@@ -19,7 +19,7 @@ interface CanProps {
  * 走 lib/permissions 的 can(含 SUPER_ADMIN 旁路),与守卫/菜单共享判定点。
  *
  * 用法:
- *   <Can permission="bug:delete"><Button>删除</Button></Can>
+ *   <Can permission="testcase:delete"><Button>删除</Button></Can>
  *   <Can anyOf={['doc:read','doc:preview']}>...</Can>
  */
 export const Can: React.FC<CanProps> = ({ permission, anyOf, allOf, fallback = null, children }) => {
