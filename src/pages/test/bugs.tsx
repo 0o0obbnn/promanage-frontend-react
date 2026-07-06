@@ -201,11 +201,11 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
   const createBugMutation = useCreateBug(Number(activeProjectId))
   const updateBugStatusMutation = useUpdateBugStatus(0, Number(activeProjectId))
 
-  // Permission: 拖拽改状态为写操作,无 bug:update 时禁用拖拽(对齐 TaskKanbanView)
+  // Permission: 拖拽改状态为写操作,无 testcase:update 时禁用拖拽(对齐 TaskKanbanView)
   const permissions = useAuthStore((s) => s.permissions)
   const userInfo = useAuthStore((s) => s.userInfo)
   const roleCodes = (userInfo?.roles ?? []).map((r) => r.roleCode)
-  const canUpdateBug = can(permissions, ['bug:update'], true, roleCodes)
+  const canUpdateBug = can(permissions, ['testcase:update'], true, roleCodes)
 
   // Drag and drop state
   const [draggedBugId, setDraggedBugId] = useState<number | null>(null)
@@ -683,7 +683,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                           </span>
                         </div>
 
-                        {/* C4 (WCAG 2.1.1): 键盘可达的移动按钮,替代鼠标拖拽以变更状态(受 bug:update 权限约束) */}
+                        {/* C4 (WCAG 2.1.1): 键盘可达的移动按钮,替代鼠标拖拽以变更状态(受 testcase:update 权限约束) */}
                         {canUpdateBug && (
                           <div className="flex justify-end gap-1 mt-2">
                             <button

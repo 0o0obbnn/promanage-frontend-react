@@ -16,20 +16,20 @@ describe('<Can> component', () => {
   })
 
   it('renders children when user has permission', () => {
-    useAuthStore.setState({ permissions: ['bug:delete'] })
-    render(<Can permission="bug:delete"><button>删除</button></Can>)
+    useAuthStore.setState({ permissions: ['testcase:delete'] })
+    render(<Can permission="testcase:delete"><button>删除</button></Can>)
     expect(screen.getByText('删除')).toBeInTheDocument()
   })
 
   it('renders nothing when user lacks permission', () => {
     useAuthStore.setState({ permissions: [] })
-    render(<Can permission="bug:delete"><button>删除</button></Can>)
+    render(<Can permission="testcase:delete"><button>删除</button></Can>)
     expect(screen.queryByText('删除')).not.toBeInTheDocument()
   })
 
   it('renders fallback when provided and permission denied', () => {
     useAuthStore.setState({ permissions: [] })
-    render(<Can permission="bug:delete" fallback={<span>无权</span>}><button>删除</button></Can>)
+    render(<Can permission="testcase:delete" fallback={<span>无权</span>}><button>删除</button></Can>)
     expect(screen.getByText('无权')).toBeInTheDocument()
     expect(screen.queryByText('删除')).not.toBeInTheDocument()
   })
