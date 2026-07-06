@@ -23132,11 +23132,11 @@
             "type": "string",
             "description": "项目名称（如果有）"
           },
-          "highlight": {
-            "$ref": "#/components/schemas/HighlightInfo"
-          },
           "url": {
             "type": "string"
+          },
+          "highlight": {
+            "$ref": "#/components/schemas/HighlightInfo"
           }
         }
       },
