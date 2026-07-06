@@ -1,20 +1,12 @@
-/* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps */
 import React, { useState, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Code,
   Bug,
   GitPullRequest,
-  Activity,
   CheckCircle,
   Clock,
   XCircle,
-  RefreshCw,
-  Terminal as TerminalIcon,
-  Play,
-  ArrowRight,
-  TrendingDown,
-  TrendingUp,
   Bolt,
   ChevronUp,
   ChevronDown,
@@ -25,14 +17,13 @@ import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { getDevTaskFlow } from '@/api/modules/dashboard'
 import type { DevTaskFlow } from '@/types/dashboard'
-import { BentoCell } from '../components/BentoCell'
 import { MetricValue } from '../components/MetricValue'
 import { toast } from 'sonner'
 import { AIDraftOverlay } from '../components/AIDraftOverlay/AIDraftOverlay'
 import { AIDraftButton } from '../components/AIDraftOverlay/AIDraftButton'
 
 export const DevWorkbench = () => {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const locale = i18n.language
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
@@ -51,7 +42,7 @@ export const DevWorkbench = () => {
     try {
       const res = await getDevTaskFlow()
       setDevData(res)
-    } catch (error) {
+    } catch {
       toast.error(locale === 'zh-CN' ? '获取开发任务流数据失败' : 'Failed to fetch dev data')
     } finally {
       setLoading(false)
@@ -61,6 +52,7 @@ export const DevWorkbench = () => {
   useEffect(() => {
     fetchDevData()
     workspaceStore.fetchPersonalizedCards()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once; workspaceStore is a stable zustand store ref
   }, [])
 
   // Resolve card ordering
