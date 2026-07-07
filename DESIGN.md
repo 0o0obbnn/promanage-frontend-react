@@ -1,7 +1,9 @@
 ---
+version: alpha
 name: ProManage
 description: Multi-role project management platform — command-center precision, zero decoration
 colors:
+  primary: "#5a5bf0"
   body-bg: "#09090b"
   surface: "#18181b"
   surface-raised: "#1f1f23"
@@ -11,14 +13,14 @@ colors:
   ink-secondary: "#a1a1aa"
   ink-muted: "#71717a"
   ink-disabled: "#52525b"
-  accent: "#6366f1"
+  accent: "{colors.primary}"
   accent-hover: "#818cf8"
   accent-dim: "#4f46e5"
-  accent-glow: "rgba(99,102,241,0.25)"
+  accent-glow: "rgba(90,91,240,0.25)"
   status-ok: "#10b981"
   status-warn: "#f59e0b"
   status-danger: "#f43f5e"
-  status-info: "#6366f1"
+  status-info: "{colors.primary}"
 typography:
   display:
     fontFamily: "Space Grotesk, Inter, system-ui, sans-serif"
@@ -31,13 +33,11 @@ typography:
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.3
-    letterSpacing: "normal"
   body:
     fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.6
-    letterSpacing: "normal"
   label:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "0.625rem"
@@ -49,7 +49,6 @@ typography:
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: "normal"
 rounded:
   sm: "6px"
   md: "12px"
@@ -71,6 +70,8 @@ components:
     height: "40px"
   button-primary-hover:
     backgroundColor: "{colors.accent-hover}"
+  button-primary-active:
+    backgroundColor: "{colors.accent-dim}"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.ink-secondary}"
@@ -79,6 +80,20 @@ components:
   button-ghost-hover:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-primary}"
+  button-disabled:
+    backgroundColor: "{colors.surface-raised}"
+  disabled-text:
+    textColor: "{colors.ink-disabled}"
+  muted-text:
+    textColor: "{colors.ink-muted}"
+  divider:
+    backgroundColor: "{colors.border-subtle}"
+    height: "1px"
+  active-border-indicator:
+    backgroundColor: "{colors.border-active}"
+    height: "2px"
+  accent-glow-container:
+    backgroundColor: "{colors.accent-glow}"
   input:
     backgroundColor: "{colors.body-bg}"
     textColor: "{colors.ink-primary}"
@@ -102,15 +117,27 @@ components:
     textColor: "{colors.ink-primary}"
     height: "56px"
   badge:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.surface-raised}"
     textColor: "{colors.ink-secondary}"
     rounded: "{rounded.sm}"
     padding: "2px 8px"
+  status-dot-ok:
+    backgroundColor: "{colors.status-ok}"
+    rounded: "{rounded.xl}"
+  status-dot-warn:
+    backgroundColor: "{colors.status-warn}"
+    rounded: "{rounded.xl}"
+  status-dot-danger:
+    backgroundColor: "{colors.status-danger}"
+    rounded: "{rounded.xl}"
+  status-dot-info:
+    backgroundColor: "{colors.status-info}"
+    rounded: "{rounded.xl}"
 ---
 
 # Design System: ProManage
 
-## 1. Overview
+## Overview
 
 **Creative North Star: "The Command Center Console"**
 
@@ -126,13 +153,13 @@ ProManage 的设计系统将每个屏幕视为一个独立的控制台面板。�
 - 平坦分层通过色调深浅和微妙边框区分，不依赖阴影
 - 所有交互状态清晰可辨：聚焦、激活、禁用一目了然
 
-## 2. Colors: The Zinc & Indigo Palette
+## Colors
 
 整体色调以 Zinc 中性灰为基础，覆盖从深黑到近白的全灰度梯度。Indigo 靛蓝是唯一的品牌强调色，用于关键操作、活跃状态和焦点指示器。
 
 ### Primary
 
-- **专注靛蓝 Indigo Focus** (#6366f1): 系统唯一的品牌色。用于主按钮、活跃导航项、焦点环、关键状态指示器。使用的屏幕面积不超过 10%——它的稀缺性就是它的力量。
+- **专注靛蓝 Indigo Focus** (#5a5bf0): 系统唯一的品牌色。用于主按钮、活跃导航项、焦点环、关键状态指示器。使用的屏幕面积不超过 10%——它的稀缺性就是它的力量。
 
 ### Neutral
 
@@ -160,7 +187,7 @@ ProManage 的设计系统将每个屏幕视为一个独立的控制台面板。�
 
 **The Glow Rule.** 状态指示器（在线点、进度条、风险标记）使用同色系 box-shadow 光晕（如 `shadow-[0_0_8px_rgba(16,185,129,0.5)]`）。光晕是唯一被允许的装饰性效果，且仅用于传达"正在运行"的系统状态。
 
-## 3. Typography
+## Typography
 
 **Display Font:** Space Grotesk（系统标签、品牌标识、大写状态标记）
 **Body Font:** Inter（正文、标题、导航）
@@ -183,7 +210,25 @@ ProManage 的设计系统将每个屏幕视为一个独立的控制台面板。�
 
 **The No-Orphan Rule.** 长文本使用 `text-wrap: pretty` 减少孤字。标题使用 `text-wrap: balance` 保持行宽均匀。
 
-## 4. Elevation
+## Layout
+
+ProManage 采用结构清晰、排版紧凑的网格与布局规范，旨在在复杂数据中引导用户高效率操作。
+
+### Grid System
+
+- **Bento Grid Layout**: 工作台网格由卡片拼贴（Bento Cells）组成，采用不对称的 12 列响应式网格布局。
+- **Column Spacing**: 单元格之间的间距为 `{spacing.md}` (16px) 或 `{spacing.lg}` (24px)。
+
+### Spacing Scale
+
+- **xs** (4px): 极小微调间距，如标签内图标与文字间距。
+- **sm** (8px): 紧凑元素间距，如表单项内部元素间距、按钮内边距。
+- **md** (16px): 标准网格与内容间隔，卡片标题与内容的垂直距离。
+- **lg** (24px): 容器间距、卡片内边距。
+- **xl** (32px): 大页面头部下方间距、大容器段落间距。
+- **xxl** (48px): 页面外壳主网格边缘内边距。
+
+## Elevation & Depth
 
 ProManage 使用**平坦分层**（Flat Layering）策略。不使用传统 box-shadow 投影来表达层级。
 
@@ -198,12 +243,23 @@ ProManage 使用**平坦分层**（Flat Layering）策略。不使用传统 box-
 
 **The Glow-as-Status Rule.** `box-shadow` 光晕仅用于表达运行状态（在线、加载中、同步中）。不用于装饰，不用于悬停反馈，不用于表达层级。
 
-## 5. Components
+## Shapes
+
+圆角规格根据容器尺寸和重要性逐层过渡，既传达精密仪器的硬朗感，又保持人机交互的舒适性。
+
+### Rounded Corners Scale
+
+- **sm** (6px): 按钮、小标签、行内切换状态。小弧度有助于传达高密度的精细操作。
+- **md** (12px): 输入框、下拉浮窗、二级卡片容器。
+- **lg** (16px): 仪表盘主卡片、列表卡片容器。
+- **xl** (24px): 弹出式对话框、底部控制栏 Command Dock。
+
+## Components
 
 ### Buttons
 
 - **Shape:** 圆角 6px（rounded-md），紧凑型。
-- **Primary:** Indigo 背景（#6366f1），白色文字（#ffffff），高度 40px，内边距 8px 16px。用于页面级主操作（提交、确认、创建）。
+- **Primary:** Indigo 背景（#5a5bf0），白色文字（#ffffff），高度 40px，内边距 8px 16px。用于页面级主操作（提交、确认、创建）。
 - **Primary Hover:** 背景切换为更亮的 Indigo（#818cf8），添加微妙的 `shadow-indigo-600/10` 光晕。
 - **Ghost:** 透明背景，银灰文字（#a1a1aa），无边框。用于次要操作和工具栏按钮。
 - **Ghost Hover:** 背景变为暗面（#18181b），文字变为近白（#f4f4f5）。
