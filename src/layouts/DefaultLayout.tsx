@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,17 @@ export const DefaultLayout = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [showShortcutHelp, setShowShortcutHelp] = useState(false)
+
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      navigate('/auth/login', { replace: true })
+    }
+    
+    window.addEventListener('auth:expired', handleAuthExpired)
+    return () => {
+      window.removeEventListener('auth:expired', handleAuthExpired as EventListener)
+    }
+  }, [navigate])
 
   useKeyboardShortcuts({ onShowHelp: () => setShowShortcutHelp(true) })
 

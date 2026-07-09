@@ -117,6 +117,10 @@ export function toApiError(error: AxiosError): ApiError {
 // ── Response Interceptor ──
 service.interceptors.response.use(
   (response) => {
+    if (response.config.responseType === 'blob') {
+      return response.data
+    }
+    
     // 网络边界:response.data 是未经校验的 HTTP 响应体,按信封结构解释。
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const { code, message: msg, data } = response.data as ApiResponse
@@ -150,7 +154,7 @@ service.interceptors.response.use(
           originalRequest.headers.Authorization = `Bearer ${newToken}`
         }
         return service(originalRequest)
-      } catch {
+      } catch (err: unknown) {
         // Refresh failed → clear auth, redirect
         removeToken()
         removeRefreshToken()
@@ -158,9 +162,11 @@ service.interceptors.response.use(
         const path = window.location.pathname
         const whiteList = ['/auth/login', '/auth/register', '/auth/forgot-password']
         if (!whiteList.includes(path)) {
-          window.location.href = '/auth/login'
+          window.dispatchEvent(new CustomEvent('auth:expired'))
         }
-        throw new ApiError('登录已过期，请重新登录', 401)
+        throw new ApiError('登录已过期，请重新登录', 401, undefined, {
+          detail: err instanceof Error ? err.message : String(err)
+        })
       }
     }
 
@@ -184,6 +190,10 @@ export function put<T = unknown>(url: string, data?: unknown, config?: AxiosRequ
 
 export function del<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T> {
   return service.delete(url, config)
+}
+
+export const fetchBlob = async (url: string): Promise<Blob> => {
+  return service.get(url, { responseType: 'blob' })
 }
 
 export default service
