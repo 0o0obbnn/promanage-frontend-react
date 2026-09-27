@@ -1,4 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
+import { InboxItemSchema, ApprovalItemSchema } from '@/schemas/inbox'
 import { toast } from 'sonner'
 import * as inboxApi from '@/api/modules/inbox'
 import type {
@@ -15,7 +17,10 @@ export function useInboxItems(params: InboxItemQueryParams, enabled = true) {
     queryKey: ['inbox-items', params],
     queryFn: async (): Promise<PageResult<InboxItem>> => {
       const raw = await inboxApi.getInboxItems(params)
-      return raw
+      return {
+        ...raw,
+        list: z.array(InboxItemSchema).parse(raw.list || [])
+      }
     },
     enabled,
     placeholderData: (prev) => prev
@@ -27,7 +32,10 @@ export function useInboxApprovals(params: { page: number; pageSize: number; risk
     queryKey: ['inbox-approvals', params],
     queryFn: async (): Promise<PageResult<ApprovalItem>> => {
       const raw = await inboxApi.getInboxApprovals(params)
-      return raw
+      return {
+        ...raw,
+        list: z.array(ApprovalItemSchema).parse(raw.list || [])
+      }
     },
     enabled,
     placeholderData: (prev) => prev

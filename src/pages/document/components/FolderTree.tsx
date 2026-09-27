@@ -1,6 +1,7 @@
 import React from 'react'
 import { Folder, FolderOpen, ChevronRight, FileText } from 'lucide-react'
 import type { DocumentFolder } from '@/types/document'
+import { useTranslation } from 'react-i18next'
 
 export interface FolderTreeProps {
   folders: DocumentFolder[]
@@ -23,6 +24,7 @@ interface TreeNodeProps {
  * 不存在时即为叶子节点。节点可展开/收起，点击名称选中该文件夹并过滤文档列表。
  */
 function FolderTreeNode({ folder, selectedFolder, onSelect, depth }: TreeNodeProps) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = React.useState(true)
   const children = folder.children
   const hasChildren = !!(children && children.length > 0)
@@ -57,7 +59,7 @@ function FolderTreeNode({ folder, selectedFolder, onSelect, depth }: TreeNodePro
             type="button"
             onClick={handleChevronClick}
             className="shrink-0 p-0.5 rounded hover:bg-zinc-700/60 text-zinc-450 hover:text-zinc-300"
-            aria-label={expanded ? '收起' : '展开'}
+            aria-label={expanded ? t('views.document.folderTree.collapse') : t('views.document.folderTree.expand')}
           >
             <ChevronRight
               size={13}
@@ -111,11 +113,12 @@ function FolderTreeNode({ folder, selectedFolder, onSelect, depth }: TreeNodePro
  * 则直接平铺渲染，保证两种返回形态都能用。
  */
 export function FolderTree({ folders, selectedFolder, onSelect, loading }: FolderTreeProps) {
+  const { t } = useTranslation()
   return (
     <aside className="w-48 shrink-0 border-r border-zinc-800/80 pr-3 overflow-y-auto max-h-[calc(100vh-220px)]">
       <div className="flex items-center gap-1.5 mb-2">
         <Folder size={13} className="text-zinc-450" />
-        <h3 className="text-xs text-zinc-400 font-medium tracking-wide">文件夹</h3>
+        <h3 className="text-xs text-zinc-400 font-medium tracking-wide">{t('views.document.folderTree.title')}</h3>
       </div>
 
       {/* 全部文档 */}
@@ -129,7 +132,7 @@ export function FolderTree({ folders, selectedFolder, onSelect, loading }: Folde
         onClick={() => onSelect('all')}
       >
         <FileText size={14} className="shrink-0" />
-        <span className="flex-1 text-left">全部文档</span>
+        <span className="flex-1 text-left">{t('views.document.folderTree.allDocs')}</span>
       </button>
 
       {/* 文件夹列表 */}
@@ -141,7 +144,7 @@ export function FolderTree({ folders, selectedFolder, onSelect, loading }: Folde
         </div>
       ) : folders.length === 0 ? (
         <p className="text-[11px] text-zinc-650 px-2 py-3 leading-relaxed">
-          暂无文件夹
+          {t('views.document.folderTree.empty')}
         </p>
       ) : (
         <div className="space-y-0.5">

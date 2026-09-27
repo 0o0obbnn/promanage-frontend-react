@@ -92,9 +92,9 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
   const handleNameChange = (val: string) => {
     setName(val)
     if (!val.trim()) {
-      setErrors(prev => ({ ...prev, name: '项目名称不能为空' }))
+      setErrors(prev => ({ ...prev, name: t('views.project.settings.nameRequired') }))
     } else if (val.length < 2 || val.length > 100) {
-      setErrors(prev => ({ ...prev, name: '项目名称长度在 2-100 个字符之间' }))
+      setErrors(prev => ({ ...prev, name: t('views.project.settings.nameLength') }))
     } else {
       setErrors(prev => {
         const next = { ...prev }
@@ -107,7 +107,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
   const handleDescChange = (val: string) => {
     setDescription(val)
     if (val.length > 500) {
-      setErrors(prev => ({ ...prev, description: '项目描述不能超过 500 个字符' }))
+      setErrors(prev => ({ ...prev, description: t('views.project.settings.descTooLong') }))
     } else {
       setErrors(prev => {
         const next = { ...prev }
@@ -120,7 +120,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
   const validateDates = (start: string, end: string) => {
     if (start && end) {
       if (new Date(start) > new Date(end)) {
-        setErrors(prev => ({ ...prev, endDate: '结束日期不能早于开始日期' }))
+        setErrors(prev => ({ ...prev, endDate: t('views.project.settings.endBeforeStart') }))
         return false
       }
     }
@@ -216,18 +216,18 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-300">
       {/* Left Column - Form */}
       <div className="lg:col-span-8 bg-zinc-900/30 backdrop-blur-md border border-zinc-800/60 rounded-xl p-6 shadow-xl shadow-black/20">
-        <h2 className="text-lg font-semibold text-zinc-100 mb-6">基本设置</h2>
+        <h2 className="text-lg font-semibold text-zinc-100 mb-6">{t('views.project.settings.basicSettings')}</h2>
         
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Project Name */}
           <div className="space-y-1.5">
-            <Label htmlFor="name" className="text-zinc-300">项目名称</Label>
+            <Label htmlFor="name" className="text-zinc-300">{t('views.project.settings.projectName')}</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               disabled={isDisabled}
-              placeholder="请输入项目名称"
+              placeholder={t('views.project.settings.enterName')}
               className="bg-zinc-950/40 border-zinc-800 text-zinc-100 placeholder:text-zinc-400 focus-visible:ring-indigo-500"
               maxLength={100}
               required
@@ -237,7 +237,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
 
           {/* Project Code */}
           <div className="space-y-1.5">
-            <Label htmlFor="code" className="text-zinc-300">项目编码</Label>
+            <Label htmlFor="code" className="text-zinc-300">{t('views.project.settings.projectCode')}</Label>
             <Input
               id="code"
               value={project.code}
@@ -245,18 +245,18 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
               readOnly
               className="bg-zinc-950/20 border-zinc-850 text-zinc-400 font-mono"
             />
-            <p className="text-xs text-zinc-400">创建后不可修改</p>
+            <p className="text-xs text-zinc-400">{t('views.project.settings.codeImmutable')}</p>
           </div>
 
           {/* Project Description */}
           <div className="space-y-1.5">
-            <Label htmlFor="description" className="text-zinc-300">项目描述</Label>
+            <Label htmlFor="description" className="text-zinc-300">{t('views.project.settings.projectDescription')}</Label>
             <textarea
               id="description"
               value={description}
               onChange={(e) => handleDescChange(e.target.value)}
               disabled={isDisabled}
-              placeholder="请输入项目描述"
+              placeholder={t('views.project.settings.enterDescription')}
               rows={4}
               maxLength={500}
               className="w-full rounded-md border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-zinc-400 resize-none transition-colors"
@@ -267,7 +267,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
           {/* Project Type & Priority */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="type" className="text-zinc-300">项目类型</Label>
+              <Label htmlFor="type" className="text-zinc-300">{t('views.project.settings.projectType')}</Label>
               <select
                 id="type"
                 value={type}
@@ -280,15 +280,15 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
                 disabled={isDisabled}
                 className="w-full rounded-md border border-zinc-850 bg-zinc-950/40 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value={ProjectType.WEB} className="bg-zinc-950 text-zinc-100">Web项目</option>
-                <option value={ProjectType.APP} className="bg-zinc-950 text-zinc-100">移动应用</option>
-                <option value={ProjectType.SYSTEM} className="bg-zinc-950 text-zinc-100">系统软件</option>
-                <option value={ProjectType.OTHER} className="bg-zinc-950 text-zinc-100">其他</option>
+                <option value={ProjectType.WEB} className="bg-zinc-950 text-zinc-100">{t('views.project.settings.typeWeb')}</option>
+                <option value={ProjectType.APP} className="bg-zinc-950 text-zinc-100">{t('views.project.settings.typeApp')}</option>
+                <option value={ProjectType.SYSTEM} className="bg-zinc-950 text-zinc-100">{t('views.project.settings.typeSystem')}</option>
+                <option value={ProjectType.OTHER} className="bg-zinc-950 text-zinc-100">{t('views.project.settings.typeOther')}</option>
               </select>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="priority" className="text-zinc-300">优先级</Label>
+              <Label htmlFor="priority" className="text-zinc-300">{t('views.project.settings.priority')}</Label>
               <select
                 id="priority"
                 value={priority}
@@ -301,10 +301,10 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
                 disabled={isDisabled}
                 className="w-full rounded-md border border-zinc-850 bg-zinc-950/40 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value={ProjectPriority.LOW} className="bg-zinc-950 text-zinc-100">低优先级</option>
-                <option value={ProjectPriority.MEDIUM} className="bg-zinc-950 text-zinc-100">中优先级</option>
-                <option value={ProjectPriority.HIGH} className="bg-zinc-950 text-zinc-100">高优先级</option>
-                <option value={ProjectPriority.URGENT} className="bg-zinc-950 text-zinc-100">紧急</option>
+                <option value={ProjectPriority.LOW} className="bg-zinc-950 text-zinc-100">{t('views.project.settings.lowPriority')}</option>
+                <option value={ProjectPriority.MEDIUM} className="bg-zinc-950 text-zinc-100">{t('views.project.settings.mediumPriority')}</option>
+                <option value={ProjectPriority.HIGH} className="bg-zinc-950 text-zinc-100">{t('views.project.settings.highPriority')}</option>
+                <option value={ProjectPriority.URGENT} className="bg-zinc-950 text-zinc-100">{t('views.project.settings.urgentPriority')}</option>
               </select>
             </div>
           </div>
@@ -314,7 +314,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
             <div className="space-y-1.5">
               <Label htmlFor="startDate" className="text-zinc-300 flex items-center gap-1.5">
                 <Calendar size={14} className="text-zinc-400" />
-                <span>计划开始日期</span>
+                <span>{t('views.project.settings.startDate')}</span>
               </Label>
               <Input
                 id="startDate"
@@ -329,7 +329,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
             <div className="space-y-1.5">
               <Label htmlFor="endDate" className="text-zinc-300 flex items-center gap-1.5">
                 <Calendar size={14} className="text-zinc-400" />
-                <span>计划结束日期</span>
+                <span>{t('views.project.settings.endDate')}</span>
               </Label>
               <Input
                 id="endDate"
@@ -345,7 +345,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
 
           {/* Squircle Color Picker */}
           <div className="space-y-2">
-            <Label className="text-zinc-300">主题颜色</Label>
+            <Label className="text-zinc-300">{t('views.project.settings.themeColor')}</Label>
             <div className="flex flex-wrap gap-3">
               {COLOR_PRESETS.map((preset) => (
                 <button
@@ -360,7 +360,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
                       : "hover:scale-110"
                   )}
                   style={{ backgroundColor: preset }}
-                  aria-label={`选择颜色 ${preset}`}
+                  aria-label={`${t('views.project.settings.selectColor')} ${preset}`}
                 >
                   {color.toLowerCase() === preset.toLowerCase() && (
                     <span className="absolute inset-0 flex items-center justify-center text-white">
@@ -379,7 +379,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
               disabled={saveDisabled}
               className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-lg transition-colors"
             >
-              {saving || updateMutation.isPending ? '保存中...' : '保存修改'}
+              {saving || updateMutation.isPending ? t('views.project.settings.saving') : t('views.project.settings.save')}
             </Button>
           </div>
         </form>
@@ -391,15 +391,15 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
         <div className="bg-zinc-900/30 backdrop-blur-md border border-zinc-800/60 rounded-xl p-6 shadow-xl shadow-black/20 space-y-4">
           <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
             <User size={16} className="text-zinc-400" />
-            <span>项目所有权与元数据</span>
+            <span>{t('views.project.settings.ownershipMeta')}</span>
           </h3>
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between py-2 border-b border-zinc-850">
-              <span className="text-xs text-zinc-400">项目所有者</span>
-              <span className="text-sm font-medium text-zinc-200">{project.ownerName || '未分配'}</span>
+              <span className="text-xs text-zinc-400">{t('views.project.settings.owner')}</span>
+              <span className="text-sm font-medium text-zinc-200">{project.ownerName || t('views.project.common.unallocated')}</span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-zinc-850">
-              <span className="text-xs text-zinc-400">创建时间</span>
+              <span className="text-xs text-zinc-400">{t('views.project.settings.createdAt')}</span>
               <span className="text-sm font-mono text-zinc-300">{formatDateTime(project.createdAt)}</span>
             </div>
           </div>
@@ -410,10 +410,10 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
           <div className="bg-pink-950/10 border border-pink-900/20 shadow-lg shadow-pink-950/5 rounded-xl p-6 space-y-4">
             <div className="flex items-center gap-2 text-pink-500 font-semibold text-sm">
               <ShieldAlert size={16} />
-              <span>危险区域</span>
+              <span>{t('views.project.settings.dangerZone')}</span>
             </div>
             <p className="text-xs text-zinc-400 leading-normal">
-              以下操作涉及敏感数据修改或永久删除，请谨慎操作。
+              {t('views.project.settings.dangerZoneDesc')}
             </p>
 
             <div className="space-y-3 pt-2">
@@ -427,10 +427,10 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
               >
                 <Archive size={16} />
                 {actionLoading
-                  ? '正在操作...'
+                  ? t('views.project.settings.processing')
                   : project.status === ProjectStatus.ARCHIVED
-                  ? '恢复项目'
-                  : '归档项目'}
+                  ? t('views.project.settings.restore')
+                  : t('views.project.settings.archive')}
               </Button>
 
               {/* Delete Action */}
@@ -441,7 +441,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
                 className="w-full bg-red-950/40 hover:bg-red-900/40 text-red-400 border border-red-900/30 flex items-center justify-center gap-2"
               >
                 <Trash2 size={16} />
-                删除项目
+                {t('views.project.settings.deleteProject')}
               </Button>
             </div>
           </div>
@@ -457,22 +457,22 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
           <DialogHeader>
             <DialogTitle className="text-zinc-100 flex items-center gap-2">
               <ShieldAlert className="text-red-500" size={20} />
-              <span>永久删除项目</span>
+              <span>{t('views.project.settings.deleteTitle')}</span>
             </DialogTitle>
             <DialogDescription className="text-zinc-400 mt-2">
-              此操作将永久删除项目 <span className="font-semibold text-zinc-200">{project.name}</span> 及其所有关联的数据，包括任务、文档和成员。此操作无法撤销。
+              {t('views.project.settings.deleteDescPrefix')}<span className="font-semibold text-zinc-200">{project.name}</span>{t('views.project.settings.deleteDescSuffix')}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <p className="text-xs text-zinc-400">
-                请输入项目编码 <span className="font-mono font-bold text-red-400 bg-red-500/10 px-1 py-0.5 rounded">{project.code}</span> 以确认删除：
+                {t('views.project.settings.enterCodeConfirmPrefix')}<span className="font-mono font-bold text-red-400 bg-red-500/10 px-1 py-0.5 rounded">{project.code}</span>{t('views.project.settings.enterCodeConfirmSuffix')}
               </p>
               <Input
                 value={confirmCode}
                 onChange={(e) => setConfirmCode(e.target.value)}
-                placeholder="请输入项目编码以确认"
+                placeholder={t('views.project.settings.enterCodePlaceholder')}
                 className="bg-zinc-900 border-zinc-800 text-zinc-100 focus-visible:ring-red-500 font-mono"
               />
             </div>
@@ -488,7 +488,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
               }}
               className="border-zinc-800 hover:bg-zinc-900 text-zinc-300"
             >
-              取消
+              {t('views.project.settings.cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -497,7 +497,7 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
               onClick={handleDeleteConfirm}
               className="bg-red-600 hover:bg-red-500 text-white"
             >
-              {deleteLoading ? '正在删除...' : '确认永久删除'}
+              {deleteLoading ? t('views.project.settings.deleting') : t('views.project.settings.confirmDelete')}
             </Button>
           </DialogFooter>
         </DialogContent>

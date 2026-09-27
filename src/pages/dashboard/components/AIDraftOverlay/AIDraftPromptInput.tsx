@@ -9,8 +9,7 @@ interface AIDraftPromptInputProps {
 }
 
 export const AIDraftPromptInput = ({ onSendSuccess }: AIDraftPromptInputProps) => {
-  const { i18n } = useTranslation()
-  const locale = i18n.language
+  const { t } = useTranslation()
 
   const agentStore = useCopilotStore()
   const [inputPrompt, setInputPrompt] = useState('')
@@ -28,19 +27,23 @@ export const AIDraftPromptInput = ({ onSendSuccess }: AIDraftPromptInputProps) =
 
   const getQuickChips = (type: string | null) => {
     if (type === 'requirement_split') {
-      return locale === 'zh-CN'
-        ? ['增加安全审计任务并给QA智脑', '让小李全权负责前端组件', '把后端任务指派给阿伟并设置为 Critical']
-        : ['Add audit task and assign to QA', 'Assign frontend tasks to Lee', 'Assign backend task to Al and set Critical']
+      return [
+        t('views.dashboard.aiDraftPromptInput.chipReqSplit1'),
+        t('views.dashboard.aiDraftPromptInput.chipReqSplit2'),
+        t('views.dashboard.aiDraftPromptInput.chipReqSplit3')
+      ]
     }
     if (type === 'what_if_simulation') {
-      return locale === 'zh-CN'
-        ? ['如果增加1位后端资源呢？', '若去掉安全审计瓶颈呢？']
-        : ['What if we add 1 backend engineer?', 'What if we remove audit bottleneck?']
+      return [
+        t('views.dashboard.aiDraftPromptInput.chipWhatIf1'),
+        t('views.dashboard.aiDraftPromptInput.chipWhatIf2')
+      ]
     }
     if (type === 'weekly_report') {
-      return locale === 'zh-CN'
-        ? ['切换至简练的高管视角', '扩充工程交付细节描述']
-        : ['Switch to concise executive view', 'Expand engineering detail descriptions']
+      return [
+        t('views.dashboard.aiDraftPromptInput.chipWeekly1'),
+        t('views.dashboard.aiDraftPromptInput.chipWeekly2')
+      ]
     }
     return []
   }
@@ -89,7 +92,7 @@ export const AIDraftPromptInput = ({ onSendSuccess }: AIDraftPromptInputProps) =
         <div className="px-4 py-2 border-t border-zinc-800/80 bg-zinc-950/20">
           <span className="text-[10px] font-mono text-zinc-400 flex items-center gap-1 mb-2">
             <Zap size={10} className="text-amber-500" />
-            {locale === 'zh-CN' ? '双向协同快捷纠错' : 'QUICK CORRECTION CHIPS'}
+            {t('views.dashboard.aiDraftPromptInput.quickChips')}
           </span>
           <div className="flex flex-wrap gap-2">
             {chips.map((chip) => (
@@ -118,11 +121,7 @@ export const AIDraftPromptInput = ({ onSendSuccess }: AIDraftPromptInputProps) =
           onChange={(e) => setInputPrompt(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={isThinking}
-          placeholder={
-            locale === 'zh-CN'
-              ? '向 AI 协同官发送纠错指令...'
-              : 'Send corrective prompt to AI Copilot...'
-          }
+          placeholder={t('views.dashboard.aiDraftPromptInput.placeholder')}
           className="flex-1 min-h-[38px] max-h-[120px] bg-zinc-900/40 hover:bg-zinc-900/60 focus:bg-zinc-900/80 border border-zinc-800/80 focus:border-indigo-500/50 rounded-xl text-xs text-zinc-200 placeholder-zinc-500 p-2.5 resize-none outline-none focus:ring-1 focus:ring-indigo-500/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
         />
         <button

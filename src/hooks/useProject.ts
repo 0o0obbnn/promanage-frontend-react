@@ -227,16 +227,3 @@ export function useProjectStatistics(projectId: number) {
     enabled: !!projectId,
   })
 }
-
-/**
- * Query hook to dynamically check project code existence
- */
-export function useCheckProjectCode(code: string, enabled = false) {
-  return useQuery({
-    queryKey: ['project-code-check', code],
-    queryFn: async () => {
-      return await projectApi.checkProjectCode(code)
-    },
-    enabled: !!code && enabled,
-  })
-}

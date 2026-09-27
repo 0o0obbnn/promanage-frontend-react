@@ -2,11 +2,6 @@
  * 任务管理类型定义
  */
 
-import type { components } from '@/api/generated/api-types'
-
-/** 后端 TaskResponse 的契约类型（codegen 生成，作为字段权威来源）。 */
-export type TaskContract = components['schemas']['TaskResponse']
-
 /**
  * 任务状态枚举
  */
@@ -169,33 +164,6 @@ export interface Sprint {
 }
 
 /**
- * 看板列接口
- */
-export interface SprintCreateRequest {
-  name: string
-  projectId: number
-  description?: string
-  startDate: string
-  endDate: string
-}
-
-export interface SubTaskCreateRequest {
-  title: string
-  description?: string
-  assigneeId?: number
-  dueDate?: string
-}
-
-export interface TaskColumn {
-  id: string
-  title: string
-  status: TaskStatus
-  color: string
-  tasks: Task[]
-  order: number
-}
-
-/**
  * 任务查询参数
  */
 export interface TaskQueryParams {
@@ -235,16 +203,6 @@ export interface TaskStats {
 }
 
 /**
- * 视图模式
- */
-export type TaskViewMode = 'kanban' | 'list' | 'gantt'
-
-/**
- * 分组方式
- */
-export type TaskGroupBy = 'status' | 'assignee' | 'priority' | 'label'
-
-/**
  * 任务创建/更新参数
  */
 export interface TaskFormData {
@@ -260,38 +218,4 @@ export interface TaskFormData {
   dueDate?: string
   startDate?: string
   estimatedHours?: number
-}
-
-/**
- * 甘特图任务数据
- */
-export interface GanttTask {
-  id: number
-  title: string
-  start: Date
-  end: Date
-  progress: number
-  status: TaskStatus
-  priority: TaskPriority
-  assignee?: TaskUser
-  dependencies?: number[]
-  color?: string
-}
-
-/**
- * 看板列定义
- */
-export interface TaskColumn {
-  /** 列ID */
-  id: string
-  /** 列标题 */
-  title: string
-  /** 对应的任务状态 */
-  status: TaskStatus
-  /** 列颜色 */
-  color: string
-  /** 任务列表 */
-  tasks: Task[]
-  /** 排序 */
-  order: number
 }

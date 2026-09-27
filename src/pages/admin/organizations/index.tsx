@@ -63,18 +63,18 @@ function AddMemberDialog({ orgId, open, onClose }: { orgId: number; open: boolea
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>添加成员</DialogTitle>
-          <DialogDescription>搜索用户并添加到组织</DialogDescription>
+          <DialogTitle>{t('views.admin.organizations.addMemberTitle')}</DialogTitle>
+          <DialogDescription>{t('views.admin.organizations.addMemberDesc')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label className="text-xs text-zinc-400">搜索用户</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.organizations.labelSearchUser')}</Label>
             <div className="relative">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
               <Input
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="输入用户名/邮箱搜索"
+                placeholder={t('views.admin.organizations.placeholderSearchUser')}
                 className="pl-8 h-8 bg-zinc-900 border-zinc-800 text-xs"
               />
             </div>
@@ -96,7 +96,7 @@ function AddMemberDialog({ orgId, open, onClose }: { orgId: number; open: boolea
             )}
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">角色</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.organizations.labelRole')}</Label>
             <select
               value={selectedRoleCode}
               onChange={(e) => setSelectedRoleCode(e.target.value)}
@@ -109,13 +109,13 @@ function AddMemberDialog({ orgId, open, onClose }: { orgId: number; open: boolea
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="h-8 text-xs">取消</Button>
+          <Button variant="outline" onClick={onClose} className="h-8 text-xs">{t('views.admin.organizations.cancel')}</Button>
           <Button
             onClick={() => addMutation.mutate()}
             disabled={!selectedUserId || addMutation.isPending}
             className="bg-indigo-600 hover:bg-indigo-500 text-white h-8 text-xs"
           >
-            {addMutation.isPending ? '添加中...' : '添加'}
+            {addMutation.isPending ? t('views.admin.organizations.adding') : t('views.admin.organizations.add')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -161,8 +161,8 @@ export function AdminOrganizations() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-lg font-semibold text-zinc-100">组织管理</h1>
-          <p className="text-xs text-zinc-400 mt-0.5">管理组织成员的启用/禁用状态</p>
+          <h1 className="text-lg font-semibold text-zinc-100">{t('views.admin.organizations.title')}</h1>
+          <p className="text-xs text-zinc-400 mt-0.5">{t('views.admin.organizations.subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
@@ -170,14 +170,14 @@ export function AdminOrganizations() {
             <Input
               value={keyword}
               onChange={(e) => { setKeyword(e.target.value); setPage(1) }}
-              placeholder="搜索成员"
+              placeholder={t('views.admin.organizations.searchPlaceholder')}
               className="pl-8 h-8 w-48 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
           <Can permission="org:update" fallback={null}>
             <Button onClick={() => setShowAddDialog(true)} className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 gap-1.5">
               <UserPlus size={14} />
-              添加成员
+              {t('views.admin.organizations.addMember')}
             </Button>
           </Can>
         </div>
@@ -187,19 +187,19 @@ export function AdminOrganizations() {
         <table className="w-full text-xs">
           <thead className="bg-zinc-900/60 text-zinc-400 font-mono">
             <tr>
-              <th className="text-left py-3 px-4 font-medium">用户名</th>
-              <th className="text-left py-3 px-4 font-medium">姓名</th>
-              <th className="text-left py-3 px-4 font-medium">邮箱</th>
-              <th className="text-left py-3 px-4 font-medium">角色</th>
-              <th className="text-left py-3 px-4 font-medium">状态</th>
-              <th className="text-right py-3 px-4 font-medium">操作</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.organizations.colUsername')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.organizations.colName')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.organizations.colEmail')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.organizations.colRole')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.organizations.colStatus')}</th>
+              <th className="text-right py-3 px-4 font-medium">{t('views.admin.organizations.colActions')}</th>
             </tr>
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={6} className="text-center py-10 text-zinc-400">加载中...</td></tr>
+              <tr><td colSpan={6} className="text-center py-10 text-zinc-400">{t('views.admin.organizations.loading')}</td></tr>
             ) : list.length === 0 ? (
-              <tr><td colSpan={6} className="text-center py-10 text-zinc-400">暂无成员</td></tr>
+              <tr><td colSpan={6} className="text-center py-10 text-zinc-400">{t('views.admin.organizations.empty')}</td></tr>
             ) : (
               list.map((m: OrganizationMember) => (
                 <tr key={m.id} className="border-t border-zinc-800/60 hover:bg-zinc-900/40">
@@ -218,7 +218,7 @@ export function AdminOrganizations() {
                   </td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${m.status === 'DISABLED' ? 'bg-zinc-800 text-zinc-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
-                      {m.status === 'DISABLED' ? '已禁用' : '正常'}
+                      {m.status === 'DISABLED' ? t('views.admin.organizations.statusDisabled') : t('views.admin.organizations.statusNormal')}
                     </span>
                   </td>
                   <td className="py-3 px-4 text-right space-x-1">
@@ -226,7 +226,7 @@ export function AdminOrganizations() {
                       {m.status === 'ENABLED' ? (
                         <button
                           onClick={() => statusMutation.mutate({ userId: m.id, status: 'DISABLED' })}
-                          title="禁用"
+                          title={t('views.admin.organizations.titleDisable')}
                           className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                         >
                           <Ban size={12} />
@@ -234,7 +234,7 @@ export function AdminOrganizations() {
                       ) : (
                         <button
                           onClick={() => statusMutation.mutate({ userId: m.id, status: 'ENABLED' })}
-                          title="启用"
+                          title={t('views.admin.organizations.titleEnable')}
                           className="w-7 h-7 rounded border border-zinc-800 hover:border-emerald-500/40 hover:text-emerald-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                         >
                           <CheckCircle2 size={12} />
@@ -245,10 +245,10 @@ export function AdminOrganizations() {
                       <button
                         onClick={() => setConfirmState({
                           open: true,
-                          message: `确认移除成员 ${m.username}？`,
+                          message: t('views.admin.organizations.confirmRemove', { name: m.username }),
                           action: () => removeMutation.mutate(m.id),
                         })}
-                        title="移除成员"
+                        title={t('views.admin.organizations.titleRemove')}
                         className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <Trash2 size={12} />

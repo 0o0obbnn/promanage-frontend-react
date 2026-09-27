@@ -32,7 +32,7 @@ import type { PageResult } from '@/types/global'
 /**
  * Query key factory for document center
  */
-export const documentKeys = {
+const documentKeys = {
   all: ['documents'],
   lists: () => ['documents', 'list'],
   list: (params: DocumentQueryParams | undefined) => ['documents', 'list', params],
@@ -93,19 +93,6 @@ export function useDocumentStats(projectId?: number) {
       const raw = await documentApi.getDocumentStats(projectId)
       const parsed = DocumentStatsDtoSchema.parse(raw)
       return adaptDocumentStats(parsed)
-    },
-  })
-}
-
-/**
- * Query hook for document tags list
- */
-export function useTagList(projectId?: number) {
-  return useQuery({
-    queryKey: documentKeys.tags(projectId),
-    queryFn: async (): Promise<string[]> => {
-      const raw = await documentApi.getTagList(projectId)
-      return z.array(z.string()).parse(raw)
     },
   })
 }
@@ -332,77 +319,6 @@ export function useDeleteComment(documentId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: documentKeys.comments(documentId) })
       toast.success('评论已删除')
-    },
-  })
-}
-
-/**
- * Mutation hook to move a document to a folder
- */
-export function useMoveDocument() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, folderId, projectId }: { id: number; folderId?: number; projectId?: number }) => {
-      await documentApi.moveDocument(id, folderId)
-      return { id, projectId }
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: documentKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: documentKeys.detail(data.id) })
-      queryClient.invalidateQueries({ queryKey: documentKeys.folders(data.projectId) })
-      toast.success('文件移动成功')
-    },
-  })
-}
-
-/**
- * Mutation hook to create a folder
- */
-export function useCreateFolder(projectId?: number) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (data: { name: string; parentId?: number; projectId: number }) => {
-      const raw = await documentApi.createFolder(data)
-      const parsed = DocumentFolderDtoSchema.parse(raw)
-      return adaptDocumentFolder(parsed)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: documentKeys.folders(projectId) })
-      toast.success('文件夹创建成功')
-    },
-  })
-}
-
-/**
- * Mutation hook to update a folder
- */
-export function useUpdateFolder(projectId?: number) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, name }: { id: number; name: string }) => {
-      const raw = await documentApi.updateFolder(id, { name })
-      const parsed = DocumentFolderDtoSchema.parse(raw)
-      return adaptDocumentFolder(parsed)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: documentKeys.folders(projectId) })
-      toast.success('文件夹重命名成功')
-    },
-  })
-}
-
-/**
- * Mutation hook to delete a folder
- */
-export function useDeleteFolder(projectId?: number) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (id: number) => {
-      await documentApi.deleteFolder(id)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: documentKeys.folders(projectId) })
-      toast.success('文件夹已删除')
     },
   })
 }

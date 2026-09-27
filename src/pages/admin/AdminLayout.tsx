@@ -9,24 +9,26 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { Users, ShieldCheck, Building2, Sliders, ScrollText } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { can } from '@/lib/permissions'
+import { useTranslation } from 'react-i18next'
 import type { LucideIcon } from 'lucide-react'
 
 interface AdminNavItem {
   to: string
-  label: string
+  labelKey: string
   icon: LucideIcon
   permission: string
 }
 
 const ADMIN_NAV: AdminNavItem[] = [
-  { to: '/admin/users', label: '用户管理', icon: Users, permission: 'user:view' },
-  { to: '/admin/roles', label: '角色管理', icon: ShieldCheck, permission: 'role:view' },
-  { to: '/admin/organizations', label: '组织管理', icon: Building2, permission: 'org:view' },
-  { to: '/admin/policies', label: '策略管理', icon: Sliders, permission: 'policy:view' },
-  { to: '/admin/audit-logs', label: '审计日志', icon: ScrollText, permission: 'audit:view' },
+  { to: '/admin/users', labelKey: 'navUsers', icon: Users, permission: 'user:view' },
+  { to: '/admin/roles', labelKey: 'navRoles', icon: ShieldCheck, permission: 'role:view' },
+  { to: '/admin/organizations', labelKey: 'navOrganizations', icon: Building2, permission: 'org:view' },
+  { to: '/admin/policies', labelKey: 'navPolicies', icon: Sliders, permission: 'policy:view' },
+  { to: '/admin/audit-logs', labelKey: 'navAuditLogs', icon: ScrollText, permission: 'audit:view' },
 ]
 
 export function AdminLayout() {
+  const { t } = useTranslation()
   const userPerms = useAuthStore((s) => s.permissions)
   const userInfo = useAuthStore((s) => s.userInfo)
   const roleCodes = (userInfo?.roles ?? []).map((r) => r.roleCode)
@@ -39,7 +41,7 @@ export function AdminLayout() {
       <aside className="lg:w-56 shrink-0">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-zinc-800">
           <ShieldCheck size={16} className="text-indigo-400" />
-          <h2 className="text-sm font-semibold text-zinc-100">系统管理台</h2>
+          <h2 className="text-sm font-semibold text-zinc-100">{t('views.admin.layout.title')}</h2>
         </div>
         <nav className="flex flex-row lg:flex-col gap-1 p-2 overflow-x-auto">
           {visibleNav.map((item) => (
@@ -55,11 +57,11 @@ export function AdminLayout() {
               }
             >
               <item.icon size={14} />
-              {item.label}
+              {t(`views.admin.layout.${item.labelKey}`)}
             </NavLink>
           ))}
           {visibleNav.length === 0 && (
-            <div className="text-xs text-zinc-400 px-3 py-4">无可访问的管理功能</div>
+            <div className="text-xs text-zinc-400 px-3 py-4">{t('views.admin.layout.noFeatures')}</div>
           )}
         </nav>
       </aside>

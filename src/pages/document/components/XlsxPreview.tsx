@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import * as XLSX from 'xlsx'
-import axios from 'axios'
 import { Loader2, AlertCircle, Grid } from 'lucide-react'
 import { cn } from '@/utils/cn'
-import { getToken } from '@/utils/auth'
+import { useTranslation } from 'react-i18next'
+import { fetchBlob } from '@/api/request'
 
 interface XlsxPreviewProps {
   url: string
@@ -30,6 +30,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
   const [editingCell, setEditingCell] = useState<{ row: number; col: number } | null>(null)
   const [editValue, setEditValue] = useState('')
   const [formulaBarVal, setFormulaBarVal] = useState('')
+  const { t } = useTranslation()
 
   useEffect(() => {
     if (!url) return
@@ -39,14 +40,9 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
       setError(null)
       setWorkbook(null)
       try {
-        const token = getToken()
-        const response = await axios.get(url, {
-          responseType: 'arraybuffer',
-          headers: {
-            'Authorization': token ? `Bearer ${token}` : ''
-          }
-        })
-        const data = new Uint8Array(response.data)
+        const blob = await fetchBlob(url)
+        const arrayBuffer = await blob.arrayBuffer()
+        const data = new Uint8Array(arrayBuffer)
         const wb = XLSX.read(data, { type: 'array' })
         setWorkbook(wb)
         setSheetNames(wb.SheetNames)
@@ -55,7 +51,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
         }
       } catch (err: unknown) {
         console.error('Failed to parse xlsx:', err)
-        setError('无法加载或解析该 Excel 表格。请确认文件完好或直接下载查看。')
+        setError(t('views.document.preview.xlsxParseError'))
       } finally {
         setLoading(false)
       }
@@ -68,7 +64,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
     return (
       <div className="flex flex-col items-center justify-center bg-zinc-950/20 border border-zinc-800 rounded-lg p-12 py-20">
         <Loader2 className="h-8 w-8 animate-spin text-indigo-500 mb-2" />
-        <p className="text-xs text-zinc-400">正在解析在线表格，请稍候…</p>
+        <p className="text-xs text-zinc-400">{t('views.document.preview.xlsxLoading')}</p>
       </div>
     )
   }
@@ -77,7 +73,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
     return (
       <div className="flex flex-col items-center justify-center p-12 border border-zinc-800 rounded-lg text-center bg-zinc-950/20 text-zinc-400">
         <AlertCircle className="h-10 w-10 text-red-500 mb-3" />
-        <p className="text-sm font-medium text-zinc-200">{error || '加载失败'}</p>
+        <p className="text-sm font-medium text-zinc-200">{error || t('views.document.common.downloadFailed')}</p>
       </div>
     )
   }
@@ -86,7 +82,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
   if (!sheet) {
     return (
       <div className="p-6 text-center text-xs text-zinc-400 border border-zinc-800 rounded-lg bg-zinc-950/20">
-        工作表为空
+        {t('views.document.preview.sheetEmpty')}
       </div>
     )
   }
@@ -195,13 +191,13 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
       <div className="flex flex-col border-b border-zinc-850 bg-zinc-900/40 text-xs text-zinc-400 font-sans">
         <div className="flex items-center gap-2 px-3 py-2 border-b border-zinc-850">
           <Grid size={14} className="text-zinc-400" />
-          <span className="font-semibold text-zinc-300">在线表格修改面板</span>
-          <span className="text-[10px] text-zinc-400">(双击单元格或在输入框中直接编辑)</span>
+          <span className="font-semibold text-zinc-300">{t('views.document.preview.xlsxToolbarTitle')}</span>
+          <span className="text-[10px] text-zinc-400">{t('views.document.preview.xlsxToolbarHint')}</span>
         </div>
         {/* Formula bar input */}
         <div className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-950/40 text-xs font-mono border-b border-zinc-850">
           <div className="w-16 bg-zinc-850 text-zinc-300 text-center py-0.5 rounded border border-zinc-800 text-[10px] select-none font-semibold truncate">
-            {activeCell ? `${getColLabel(activeCell.col)}${activeCell.row + 1}` : '无选中'}
+            {activeCell ? `${getColLabel(activeCell.col)}${activeCell.row + 1}` : t('views.document.preview.noSelection')}
           </div>
           <span className="text-zinc-400 font-semibold select-none">fx</span>
           <input
@@ -210,7 +206,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
             value={formulaBarVal}
             onChange={handleFormulaBarChange}
             className="flex-1 bg-zinc-900/50 border border-zinc-800 rounded px-2 py-0.5 text-zinc-200 text-xs outline-none focus:border-indigo-650"
-            placeholder={activeCell ? "修改当前单元格数值…" : "点击单元格开始修改…"}
+            placeholder={activeCell ? t('views.document.preview.editCurrentCell') : t('views.document.preview.clickToEdit')}
           />
         </div>
       </div>

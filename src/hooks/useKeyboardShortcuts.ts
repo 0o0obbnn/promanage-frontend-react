@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-export interface ShortcutConfig {
+interface ShortcutConfig {
   key: string
   meta?: boolean  // Cmd on Mac, Ctrl on Windows
   alt?: boolean

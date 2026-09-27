@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import type { TimelineEvent } from './utils'
 
 interface ActivityTimelineProps {
@@ -6,6 +7,19 @@ interface ActivityTimelineProps {
 }
 
 export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ events = [] }) => {
+  const { t } = useTranslation()
+
+  const typeLabel = (type: string): string => {
+    const keyMap: Record<string, string> = {
+      update: 'tlUpdated',
+      alert: 'tlTriggered',
+      bug: 'tlBug',
+      delivery: 'tlProject',
+      system: 'tlSystem',
+    }
+    const key = keyMap[type]
+    return key ? t(`views.project.activity.${key}`) : type
+  }
   return (
     <div className="flex flex-col p-5 bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl hover:border-zinc-700/50 transition-colors">
       <div className="text-[10px] font-mono text-zinc-400 tracking-widest uppercase mb-5 select-none">
@@ -29,7 +43,7 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ events = [] 
             {/* Content info */}
             <div className="flex flex-col gap-1 min-w-0">
               <span className="text-[9px] font-mono text-zinc-400 tracking-wider">
-                {event.time} · {event.type}
+                {event.time} · {typeLabel(event.type)}
               </span>
               <p className="text-xs text-zinc-300 leading-normal">
                 {event.user && (
@@ -37,20 +51,20 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ events = [] 
                     {event.user}
                   </span>
                 )}
-                {event.type === '更新' && '更新了 '}
-                {event.type === '预警' && '触发 '}
-                {event.type === '缺陷' && '提交了 3 个 P0 级别缺陷在 '}
-                {event.type === '交付' && '项目 '}
-                {event.type === '系统' && '生成了上周研发效能报告 '}
-                
+                {event.type === 'update' && t('views.project.activity.tlUpdated')}
+                {event.type === 'alert' && t('views.project.activity.tlTriggered')}
+                {event.type === 'bug' && t('views.project.activity.tlBug')}
+                {event.type === 'delivery' && t('views.project.activity.tlProject')}
+                {event.type === 'system' && t('views.project.activity.tlSystem')}
+
                 {event.projectName && (
                   <span className="text-indigo-400 font-medium ml-0.5">
                     {event.projectName}
                   </span>
                 )}
-                {event.projectName && event.type === '更新' && ' 的需求文档'}
-                {event.projectName && event.type === '预警' && ' 项目延期风险提示'}
-                {event.projectName && event.type === '交付' && ' 通过第一阶段里程碑审查'}
+                {event.projectName && event.type === 'update' && t('views.project.activity.tlRequirementDoc')}
+                {event.projectName && event.type === 'alert' && t('views.project.activity.tlDelayRisk')}
+                {event.projectName && event.type === 'delivery' && t('views.project.activity.tlMilestone')}
               </p>
             </div>
           </div>

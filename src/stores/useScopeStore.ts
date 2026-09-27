@@ -1,3 +1,9 @@
+/**
+ * @deprecated 死代码（批次3 审计 2026-07-07）：无生产消费者，仅测试引用。
+ * `flushAudit` 是 no-op stub（清空 buffer 但不发送到后端）。
+ * 角色预览功能（previewRole）已被 dashboard 显式忽略（见 dashboard.test.tsx 断言）。
+ * 保留仅为测试兼容；后续应在清理测试后整体移除。
+ */
 import { create } from 'zustand'
 import { useAuthStore } from './useAuthStore'
 import { getPrimaryRole } from '@/lib/role-adapter'

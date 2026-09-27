@@ -1,3 +1,8 @@
+/**
+ * @deprecated 运行时死代码（批次3 审计 2026-07-07）：无生产消费者，仅测试引用。
+ * i18next 初始化（src/locales/index.ts）直接读 localStorage，不经过此 store。
+ * workbenches 等组件读 i18n.language 而非此 store。保留仅为测试兼容。
+ */
 import { create } from 'zustand'
 
 export type LocaleType = 'zh-CN' | 'en-US'

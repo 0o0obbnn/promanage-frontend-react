@@ -61,15 +61,15 @@ export function UserProfilePage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-semibold text-zinc-100">用户信息</h1>
-          <p className="text-xs text-zinc-400 mt-0.5">查看与编辑个人资料</p>
+          <h1 className="text-lg font-semibold text-zinc-100">{t('views.user.title')}</h1>
+          <p className="text-xs text-zinc-400 mt-0.5">{t('views.user.subtitle')}</p>
         </div>
         {!editing ? (
-          <Button onClick={() => setEditing(true)} variant="outline" className="border-zinc-800 text-zinc-300 text-xs h-8">编辑</Button>
+          <Button onClick={() => setEditing(true)} variant="outline" className="border-zinc-800 text-zinc-300 text-xs h-8">{t('views.user.edit')}</Button>
         ) : (
           <div className="flex gap-2">
-            <Button onClick={() => setEditing(false)} variant="outline" className="border-zinc-800 text-zinc-400 text-xs h-8">取消</Button>
-            <Button onClick={() => updateMutation.mutate()} disabled={updateMutation.isPending} className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8">保存</Button>
+            <Button onClick={() => setEditing(false)} variant="outline" className="border-zinc-800 text-zinc-400 text-xs h-8">{t('views.user.cancel')}</Button>
+            <Button onClick={() => updateMutation.mutate()} disabled={updateMutation.isPending} className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8">{t('views.user.save')}</Button>
           </div>
         )}
       </div>
@@ -81,16 +81,16 @@ export function UserProfilePage() {
           </div>
           <div>
             <div className="text-sm font-medium text-zinc-100">{me?.username ?? '-'}</div>
-            <div className="text-xs text-zinc-400">{me?.realName || '未设置姓名'}</div>
+            <div className="text-xs text-zinc-400">{me?.realName || t('views.user.noName')}</div>
           </div>
         </div>
         <div className="mt-2">
-          <Field icon={UserIcon} label="用户名" value={me?.username ?? ''} />
-          <Field icon={UserIcon} label="姓名" value={realName} editing={editing} onChange={setRealName} />
-          <Field icon={Mail} label="邮箱" value={email} editing={editing} onChange={setEmail} />
-          <Field icon={Phone} label="手机" value={phone} editing={editing} onChange={setPhone} />
-          <Field icon={Building} label="部门" value={department} editing={editing} onChange={setDepartment} />
-          <Field icon={Briefcase} label="职位" value={position} editing={editing} onChange={setPosition} />
+          <Field icon={UserIcon} label={t('views.user.username')} value={me?.username ?? ''} />
+          <Field icon={UserIcon} label={t('views.user.realName')} value={realName} editing={editing} onChange={setRealName} />
+          <Field icon={Mail} label={t('views.user.email')} value={email} editing={editing} onChange={setEmail} />
+          <Field icon={Phone} label={t('views.user.phone')} value={phone} editing={editing} onChange={setPhone} />
+          <Field icon={Building} label={t('views.user.department')} value={department} editing={editing} onChange={setDepartment} />
+          <Field icon={Briefcase} label={t('views.user.position')} value={position} editing={editing} onChange={setPosition} />
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import axios from 'axios'
 import { Loader2, AlertCircle } from 'lucide-react'
-import { getToken } from '@/utils/auth'
+import { useTranslation } from 'react-i18next'
+import { fetchBlob } from '@/api/request'
 
 interface PdfPreviewProps {
   url: string
@@ -9,6 +9,7 @@ interface PdfPreviewProps {
 }
 
 export const PdfPreview: React.FC<PdfPreviewProps> = ({ url, zoom }) => {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [objectUrl, setObjectUrl] = useState<string | null>(null)
@@ -22,19 +23,13 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({ url, zoom }) => {
       setLoading(true)
       setError(null)
       try {
-        const token = getToken()
-        const response = await axios.get(url, {
-          responseType: 'blob',
-          headers: {
-            'Authorization': token ? `Bearer ${token}` : ''
-          }
-        })
-        const blob = new Blob([response.data], { type: 'application/pdf' })
+        const responseBlob = await fetchBlob(url)
+        const blob = new Blob([responseBlob], { type: 'application/pdf' })
         currentObjectUrl = URL.createObjectURL(blob)
         setObjectUrl(currentObjectUrl)
       } catch (err: unknown) {
         console.error('Failed to load PDF:', err)
-        setError('无法加载或预览该 PDF 文档。请确认文件完好或直接下载查看。')
+        setError(t('views.document.preview.pdfParseError'))
       } finally {
         setLoading(false)
       }
@@ -53,7 +48,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({ url, zoom }) => {
     return (
       <div className="flex flex-col items-center justify-center bg-zinc-950/20 border border-zinc-800 rounded-lg p-12 py-20">
         <Loader2 className="h-8 w-8 animate-spin text-indigo-500 mb-2" />
-        <p className="text-xs text-zinc-400">正在加载 PDF，请稍候…</p>
+        <p className="text-xs text-zinc-400">{t('views.document.preview.pdfLoading')}</p>
       </div>
     )
   }

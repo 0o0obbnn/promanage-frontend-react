@@ -34,31 +34,6 @@ const SECRET_KEY = import.meta.env.VITE_STORAGE_SECRET
 assertValidStorageSecret(SECRET_KEY)
 
 /**
- * 加密数据
- */
-function encrypt(data: string): string {
-  try {
-    return CryptoJS.AES.encrypt(data, SECRET_KEY).toString()
-  } catch (error) {
-    console.error('Encryption failed:', error)
-    return data
-  }
-}
-
-/**
- * 解密数据
- */
-function decrypt(encryptedData: string): string {
-  try {
-    const bytes = CryptoJS.AES.decrypt(encryptedData, SECRET_KEY)
-    return bytes.toString(CryptoJS.enc.Utf8)
-  } catch (error) {
-    console.error('Decryption failed:', error)
-    return encryptedData
-  }
-}
-
-/**
  * 安全存储类
  */
 export class SecureStorage {
@@ -114,54 +89,28 @@ export class SecureStorage {
    * 加密方法
    */
   private static encrypt(data: string): string {
-    return encrypt(data)
+    try {
+      return CryptoJS.AES.encrypt(data, SECRET_KEY).toString()
+    } catch (error) {
+      console.error('Encryption failed:', error)
+      throw new Error('Storage encryption failed')
+    }
   }
 
   /**
    * 解密方法
    */
   private static decrypt(encryptedData: string): string {
-    return decrypt(encryptedData)
-  }
-}
-
-/**
- * SessionStorage 安全存储
- */
-export class SecureSessionStorage {
-  static setItem(key: string, value: string, shouldEncrypt: boolean = true): void {
     try {
-      const dataToStore = shouldEncrypt ? encrypt(value) : value
-      sessionStorage.setItem(key, dataToStore)
+      const bytes = CryptoJS.AES.decrypt(encryptedData, SECRET_KEY)
+      const decrypted = bytes.toString(CryptoJS.enc.Utf8)
+      if (!decrypted) {
+        throw new Error('Decryption resulted in empty string')
+      }
+      return decrypted
     } catch (error) {
-      console.error('SecureSessionStorage setItem failed:', error)
-    }
-  }
-
-  static getItem(key: string, encrypted: boolean = true): string | null {
-    try {
-      const data = sessionStorage.getItem(key)
-      if (!data) return null
-      return encrypted ? decrypt(data) : data
-    } catch (error) {
-      console.error('SecureSessionStorage getItem failed:', error)
-      return null
-    }
-  }
-
-  static removeItem(key: string): void {
-    try {
-      sessionStorage.removeItem(key)
-    } catch (error) {
-      console.error('SecureSessionStorage removeItem failed:', error)
-    }
-  }
-
-  static clear(): void {
-    try {
-      sessionStorage.clear()
-    } catch (error) {
-      console.error('SecureSessionStorage clear failed:', error)
+      console.error('Decryption failed:', error)
+      throw new Error('Storage decryption failed')
     }
   }
 }

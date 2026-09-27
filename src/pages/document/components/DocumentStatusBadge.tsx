@@ -1,6 +1,7 @@
 import React from 'react'
 import type { DocumentStatus } from '@/types/document'
 import { DOCUMENT_STATUS_LABEL } from './documentStatus'
+import { useTranslation } from 'react-i18next'
 
 interface DocumentStatusBadgeProps {
   status: DocumentStatus
@@ -17,13 +18,14 @@ const STATUS_COLOR: Record<DocumentStatus, string> = {
 }
 
 export const DocumentStatusBadge: React.FC<DocumentStatusBadgeProps> = ({ status, className = '' }) => {
+  const { t } = useTranslation()
   const label = DOCUMENT_STATUS_LABEL[status] || status
   const colorClass = STATUS_COLOR[status] || 'bg-zinc-800 border-zinc-700 text-zinc-300'
 
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${colorClass} ${className}`}
-      aria-label={`状态: ${label}`}
+      aria-label={t('views.document.common.statusColon', { label })}
     >
       {label}
     </span>

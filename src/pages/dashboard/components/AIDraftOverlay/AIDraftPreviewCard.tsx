@@ -6,8 +6,7 @@ import { sanitizeHtml } from '@/utils/security'
 import { toast } from 'sonner'
 
 export const AIDraftPreviewCard = () => {
-  const { t, i18n } = useTranslation()
-  const locale = i18n.language
+  const { t } = useTranslation()
 
   const agentStore = useCopilotStore()
   const [isExecutiveView, setIsExecutiveView] = useState(false)
@@ -32,17 +31,9 @@ export const AIDraftPreviewCard = () => {
     setIsExecutiveView(exec)
     try {
       if (exec) {
-        await agentStore.correctPrompt(
-          locale === 'zh-CN'
-            ? '请帮我把周报切换成简练的高管汇报视角'
-            : 'Please help me switch the weekly report to a concise executive view'
-        )
+        await agentStore.correctPrompt(t('views.dashboard.aiDraftPreviewCard.switchExecView'))
       } else {
-        await agentStore.correctPrompt(
-          locale === 'zh-CN'
-            ? '请帮我切换回详细工程视角'
-            : 'Please help me switch back to the detailed engineering view'
-        )
+        await agentStore.correctPrompt(t('views.dashboard.aiDraftPreviewCard.switchDevView'))
       }
     } catch (error) {
       toast.warning(error instanceof Error ? error.message : agentStore.agentModeNotice)
@@ -102,7 +93,7 @@ export const AIDraftPreviewCard = () => {
                       value={task.title}
                       disabled={isThinking}
                       onChange={(e) => agentStore.updateDraftTask(task.id, { title: e.target.value })}
-                      placeholder={locale === 'zh-CN' ? '子任务名称...' : 'Sub-task name...'}
+                      placeholder={t('views.dashboard.aiDraftPreviewCard.subTaskPlaceholder')}
                       className="w-full bg-transparent border-b border-dashed border-zinc-800 focus:border-indigo-500/60 text-xs text-zinc-200 py-1 outline-none transition-all duration-300"
                     />
                   </div>
@@ -145,10 +136,10 @@ export const AIDraftPreviewCard = () => {
                                 : 'text-emerald-400'
                         }`}
                       >
-                        <option value="Critical">🔴 {locale === 'zh-CN' ? '致命' : 'Critical'}</option>
-                        <option value="High">🟠 {locale === 'zh-CN' ? '高' : 'High'}</option>
-                        <option value="Medium">🟡 {locale === 'zh-CN' ? '中' : 'Medium'}</option>
-                        <option value="Low">🟢 {locale === 'zh-CN' ? '低' : 'Low'}</option>
+                        <option value="Critical">🔴 {t('views.dashboard.aiDraftPreviewCard.priorityCritical')}</option>
+                        <option value="High">🟠 {t('views.dashboard.aiDraftPreviewCard.priorityHigh')}</option>
+                        <option value="Medium">🟡 {t('views.dashboard.aiDraftPreviewCard.priorityMedium')}</option>
+                        <option value="Low">🟢 {t('views.dashboard.aiDraftPreviewCard.priorityLow')}</option>
                       </select>
                     </div>
 

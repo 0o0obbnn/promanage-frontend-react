@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, ChevronLeft, ChevronRight, User } from 'lucide-react';
 import type { Task } from '@/types/task';
@@ -13,27 +14,28 @@ interface TaskKanbanViewProps {
 }
 
 const COLUMNS = [
-  { id: TaskStatus.TODO, title: '待办', color: 'border-t-zinc-500/70', bg: 'bg-zinc-500/10' },
-  { id: TaskStatus.IN_PROGRESS, title: '进行中', color: 'border-t-indigo-500', bg: 'bg-indigo-500/10' },
-  { id: TaskStatus.TESTING, title: '测试中', color: 'border-t-amber-500', bg: 'bg-amber-500/10' },
-  { id: TaskStatus.BLOCKED, title: '受阻', color: 'border-t-amber-500', bg: 'bg-amber-500/10' },
-  { id: TaskStatus.DONE, title: '已完成', color: 'border-t-emerald-500', bg: 'bg-emerald-500/10' },
-  { id: TaskStatus.CANCELLED, title: '已取消', color: 'border-t-zinc-500', bg: 'bg-zinc-500/10' },
-  { id: TaskStatus.CLOSED, title: '已关闭', color: 'border-t-slate-500', bg: 'bg-slate-500/10' },
+  { id: TaskStatus.TODO, titleKey: 'statusTodo', color: 'border-t-zinc-500/70', bg: 'bg-zinc-500/10' },
+  { id: TaskStatus.IN_PROGRESS, titleKey: 'statusInProgress', color: 'border-t-indigo-500', bg: 'bg-indigo-500/10' },
+  { id: TaskStatus.TESTING, titleKey: 'statusTesting', color: 'border-t-amber-500', bg: 'bg-amber-500/10' },
+  { id: TaskStatus.BLOCKED, titleKey: 'statusBlockedShort', color: 'border-t-amber-500', bg: 'bg-amber-500/10' },
+  { id: TaskStatus.DONE, titleKey: 'statusDone', color: 'border-t-emerald-500', bg: 'bg-emerald-500/10' },
+  { id: TaskStatus.CANCELLED, titleKey: 'statusCancelled', color: 'border-t-zinc-500', bg: 'bg-zinc-500/10' },
+  { id: TaskStatus.CLOSED, titleKey: 'statusClosed', color: 'border-t-slate-500', bg: 'bg-slate-500/10' },
 ];
-
-const PRIORITY_LABELS: Record<TaskPriority, string> = {
-  [TaskPriority.LOW]: '低',
-  [TaskPriority.MEDIUM]: '中',
-  [TaskPriority.HIGH]: '高',
-  [TaskPriority.URGENT]: '紧急',
-};
 
 export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
   tasks,
   onSelectTask,
   onUpdateTaskStatus,
 }) => {
+  const { t } = useTranslation();
+
+  const PRIORITY_LABELS: Record<TaskPriority, string> = {
+    [TaskPriority.LOW]: t('views.project.tasks.priorityLow'),
+    [TaskPriority.MEDIUM]: t('views.project.tasks.priorityMedium'),
+    [TaskPriority.HIGH]: t('views.project.tasks.priorityHigh'),
+    [TaskPriority.URGENT]: t('views.project.tasks.priorityUrgent'),
+  };
   // Permission: drag-drop 状态变更为写操作,无 task:update 时禁用交互
   const permissions = useAuthStore((s) => s.permissions);
   const userInfo = useAuthStore((s) => s.userInfo);
@@ -92,7 +94,7 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
                   col.id === TaskStatus.CANCELLED ? 'bg-zinc-500' :
                   'bg-slate-500'
                 }`} />
-                <h4 className="font-bold text-sm text-zinc-300">{col.title}</h4>
+                <h4 className="font-bold text-sm text-zinc-300">{t(`views.project.tasks.${col.titleKey}`)}</h4>
               </div>
               <span className="text-xs text-zinc-400 font-mono bg-zinc-900 px-2 py-0.5 rounded-md border border-zinc-800">
                 {colTasks.length}
@@ -102,7 +104,7 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
             <div className="flex-1 space-y-3 overflow-y-auto max-h-[70vh] pr-1">
               {colTasks.length === 0 ? (
                 <div className="text-center py-12 text-zinc-650 text-xs border border-dashed border-zinc-850/60 rounded-xl">
-                  拖拽任务到此处
+                  {t('views.project.tasks.dragHere')}
                 </div>
               ) : (
                 <AnimatePresence mode="popLayout">
@@ -144,11 +146,11 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
                     <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-zinc-850/60">
                       <span className="flex items-center gap-1 font-mono text-[10px]">
                         <Calendar className="w-3.5 h-3.5 text-zinc-550" />
-                        {task.dueDate ? task.dueDate.substring(0, 10) : '未指定截止'}
+                        {task.dueDate ? task.dueDate.substring(0, 10) : t('views.project.tasks.noDeadline')}
                       </span>
                       <span className="flex items-center gap-1 bg-zinc-950 px-2 py-0.5 rounded-full border border-zinc-850/50">
                         <User className="w-3 h-3 text-zinc-400" />
-                        {task.assignee?.name || '未指派'}
+                        {task.assignee?.name || t('views.project.common.unassigned')}
                       </span>
                     </div>
 
@@ -158,7 +160,7 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
                         <button
                           type="button"
                           className="p-1 rounded hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                          aria-label="移到前一状态"
+                          aria-label={t('views.project.tasks.movePrev')}
                           disabled={colIndex === 0}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -170,7 +172,7 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
                         <button
                           type="button"
                           className="p-1 rounded hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                          aria-label="移到后一状态"
+                          aria-label={t('views.project.tasks.moveNext')}
                           disabled={colIndex === COLUMNS.length - 1}
                           onClick={(e) => {
                             e.stopPropagation();

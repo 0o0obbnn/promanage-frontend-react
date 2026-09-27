@@ -29,7 +29,7 @@ function isSearchType(value: string): value is SearchTypeEnum {
 }
 
 export function SearchPage() {
-  useTranslation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -126,15 +126,15 @@ export function SearchPage() {
   const getTypeLabel = (type: SearchType) => {
     switch (type) {
       case 'project':
-        return '项目'
+        return t('views.search.typeProject')
       case 'document':
-        return '文档'
+        return t('views.search.typeDocument')
       case 'task':
-        return '任务'
+        return t('views.search.typeTask')
       case 'change':
-        return '变更'
+        return t('views.search.typeChange')
       default:
-        return '全部'
+        return t('views.search.typeAll')
     }
   }
 
@@ -144,10 +144,10 @@ export function SearchPage() {
       <div className="flex flex-col space-y-2">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-100 flex items-center gap-2">
           <Search className="w-6 h-6 text-indigo-500" />
-          全局搜索
+          {t('views.search.title')}
         </h1>
         <p className="text-sm text-zinc-400">
-          跨项目、文档、任务、变更请求检索您需要的一切内容。
+          {t('views.search.subtitle')}
         </p>
       </div>
 
@@ -163,7 +163,7 @@ export function SearchPage() {
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="键入关键词进行搜索... (至少2个字符)"
+                placeholder={t('views.search.searchPlaceholder')}
                 className="pl-10 h-11 bg-zinc-900 border-zinc-800 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 text-zinc-100 placeholder:text-zinc-400 rounded-lg text-sm"
               />
               {isLoadingSuggestions && (
@@ -177,7 +177,7 @@ export function SearchPage() {
                 <div className="absolute left-0 right-0 mt-1 bg-zinc-950 border border-zinc-850 rounded-lg shadow-2xl z-50 overflow-hidden divide-y divide-zinc-850/50">
                   <div className="px-3 py-1.5 bg-zinc-900/60 text-[10px] text-zinc-400 font-semibold tracking-wider flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    联想搜索建议
+                    {t('views.search.suggestionsTitle')}
                   </div>
                   {suggestions.map((item) => (
                     <button
@@ -207,7 +207,7 @@ export function SearchPage() {
               type="submit"
               className="h-11 px-6 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium text-sm flex items-center gap-1.5 shadow-lg shadow-indigo-600/20"
             >
-              搜索
+              {t('views.search.searchBtn')}
             </Button>
             <Button
               type="button"
@@ -218,7 +218,7 @@ export function SearchPage() {
               }`}
             >
               <Filter className="w-3.5 h-3.5" />
-              筛选
+              {t('views.search.filterBtn')}
             </Button>
           </div>
 
@@ -226,7 +226,7 @@ export function SearchPage() {
           {(showFilters || startDate || endDate) && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 border border-zinc-850 bg-zinc-900/40 rounded-lg animate-in fade-in slide-in-from-top-1 duration-200">
               <div className="space-y-2">
-                <Label className="text-zinc-400 text-xs font-semibold">创建日期（起）</Label>
+                <Label className="text-zinc-400 text-xs font-semibold">{t('views.search.startDateLabel')}</Label>
                 <Input
                   type="date"
                   value={startDate}
@@ -235,7 +235,7 @@ export function SearchPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-zinc-400 text-xs font-semibold">创建日期（止）</Label>
+                <Label className="text-zinc-400 text-xs font-semibold">{t('views.search.endDateLabel')}</Label>
                 <Input
                   type="date"
                   value={endDate}
@@ -252,7 +252,7 @@ export function SearchPage() {
                     className="h-8 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 text-xs flex items-center gap-1"
                   >
                     <Trash2 className="w-3 h-3" />
-                    重置筛选
+                    {t('views.search.resetFilter')}
                   </Button>
                 )}
                 <Button
@@ -260,7 +260,7 @@ export function SearchPage() {
                   onClick={() => handleSearchSubmit()}
                   className="h-8 px-4 bg-zinc-850 hover:bg-zinc-800 text-zinc-200 text-xs border border-zinc-750"
                 >
-                  应用筛选
+                  {t('views.search.applyFilter')}
                 </Button>
               </div>
             </div>
@@ -294,22 +294,22 @@ export function SearchPage() {
         {isLoadingResults ? (
           <div className="h-48 flex items-center justify-center flex-col gap-2">
             <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
-            <span className="text-xs text-zinc-400">正在搜索中，请稍候...</span>
+            <span className="text-xs text-zinc-400">{t('views.search.searching')}</span>
           </div>
         ) : keywordParam.trim() === '' ? (
           <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
             <Search className="w-8 h-8 text-zinc-400" />
-            <span className="text-xs text-zinc-400">键入关键词并点击“搜索”以开始</span>
+            <span className="text-xs text-zinc-400">{t('views.search.emptyHint')}</span>
           </div>
         ) : !searchResults || searchResults.list.length === 0 ? (
           <div className="h-48 flex items-center justify-center flex-col gap-2 border border-dashed border-zinc-800 rounded-xl">
             <AlertInfoIcon />
-            <span className="text-xs text-zinc-400">未找到匹配的结果，请尝试其他关键词</span>
+            <span className="text-xs text-zinc-400">{t('views.search.noResults')}</span>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="text-xs text-zinc-400 px-1">
-              找到共计 <span className="text-indigo-400 font-semibold">{searchResults.total}</span> 条匹配结果
+              {t('views.search.totalResults', { count: searchResults.total })}
             </div>
 
             <div className="grid grid-cols-1 gap-3">

@@ -286,14 +286,6 @@ export interface AddProjectMemberRequest {
 }
 
 /**
- * 更新项目成员请求
- */
-export interface UpdateProjectMemberRequest {
-  /** 角色ID */
-  roleId: number
-}
-
-/**
  * 项目组合视角中的项目条目
  */
 export interface PortfolioProjectItem {

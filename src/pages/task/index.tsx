@@ -65,7 +65,7 @@ export const TaskWorkspace: React.FC = () => {
   const handleDeleteTask = (id: number) => {
     setConfirmState({
       open: true,
-      message: '您确定要删除这个任务吗？',
+      message: t('views.task.deleteConfirm'),
       action: () => {
         deleteTaskMutation.mutateAsync(id)
           .then(() => toast.success(t('toast.task.deleteSuccess')))
@@ -87,8 +87,8 @@ export const TaskWorkspace: React.FC = () => {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-zinc-100">我的工作任务</h2>
-        <p className="text-xs text-zinc-400 mt-1">处理在全部项目下指派给您的研发任务</p>
+        <h2 className="text-2xl font-bold text-zinc-100">{t('views.task.title')}</h2>
+        <p className="text-xs text-zinc-400 mt-1">{t('views.task.subtitle')}</p>
       </div>
 
       <TaskFilterBar
@@ -104,7 +104,7 @@ export const TaskWorkspace: React.FC = () => {
 
       {isLoading ? (
         <div className="py-20 text-center text-sm text-zinc-550">
-          正在读取任务列表数据...
+          {t('views.task.loadingTasks')}
         </div>
       ) : viewMode === 'list' ? (
         <TaskListView

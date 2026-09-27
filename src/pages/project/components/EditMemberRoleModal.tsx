@@ -77,25 +77,25 @@ export const EditMemberRoleModal: React.FC<EditMemberRoleModalProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md bg-zinc-950 border border-zinc-800 text-zinc-100">
         <DialogHeader>
-          <DialogTitle className="text-zinc-100">修改成员角色</DialogTitle>
+          <DialogTitle className="text-zinc-100">{t('views.project.members.editRoleTitle')}</DialogTitle>
         </DialogHeader>
 
         {member && (
           <form onSubmit={handleSubmit} className="space-y-4 py-2">
             <div className="flex flex-col gap-1.5 p-3.5 bg-zinc-900 border border-zinc-850 rounded-lg">
-              <span className="text-[10px] font-mono text-zinc-400 uppercase select-none">当前成员</span>
+              <span className="text-[10px] font-mono text-zinc-400 uppercase select-none">{t('views.project.members.currentMember')}</span>
               <span className="text-sm font-semibold text-zinc-200">
                 {member.realName || member.username}
               </span>
               <span className="text-xs font-mono text-zinc-400">
-                {member.email || '没有提供邮箱'}
+                {member.email || t('views.project.members.noEmail')}
               </span>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="edit-role-select" className="text-zinc-300">项目角色</Label>
+              <Label htmlFor="edit-role-select" className="text-zinc-300">{t('views.project.members.roleLabel')}</Label>
               {rolesLoading ? (
-                <p className="text-xs text-zinc-400">正在加载角色列表...</p>
+                <p className="text-xs text-zinc-400">{t('views.project.members.loadingRoles')}</p>
               ) : (
                 <select
                   id="edit-role-select"
@@ -119,14 +119,14 @@ export const EditMemberRoleModal: React.FC<EditMemberRoleModalProps> = ({
                 onClick={() => onOpenChange(false)}
                 className="border-zinc-800 hover:bg-zinc-900 text-zinc-300"
               >
-                取消
+                {t('views.project.members.cancel')}
               </Button>
               <Button
                 type="submit"
                 disabled={loading}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white"
               >
-                {loading ? '保存中...' : '保存修改'}
+                {loading ? t('views.project.members.saving') : t('views.project.members.saveChanges')}
               </Button>
             </DialogFooter>
           </form>

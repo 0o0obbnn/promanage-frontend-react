@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Search, List, Kanban } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -15,23 +16,6 @@ interface TaskFilterBarProps {
   onViewModeChange: (mode: 'list' | 'kanban') => void;
 }
 
-const STATUS_LABELS: Record<TaskStatus, string> = {
-  [TaskStatus.TODO]: '待办 (TODO)',
-  [TaskStatus.IN_PROGRESS]: '进行中 (IN_PROGRESS)',
-  [TaskStatus.TESTING]: '测试中 (TESTING)',
-  [TaskStatus.DONE]: '已完成 (DONE)',
-  [TaskStatus.CANCELLED]: '已取消 (CANCELLED)',
-  [TaskStatus.BLOCKED]: '已阻塞 (BLOCKED)',
-  [TaskStatus.CLOSED]: '已关闭 (CLOSED)',
-};
-
-const PRIORITY_LABELS: Record<TaskPriority, string> = {
-  [TaskPriority.LOW]: '低优先级 (LOW)',
-  [TaskPriority.MEDIUM]: '中优先级 (MEDIUM)',
-  [TaskPriority.HIGH]: '高优先级 (HIGH)',
-  [TaskPriority.URGENT]: '紧急 (URGENT)',
-};
-
 export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
   keyword,
   onKeywordChange,
@@ -42,13 +26,31 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
   viewMode,
   onViewModeChange,
 }) => {
+  const { t } = useTranslation();
+
+  const STATUS_LABELS: Record<TaskStatus, string> = {
+    [TaskStatus.TODO]: `${t('views.project.tasks.statusTodo')} (TODO)`,
+    [TaskStatus.IN_PROGRESS]: `${t('views.project.tasks.statusInProgress')} (IN_PROGRESS)`,
+    [TaskStatus.TESTING]: `${t('views.project.tasks.statusTesting')} (TESTING)`,
+    [TaskStatus.DONE]: `${t('views.project.tasks.statusDone')} (DONE)`,
+    [TaskStatus.CANCELLED]: `${t('views.project.tasks.statusCancelled')} (CANCELLED)`,
+    [TaskStatus.BLOCKED]: `${t('views.project.tasks.statusBlocked')} (BLOCKED)`,
+    [TaskStatus.CLOSED]: `${t('views.project.tasks.statusClosed')} (CLOSED)`,
+  };
+
+  const PRIORITY_LABELS: Record<TaskPriority, string> = {
+    [TaskPriority.LOW]: `${t('views.project.tasks.priorityLowFull')} (LOW)`,
+    [TaskPriority.MEDIUM]: `${t('views.project.tasks.priorityMediumFull')} (MEDIUM)`,
+    [TaskPriority.HIGH]: `${t('views.project.tasks.priorityHighFull')} (HIGH)`,
+    [TaskPriority.URGENT]: `${t('views.project.tasks.priorityUrgent')} (URGENT)`,
+  };
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-3 border-b border-zinc-800/60">
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-64">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
           <Input
-            placeholder="搜索任务标题..."
+            placeholder={t('views.project.tasks.searchPlaceholder')}
             value={keyword}
             onChange={(e) => onKeywordChange(e.target.value)}
             className="pl-9 bg-zinc-900/40 border-zinc-800 text-sm rounded-lg"
@@ -60,7 +62,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
           onChange={(e) => onStatusChange(e.target.value)}
           className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
         >
-          <option value="ALL">所有状态</option>
+          <option value="ALL">{t('views.project.tasks.allStatuses')}</option>
           {Object.values(TaskStatus).map((s) => (
             <option key={s} value={s}>{STATUS_LABELS[s] || s}</option>
           ))}
@@ -71,7 +73,7 @@ export const TaskFilterBar: React.FC<TaskFilterBarProps> = ({
           onChange={(e) => onPriorityChange(e.target.value)}
           className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
         >
-          <option value="ALL">所有优先级</option>
+          <option value="ALL">{t('views.project.tasks.allPriorities')}</option>
           {Object.values(TaskPriority).map((p) => (
             <option key={p} value={p}>{PRIORITY_LABELS[p] || p}</option>
           ))}

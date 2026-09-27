@@ -15,7 +15,7 @@ import {
 import MDEditor from '@uiw/react-md-editor'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/useAuthStore'
-import { useEffectiveRole } from '@/hooks/useEffectiveRole'
+import { Can } from '@/components/common/Can'
 import {
   useDocumentDetail,
   useDocumentVersions,
@@ -69,9 +69,8 @@ export const DocumentDetail = () => {
   const documentId = Number(id)
   const navigate = useNavigate()
   
-  const { userInfo } = useAuthStore()
-  const effectiveRole = useEffectiveRole()
-  const { t } = useTranslation()
+  const { userInfo, hasPermission } = useAuthStore()
+    const { t } = useTranslation()
 
   // API Hooks
   const { data: doc, isLoading: isDocLoading, error: docError } = useDocumentDetail(documentId)
@@ -124,7 +123,7 @@ export const DocumentDetail = () => {
 
       const formData = new FormData()
       formData.append('file', file)
-      formData.append('changes', excelChangesComment.trim() || '在线表格编辑保存')
+      formData.append('changes', excelChangesComment.trim() || t('views.document.preview.xlsxToolbarTitle'))
 
       await uploadVersionMutation.mutateAsync(formData)
       setIsExcelModified(false)
@@ -141,14 +140,14 @@ export const DocumentDetail = () => {
       const selectedText = selection.toString().trim()
       if (selectedText) {
         setPreFilledOriginalText(selectedText)
-        setPreFilledAnchor('Markdown内容')
+        setPreFilledAnchor(t('views.document.detail.markdownContent'))
       }
     }
   }
 
   // Role / Perm Check
   const isAuthor = doc?.author.id === userInfo?.id
-  const isPmOrAdmin = effectiveRole && ['PROJECT_MANAGER', 'EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
+  const isPmOrAdmin = hasPermission('document:write');
   const canModify = isAuthor || isPmOrAdmin
 
   // A document is considered an editable markdown only if it has a markdown content type or .md extension
@@ -162,7 +161,7 @@ export const DocumentDetail = () => {
   const handleRollback = (versionId: number, verString: string) => {
     setConfirmState({
       open: true,
-      message: `确定要将文档内容回滚到版本 V${verString} 吗？`,
+      message: t('views.document.detail.rollbackConfirm', { version: verString }),
       action: () => {
         rollbackMutation.mutateAsync(versionId).catch(() => toast.error(t('toast.document.rollbackFailed')))
       },
@@ -172,7 +171,7 @@ export const DocumentDetail = () => {
   const handleDocDelete = () => {
     setConfirmState({
       open: true,
-      message: '确定要彻底删除该文档及其所有版本历史吗？',
+      message: t('views.document.detail.deleteConfirm'),
       action: () => {
         deleteDocMutation.mutateAsync({ id: documentId, projectId: doc?.projectId })
           .then(() => navigate('/documents'))
@@ -203,7 +202,7 @@ export const DocumentDetail = () => {
       setVersionFile(null)
       setVersionChanges('')
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '上传新版本失败')
+      toast.error(err instanceof Error ? err.message : t('views.document.detail.uploadVersionFailed'))
     }
   }
 
@@ -272,11 +271,11 @@ export const DocumentDetail = () => {
     return (
       <div className="flex flex-col items-center justify-center py-20 bg-zinc-900/10 border border-zinc-800 rounded-xl max-w-lg mx-auto mt-10">
         <AlertTriangle size={40} className="text-red-500 mb-3" />
-        <h3 className="text-sm font-semibold text-zinc-200 mb-1">加载文档失败</h3>
-        <p className="text-xs text-zinc-400 mb-6">该文档记录可能不存在或已被删除。</p>
+        <h3 className="text-sm font-semibold text-zinc-200 mb-1">{t('views.document.detail.loadFailed')}</h3>
+        <p className="text-xs text-zinc-400 mb-6">{t('views.document.detail.loadFailedHint')}</p>
         <Link to="/documents">
           <Button variant="outline" className="bg-zinc-850 border border-zinc-750 text-zinc-300">
-            返回文档中心
+            {t('views.document.detail.backToCenter')}
           </Button>
         </Link>
       </div>
@@ -292,7 +291,7 @@ export const DocumentDetail = () => {
           className="inline-flex items-center gap-1 text-xs text-zinc-450 hover:text-zinc-300 transition-colors w-fit"
         >
           <ArrowLeft size={12} />
-          返回文档列表
+          {t('views.document.detail.backToList')}
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -302,9 +301,9 @@ export const DocumentDetail = () => {
               <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-zinc-400">
                 <span>V{doc.version}</span>
                 <span>•</span>
-                <span>{doc.projectName || '公共库'}</span>
+                <span>{doc.projectName || t('views.document.common.publicLibrary')}</span>
                 <span>•</span>
-                <span className="font-mono">{formatDateTime(doc.updatedAt)} 更新</span>
+                <span className="font-mono">{formatDateTime(doc.updatedAt)} {t('views.document.detail.updatedAt')}</span>
               </div>
             </div>
           </div>
@@ -328,7 +327,7 @@ export const DocumentDetail = () => {
           >
             {!isFullscreen && (
               <h3 className="text-xs font-semibold text-zinc-450 uppercase tracking-wider border-b border-zinc-855 pb-2.5">
-                文档预览
+                {t('views.document.detail.previewTitle')}
               </h3>
             )}
 
@@ -358,7 +357,7 @@ export const DocumentDetail = () => {
                   paperMode={paperMode}
                   onTextSelect={(selectedText) => {
                     setPreFilledOriginalText(selectedText)
-                    setPreFilledAnchor('Word段落批注')
+                    setPreFilledAnchor(t('views.document.detail.wordAnchor'))
                   }}
                 />
               ) : doc.fileType === 'EXCEL' ? (
@@ -370,7 +369,7 @@ export const DocumentDetail = () => {
                   onModified={() => setIsExcelModified(true)}
                   onCellSelect={(coordinate, val) => {
                     setPreFilledOriginalText(val)
-                    setPreFilledAnchor(`Excel单元格 [${coordinate}]`)
+                    setPreFilledAnchor(t('views.document.detail.excelAnchor', { coordinate }))
                   }}
                 />
               ) : doc.fileType === 'PDF' ? (
@@ -384,7 +383,7 @@ export const DocumentDetail = () => {
                   onMouseUp={handleMarkdownSelection}
                 >
                   <MDEditor.Markdown
-                    source={doc.description || '*无内容描述*'}
+                    source={doc.description || t('views.document.common.noContent')}
                     style={{ background: 'transparent', color: '#e4e4e7' }}
                   />
                 </div>
@@ -393,19 +392,19 @@ export const DocumentDetail = () => {
                   url={doc.url}
                   onTextSelect={(selectedText) => {
                     setPreFilledOriginalText(selectedText)
-                    setPreFilledAnchor('Markdown段落批注')
+                    setPreFilledAnchor(t('views.document.detail.markdownAnchor'))
                   }}
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center p-12 bg-zinc-950/20 border border-zinc-850 rounded-lg text-center">
                   <DocumentTypeIcon type={doc.fileType} className="h-12 w-12 mb-3 text-zinc-550" />
                   <p className="text-sm text-zinc-300 font-medium">{doc.name}</p>
-                  <p className="text-xs text-zinc-550 mt-1">此文件类型 ({doc.fileType}) 暂不支持在线预览，请下载查看</p>
+                  <p className="text-xs text-zinc-550 mt-1">{t('views.document.detail.unsupportedPreview', { type: doc.fileType })}</p>
                   {doc.url && (
                     <a href={doc.url} download className="mt-4">
                       <Button className="bg-indigo-650 hover:bg-indigo-700 text-xs gap-1.5">
                         <Download size={14} />
-                        下载文件 ({formatBytes(doc.size)})
+                        {t('views.document.detail.downloadFile', { size: formatBytes(doc.size) })}
                       </Button>
                     </a>
                   )}
@@ -417,23 +416,23 @@ export const DocumentDetail = () => {
             <Dialog open={saveVersionModalOpen} onOpenChange={setSaveVersionModalOpen}>
               <DialogContent className="bg-zinc-900 border border-zinc-800 text-zinc-200">
                 <DialogHeader>
-                  <DialogTitle className="text-zinc-100">确认保存 Excel 修改为新版本</DialogTitle>
+                  <DialogTitle className="text-zinc-100">{t('views.document.detail.excelSaveTitle')}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4 text-sm">
                   <div className="space-y-1">
-                    <Label htmlFor="changes" className="text-zinc-400">变更说明 (Changelog)</Label>
+                    <Label htmlFor="changes" className="text-zinc-400">{t('views.document.detail.excelChangelogLabel')}</Label>
                     <input
                       id="excel-changes-input"
                       value={excelChangesComment}
                       onChange={(e) => setExcelChangesComment(e.target.value)}
                       className="w-full bg-zinc-950 border border-zinc-800 rounded p-2 text-zinc-200 outline-none focus:border-indigo-600"
-                      placeholder="例如：修改了第二行财务数据"
+                      placeholder={t('views.document.detail.excelChangelogPlaceholder')}
                     />
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="ghost" onClick={() => setSaveVersionModalOpen(false)}>取消</Button>
-                  <Button onClick={handleSaveExcelVersion} className="bg-indigo-600 hover:bg-indigo-500 text-white">确认保存</Button>
+                  <Button variant="ghost" onClick={() => setSaveVersionModalOpen(false)}>{t('views.document.common.cancel')}</Button>
+                  <Button onClick={handleSaveExcelVersion} className="bg-indigo-600 hover:bg-indigo-500 text-white">{t('views.document.detail.excelConfirmSave')}</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -447,7 +446,7 @@ export const DocumentDetail = () => {
             <div className="flex justify-between items-center border-b border-zinc-855 pb-2.5">
               <h3 className="text-xs font-semibold text-zinc-450 uppercase tracking-wider flex items-center gap-1.5">
                 <History size={14} />
-                版本历史
+                {t('views.document.detail.versionHistory')}
               </h3>
               {selectedVersions.length === 2 && (
                 <Button
@@ -456,14 +455,14 @@ export const DocumentDetail = () => {
                   onClick={() => setDiffOpen(true)}
                   className="bg-indigo-650 hover:bg-indigo-700 text-white text-[10px] py-1 px-2.5 h-7"
                 >
-                  比对选中版本 ({selectedVersions.length})
+                  {t('views.document.detail.compareVersions', { count: selectedVersions.length })}
                 </Button>
               )}
             </div>
 
             <div className="divide-y divide-zinc-850 text-xs">
               {versions.length === 0 ? (
-                <div className="text-center py-6 text-zinc-400">暂无版本历史记录</div>
+                <div className="text-center py-6 text-zinc-400">{t('views.document.detail.noVersions')}</div>
               ) : (
                 versions.map((ver) => {
                   const isSelected = selectedVersions.includes(ver.id)
@@ -490,13 +489,13 @@ export const DocumentDetail = () => {
                             <span className="font-semibold text-zinc-200 font-mono">V{ver.version}</span>
                             {ver.isCurrent && (
                               <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[8px] font-semibold px-1 rounded">
-                                当前版本
+                                {t('views.document.detail.currentVersion')}
                               </span>
                             )}
                             <span className="text-zinc-550 font-mono">({formatBytes(ver.size)})</span>
                           </div>
                           <p className="text-zinc-400 mt-1 leading-relaxed">
-                            {ver.changes || '无说明说明'}
+                            {ver.changes || t('views.document.detail.noChanges')}
                           </p>
                           <div className="flex items-center gap-3 mt-1.5 text-[10px] text-zinc-550">
                             <span className="flex items-center gap-1">
@@ -516,21 +515,23 @@ export const DocumentDetail = () => {
                             href={ver.url}
                             download
                             className="p-1 hover:bg-zinc-800 rounded text-zinc-400 hover:text-zinc-200 transition-colors"
-                            title="下载此版本"
+                            title={t('views.document.detail.downloadThisVersion')}
                           >
                             <Download size={12} />
                           </a>
                         )}
                         {!ver.isCurrent && canModify && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleRollback(ver.id, ver.version)}
-                            disabled={rollbackMutation.isPending}
-                            className="text-indigo-400 hover:text-indigo-300 p-1 hover:bg-zinc-800 h-auto"
-                          >
-                            回滚
-                          </Button>
+                          <Can permission="document:update" fallback={null}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleRollback(ver.id, ver.version)}
+                              disabled={rollbackMutation.isPending}
+                              className="text-indigo-400 hover:text-indigo-300 p-1 hover:bg-zinc-800 h-auto"
+                            >
+                              {t('views.document.detail.rollback')}
+                            </Button>
+                          </Can>
                         )}
                       </div>
                     </div>
@@ -605,20 +606,20 @@ export const DocumentDetail = () => {
             className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-5 space-y-4"
             style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
           >
-            <h3 className="text-sm font-semibold text-zinc-200 border-b border-zinc-800 pb-3">文档基本属性</h3>
+            <h3 className="text-sm font-semibold text-zinc-200 border-b border-zinc-800 pb-3">{t('views.document.detail.propertiesTitle')}</h3>
             <div className="space-y-3.5 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-zinc-400">文档类型</span>
+                <span className="text-zinc-400">{t('views.document.detail.propType')}</span>
                 <span className="text-zinc-200 font-medium flex items-center gap-1.5">
                   <DocumentTypeIcon type={doc.fileType} className="h-3.5 w-3.5" />
                   {doc.fileType}
                 </span>
               </div>
               <div className="flex justify-between items-center gap-2">
-                <span className="text-zinc-400 shrink-0">状态</span>
+                <span className="text-zinc-400 shrink-0">{t('views.document.detail.propStatus')}</span>
                 {canModify ? (
                   <select
-                    aria-label="变更文档状态"
+                    aria-label={t('views.document.detail.changeStatus')}
                     value={doc.status}
                     disabled={updateDocMutation.isPending}
                     onChange={handleStatusChange}
@@ -635,30 +636,30 @@ export const DocumentDetail = () => {
                 )}
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-zinc-400">优先级</span>
+                <span className="text-zinc-400">{t('views.document.detail.propPriority')}</span>
                 <span className="text-zinc-200 font-medium">
-                  {doc.priority === 3 ? '高' : doc.priority === 1 ? '低' : '中'}
+                  {doc.priority === 3 ? t('views.document.common.priorityHigh') : doc.priority === 1 ? t('views.document.common.priorityLow') : t('views.document.common.priorityMedium')}
                 </span>
               </div>
               <div className="flex justify-between items-center font-mono">
-                <span className="text-zinc-400 font-sans">文件大小</span>
+                <span className="text-zinc-400 font-sans">{t('views.document.detail.propSize')}</span>
                 <span className="text-zinc-200">{formatBytes(doc.size)}</span>
               </div>
               <div className="flex justify-between items-center font-mono">
-                <span className="text-zinc-400 font-sans">当前版本</span>
+                <span className="text-zinc-400 font-sans">{t('views.document.detail.propVersion')}</span>
                 <span className="text-zinc-200">V{doc.version}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-zinc-400">累计下载量</span>
-                <span className="text-zinc-200 font-mono font-semibold">{doc.downloadCount} 次</span>
+                <span className="text-zinc-400">{t('views.document.detail.propDownloads')}</span>
+                <span className="text-zinc-200 font-mono font-semibold">{doc.downloadCount} {t('views.document.detail.timesUnit')}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-zinc-400">浏览量</span>
-                <span className="text-zinc-200 font-mono font-semibold">{doc.viewCount} 次</span>
+                <span className="text-zinc-400">{t('views.document.detail.propViews')}</span>
+                <span className="text-zinc-200 font-mono font-semibold">{doc.viewCount} {t('views.document.detail.timesUnit')}</span>
               </div>
               <div className="flex justify-between items-center font-mono">
                 <span className="text-zinc-400 font-sans flex items-center gap-1">
-                  <Clock size={12} /> 创建时间
+                  <Clock size={12} /> {t('views.document.detail.propCreatedAt')}
                 </span>
                 <span className="text-zinc-300 text-[11px]">{formatDateTime(doc.createdAt)}</span>
               </div>
@@ -672,41 +673,47 @@ export const DocumentDetail = () => {
               style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
             >
               <h3 className="text-sm font-semibold text-zinc-200 border-b border-zinc-800 pb-3 flex items-center gap-1.5">
-                协作操作
+                {t('views.document.detail.actionsTitle')}
               </h3>
 
               <div className="space-y-3 pt-1">
                 {/* Edit document / info */}
                 {isEditableMarkdown ? (
-                  <Button
-                    id="btn-edit-doc-detail"
-                    onClick={() => setFormOpen(true)}
-                    className="w-full bg-zinc-800 hover:bg-zinc-750 text-zinc-200 flex items-center justify-center gap-1.5 text-xs py-2 border border-zinc-750"
-                  >
-                    <Edit size={14} />
-                    在线编辑文档
-                  </Button>
+                  <Can permission="document:update" fallback={null}>
+                    <Button
+                      id="btn-edit-doc-detail"
+                      onClick={() => setFormOpen(true)}
+                      className="w-full bg-zinc-800 hover:bg-zinc-750 text-zinc-200 flex items-center justify-center gap-1.5 text-xs py-2 border border-zinc-750"
+                    >
+                      <Edit size={14} />
+                      {t('views.document.detail.editOnline')}
+                    </Button>
+                  </Can>
                 ) : (
-                  <Button
-                    id="btn-edit-doc-info"
-                    onClick={() => setFormOpen(true)}
-                    className="w-full bg-zinc-800 hover:bg-zinc-750 text-zinc-200 flex items-center justify-center gap-1.5 text-xs py-2 border border-zinc-750"
-                  >
-                    <Edit size={14} />
-                    编辑文档信息
-                  </Button>
+                  <Can permission="document:update" fallback={null}>
+                    <Button
+                      id="btn-edit-doc-info"
+                      onClick={() => setFormOpen(true)}
+                      className="w-full bg-zinc-800 hover:bg-zinc-750 text-zinc-200 flex items-center justify-center gap-1.5 text-xs py-2 border border-zinc-750"
+                    >
+                      <Edit size={14} />
+                      {t('views.document.detail.editInfo')}
+                    </Button>
+                  </Can>
                 )}
 
                 {/* Upload New Version (For binary files) */}
                 {!isEditableMarkdown && (
-                  <Button
-                    id="btn-upload-new-ver"
-                    onClick={() => setUploadOpen(true)}
-                    className="w-full bg-zinc-800 hover:bg-zinc-750 text-zinc-200 flex items-center justify-center gap-1.5 text-xs py-2 border border-zinc-750"
-                  >
-                    <Upload size={14} />
-                    上传新版本文件
-                  </Button>
+                  <Can permission="document:update" fallback={null}>
+                    <Button
+                      id="btn-upload-new-ver"
+                      onClick={() => setUploadOpen(true)}
+                      className="w-full bg-zinc-800 hover:bg-zinc-750 text-zinc-200 flex items-center justify-center gap-1.5 text-xs py-2 border border-zinc-750"
+                    >
+                      <Upload size={14} />
+                      {t('views.document.detail.uploadNewVersion')}
+                    </Button>
+                  </Can>
                 )}
 
                 {/* Download Document */}
@@ -718,21 +725,23 @@ export const DocumentDetail = () => {
                       className="w-full bg-transparent border-indigo-500/20 text-indigo-400 hover:bg-indigo-500/10 hover:text-indigo-300 text-xs py-2 flex items-center justify-center gap-1.5"
                     >
                       <Download size={14} />
-                      下载当前文件
+                      {t('views.document.detail.downloadCurrent')}
                     </Button>
                   </a>
                 )}
 
                 {/* Delete Document */}
-                <Button
-                  id="btn-delete-doc-detail"
-                  variant="outline"
-                  onClick={handleDocDelete}
-                  className="w-full bg-transparent border-red-500/20 text-red-400 hover:bg-red-500/10 hover:text-red-300 text-xs py-2 flex items-center justify-center gap-1.5"
-                >
-                  <Trash2 size={14} />
-                  彻底删除该文档
-                </Button>
+                <Can permission="document:delete" fallback={null}>
+                  <Button
+                    id="btn-delete-doc-detail"
+                    variant="outline"
+                    onClick={handleDocDelete}
+                    className="w-full bg-transparent border-red-500/20 text-red-400 hover:bg-red-500/10 hover:text-red-300 text-xs py-2 flex items-center justify-center gap-1.5"
+                  >
+                    <Trash2 size={14} />
+                    {t('views.document.detail.deletePermanently')}
+                  </Button>
+                </Can>
               </div>
             </div>
           )}
@@ -743,11 +752,11 @@ export const DocumentDetail = () => {
       <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
         <DialogContent className="max-w-md bg-zinc-950 border border-zinc-800 text-zinc-100">
           <DialogHeader>
-            <DialogTitle className="text-zinc-100">上传新版本文件</DialogTitle>
+            <DialogTitle className="text-zinc-100">{t('views.document.detail.uploadDialogTitle')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleVersionUploadSubmit} className="space-y-4 py-2 text-xs">
             <div className="space-y-1.5">
-              <Label className="text-zinc-300">选择新文件</Label>
+              <Label className="text-zinc-300">{t('views.document.detail.uploadSelectFile')}</Label>
               <div className="bg-zinc-900 border border-zinc-850 p-4 rounded-lg flex items-center justify-between">
                 <input
                   type="file"
@@ -757,23 +766,23 @@ export const DocumentDetail = () => {
                     }
                   }}
                   className="w-full text-zinc-200 text-xs cursor-pointer focus:outline-none"
-                  aria-label="选择新文件"
+                  aria-label={t('views.document.detail.uploadSelectFile')}
                 />
               </div>
               {versionFile && (
                 <p className="text-[10px] text-zinc-550">
-                  文件大小: {formatBytes(versionFile.size)}
+                  {t('views.document.detail.uploadFileSize', { size: formatBytes(versionFile.size) })}
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="version-changes" className="text-zinc-300">新版本变更说明</Label>
+              <Label htmlFor="version-changes" className="text-zinc-300">{t('views.document.detail.uploadChangesLabel')}</Label>
               <textarea
                 id="version-changes"
                 value={versionChanges}
                 onChange={(e) => setVersionChanges(e.target.value)}
-                placeholder="如: 修复了第3章节中的排版错误，更新了系统架构拓扑图"
+                placeholder={t('views.document.detail.uploadChangesPlaceholder')}
                 rows={3}
                 className="w-full rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none font-sans"
               />
@@ -786,14 +795,14 @@ export const DocumentDetail = () => {
                 onClick={() => setUploadOpen(false)}
                 className="bg-transparent border-zinc-800 text-zinc-300 hover:bg-zinc-900"
               >
-                取消
+                {t('views.document.common.cancel')}
               </Button>
               <Button
                 type="submit"
                 disabled={uploadVersionMutation.isPending}
                 className="bg-indigo-650 hover:bg-indigo-700 text-white"
               >
-                {uploadVersionMutation.isPending ? '正在上传...' : '确认上传'}
+                {uploadVersionMutation.isPending ? t('views.document.detail.uploading') : t('views.document.detail.uploadConfirming')}
               </Button>
             </DialogFooter>
           </form>

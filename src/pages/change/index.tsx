@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Plus, Search, User, GitPullRequest, ArrowUpRight } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -12,6 +13,7 @@ import type { ChangeStatus, ChangePriority } from '@/types/change'
 import { format } from 'date-fns'
 
 export const ProjectChangeList = () => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   // Filter states
@@ -60,10 +62,10 @@ export const ProjectChangeList = () => {
 
   const getPriorityLabel = (priority: ChangePriority) => {
     switch (priority) {
-      case 'LOW': return '低优先级'
-      case 'MEDIUM': return '中优先级'
-      case 'HIGH': return '高优先级'
-      case 'CRITICAL': return '紧急变更'
+      case 'LOW': return t('views.change.priorityLow')
+      case 'MEDIUM': return t('views.change.priorityMedium')
+      case 'HIGH': return t('views.change.priorityHigh')
+      case 'CRITICAL': return t('views.change.priorityCritical')
     }
   }
 
@@ -74,9 +76,9 @@ export const ProjectChangeList = () => {
         <div>
           <h1 className="text-2xl font-bold text-zinc-100 flex items-center gap-2.5">
             <GitPullRequest size={24} className="text-indigo-400" />
-            变更管理
+            {t('views.change.title')}
           </h1>
-          <p className="text-xs text-zinc-450 mt-1">控制、评估与追溯项目实施过程中的一切系统及代码变更申请</p>
+          <p className="text-xs text-zinc-450 mt-1">{t('views.change.subtitle')}</p>
         </div>
       </div>
 
@@ -86,10 +88,10 @@ export const ProjectChangeList = () => {
           onClick={() => setSelectedStatus('ALL')}
           className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-colors hover:border-indigo-500/40 hover:bg-zinc-900/70" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}
         >
-          <span className="text-xs font-semibold text-zinc-400">总申请量</span>
+          <span className="text-xs font-semibold text-zinc-400">{t('views.change.totalApplications')}</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-zinc-100">{statistics?.total ?? 0}</span>
-            <span className="text-[10px] text-zinc-400">笔变更</span>
+            <span className="text-[10px] text-zinc-400">{t('views.change.totalUnit')}</span>
           </div>
         </div>
 
@@ -97,10 +99,10 @@ export const ProjectChangeList = () => {
           onClick={() => setSelectedStatus('SUBMITTED')}
           className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-colors hover:border-indigo-500/40 hover:bg-zinc-900/70" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}
         >
-          <span className="text-xs font-semibold text-zinc-400">评审与待审批</span>
+          <span className="text-xs font-semibold text-zinc-400">{t('views.change.reviewPending')}</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-indigo-400">{(statistics?.submitted ?? 0) + (statistics?.underReview ?? 0)}</span>
-            <span className="text-[10px] text-zinc-400">待处理</span>
+            <span className="text-[10px] text-zinc-400">{t('views.change.reviewPendingUnit')}</span>
           </div>
         </div>
 
@@ -108,10 +110,10 @@ export const ProjectChangeList = () => {
           onClick={() => setSelectedStatus('IMPLEMENTING')}
           className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-colors hover:border-indigo-500/40 hover:bg-zinc-900/70" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}
         >
-          <span className="text-xs font-semibold text-zinc-400">实施中</span>
+          <span className="text-xs font-semibold text-zinc-400">{t('views.change.implementing')}</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-cyan-400">{statistics?.implementing ?? 0}</span>
-            <span className="text-[10px] text-zinc-400">实施中</span>
+            <span className="text-[10px] text-zinc-400">{t('views.change.implementing')}</span>
           </div>
         </div>
 
@@ -119,10 +121,10 @@ export const ProjectChangeList = () => {
           onClick={() => setSelectedStatus('IMPLEMENTED')}
           className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between cursor-pointer transition-colors hover:border-indigo-500/40 hover:bg-zinc-900/70" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}
         >
-          <span className="text-xs font-semibold text-zinc-400">已闭环</span>
+          <span className="text-xs font-semibold text-zinc-400">{t('views.change.closedLoop')}</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-emerald-400">{statistics?.implemented ?? 0}</span>
-            <span className="text-[10px] text-zinc-400">已实施</span>
+            <span className="text-[10px] text-zinc-400">{t('views.change.implementedUnit')}</span>
           </div>
         </div>
       </div>
@@ -135,13 +137,13 @@ export const ProjectChangeList = () => {
             <Input
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              placeholder="搜索变更标题或描述..."
+              placeholder={t('views.change.searchPlaceholder')}
               className="pl-9 bg-zinc-900 border-zinc-850 focus-visible:ring-indigo-500"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400">状态</span>
+            <span className="text-xs text-zinc-400">{t('views.change.statusLabel')}</span>
             <select
               value={selectedStatus}
               onChange={(e) => {
@@ -152,21 +154,21 @@ export const ProjectChangeList = () => {
               }}
               className="rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="ALL">全部状态</option>
-              <option value="DRAFT">草稿</option>
-              <option value="SUBMITTED">已提交</option>
-              <option value="UNDER_REVIEW">评审中</option>
-              <option value="APPROVED">已批准</option>
-              <option value="IMPLEMENTING">实施中</option>
-              <option value="IMPLEMENTED">已实施</option>
-              <option value="REJECTED">已驳回</option>
-              <option value="CLOSED">已关闭</option>
-              <option value="CANCELLED">已取消</option>
+              <option value="ALL">{t('views.change.statusAll')}</option>
+              <option value="DRAFT">{t('views.change.statusDraft')}</option>
+              <option value="SUBMITTED">{t('views.change.statusSubmitted')}</option>
+              <option value="UNDER_REVIEW">{t('views.change.statusUnderReview')}</option>
+              <option value="APPROVED">{t('views.change.statusApproved')}</option>
+              <option value="IMPLEMENTING">{t('views.change.statusImplementing')}</option>
+              <option value="IMPLEMENTED">{t('views.change.statusImplemented')}</option>
+              <option value="REJECTED">{t('views.change.statusRejected')}</option>
+              <option value="CLOSED">{t('views.change.statusClosed')}</option>
+              <option value="CANCELLED">{t('views.change.statusCancelled')}</option>
             </select>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400">项目</span>
+            <span className="text-xs text-zinc-400">{t('views.change.projectLabel')}</span>
             <select
               value={selectedProjectId}
               onChange={(e) => {
@@ -175,7 +177,7 @@ export const ProjectChangeList = () => {
               }}
               className="rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="ALL">全部项目</option>
+              <option value="ALL">{t('views.change.projectAll')}</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
@@ -190,7 +192,7 @@ export const ProjectChangeList = () => {
             className="bg-indigo-650 hover:bg-indigo-700 text-white gap-1.5 shrink-0"
           >
             <Plus size={16} />
-            发起变更申请
+            {t('views.change.createChange')}
           </Button>
         </Can>
       </div>
@@ -203,16 +205,16 @@ export const ProjectChangeList = () => {
       ) : !changePage || changePage.list.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 bg-zinc-900/10 border border-dashed border-zinc-800 rounded-xl">
           <GitPullRequest size={48} className="text-zinc-650 mb-4 animate-pulse" />
-          <h3 className="text-sm font-semibold text-zinc-350 mb-1">暂无变更请求</h3>
+          <h3 className="text-sm font-semibold text-zinc-350 mb-1">{t('views.change.emptyTitle')}</h3>
           <p className="text-xs text-zinc-400 mb-6 max-w-sm text-center leading-relaxed">
-            没有找到与过滤条件相匹配的变更申请，点击下方按钮发起您的第一个变更申请。
+            {t('views.change.emptyDesc')}
           </p>
           <Can permission="change:create" fallback={null}>
             <Button
               onClick={() => setFormOpen(true)}
               className="bg-zinc-850 border border-zinc-750 text-zinc-350 hover:bg-zinc-800 transition-colors"
             >
-              立即发起
+              {t('views.change.createNow')}
             </Button>
           </Can>
         </div>
@@ -239,11 +241,11 @@ export const ProjectChangeList = () => {
                         {getPriorityLabel(change.priority)}
                       </span>
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded border bg-zinc-800/40 border-zinc-700 text-zinc-400 uppercase tracking-wider w-fit select-none">
-                        {change.type === 'BUGFIX' ? '缺陷修复' :
-                         change.type === 'FEATURE' ? '新特性' :
-                         change.type === 'OPTIMIZATION' ? '性能优化' :
-                         change.type === 'REFACTOR' ? '代码重构' :
-                         change.type === 'CONFIG' ? '配置变更' : '其他'}
+                        {change.type === 'BUGFIX' ? t('views.change.typeBugfix') :
+                         change.type === 'FEATURE' ? t('views.change.typeFeature') :
+                         change.type === 'OPTIMIZATION' ? t('views.change.typeOptimization') :
+                         change.type === 'REFACTOR' ? t('views.change.typeRefactor') :
+                         change.type === 'CONFIG' ? t('views.change.typeConfig') : t('views.change.typeOther')}
                       </span>
                     </div>
                     <ChangeStatusBadge status={change.status} className="shrink-0" />
@@ -252,7 +254,7 @@ export const ProjectChangeList = () => {
                     {change.title}
                   </h3>
                   <p className="text-xs text-zinc-450 line-clamp-2 leading-relaxed mb-4 min-h-[32px] font-sans">
-                    {change.description || '暂无描述信息'}
+                    {change.description || t('views.change.noDescription')}
                   </p>
                 </div>
 

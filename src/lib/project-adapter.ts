@@ -46,7 +46,7 @@ export function mapStatusToDomain(status: number | string): ProjectStatus {
 /**
  * Maps backend string project type to ProjectType enum
  */
-export function mapTypeToDomain(type: string | null | undefined): ProjectType | undefined {
+function mapTypeToDomain(type: string | null | undefined): ProjectType | undefined {
   if (!type) return undefined
   if (type === 'WEB') return ProjectType.WEB
   if (type === 'APP') return ProjectType.APP
@@ -212,7 +212,7 @@ export function toDomainProjectMember(dto: ProjectMemberDto): ProjectMember {
 /**
  * Convert raw project activity DTO from backend to domain ProjectActivity entity
  */
-export function toDomainProjectActivity(dto: ProjectActivityDto): ProjectActivity {
+function toDomainProjectActivity(dto: ProjectActivityDto): ProjectActivity {
   return {
     id: dto.id,
     projectId: dto.projectId,

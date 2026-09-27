@@ -43,25 +43,8 @@ interface TaskDetailDrawerProps {
   onSelectTask?: (id: number) => void;
 }
 
-const STATUS_LABELS: Record<TaskStatus, string> = {
-  [TaskStatus.TODO]: '待办',
-  [TaskStatus.IN_PROGRESS]: '进行中',
-  [TaskStatus.TESTING]: '测试中',
-  [TaskStatus.DONE]: '已完成',
-  [TaskStatus.CANCELLED]: '已取消',
-  [TaskStatus.BLOCKED]: '已阻塞',
-  [TaskStatus.CLOSED]: '已关闭',
-};
-
-const PRIORITY_LABELS: Record<TaskPriority, string> = {
-  [TaskPriority.LOW]: '低',
-  [TaskPriority.MEDIUM]: '中',
-  [TaskPriority.HIGH]: '高',
-  [TaskPriority.URGENT]: '紧急',
-};
-
-function parseMarkdownDescription(text: string, onImageClick: (url: string) => void) {
-  if (!text) return '无详细描述';
+function parseMarkdownDescription(text: string, onImageClick: (url: string) => void, placeholder = '') {
+  if (!text) return placeholder;
 
   const regex = /(!?\[[^\]]*\]\([^)]+\))/g;
   const parts = text.split(regex);
@@ -90,7 +73,7 @@ function parseMarkdownDescription(text: string, onImageClick: (url: string) => v
         const linkText = match[1];
         const url = match[2];
 
-        if (linkText === '步骤截图' || linkText === '验证截图' || url.includes('/api/v1/documents/files/')) {
+        if (url.includes('/api/v1/documents/files/')) {
           return (
             <span key={index} className="inline-flex items-center gap-1.5 mx-1 select-none">
               <AuthImage
@@ -136,6 +119,21 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
   onSelectTask,
 }) => {
   const { t } = useTranslation();
+  const STATUS_LABELS: Record<TaskStatus, string> = {
+    [TaskStatus.TODO]: t('views.project.taskDrawer.statusTodo'),
+    [TaskStatus.IN_PROGRESS]: t('views.project.taskDrawer.statusInProgress'),
+    [TaskStatus.TESTING]: t('views.project.taskDrawer.statusTesting'),
+    [TaskStatus.DONE]: t('views.project.taskDrawer.statusDone'),
+    [TaskStatus.CANCELLED]: t('views.project.taskDrawer.statusCancelled'),
+    [TaskStatus.BLOCKED]: t('views.project.taskDrawer.statusBlocked'),
+    [TaskStatus.CLOSED]: t('views.project.taskDrawer.statusClosed'),
+  };
+  const PRIORITY_LABELS: Record<TaskPriority, string> = {
+    [TaskPriority.LOW]: t('views.project.taskDrawer.priorityLow'),
+    [TaskPriority.MEDIUM]: t('views.project.taskDrawer.priorityMedium'),
+    [TaskPriority.HIGH]: t('views.project.taskDrawer.priorityHigh'),
+    [TaskPriority.URGENT]: t('views.project.taskDrawer.priorityUrgent'),
+  };
   // Live queries
   const { data: freshTask } = useTaskDetail(task.id);
   const currentTask = freshTask || task;
@@ -292,7 +290,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
       formData.append('file', file);
       formData.append('projectId', String(currentTask.projectId));
       formData.append('title', file.name || 'screenshot.png');
-      formData.append('description', '任务协作图片');
+      formData.append('description', t('views.project.taskDrawer.collaborationImageDesc'));
 
       const res = await uploadDocument(formData);
       return res.url;
@@ -335,7 +333,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     try {
       let finalContent = commentContent.trim();
       if (commentScreenshots.length > 0) {
-        const screenshotMarkdown = commentScreenshots.map(url => `\n![验证截图](${url})`).join('');
+        const screenshotMarkdown = commentScreenshots.map(url => `\n![${t('views.project.taskDrawer.verifyScreenshot')}](${url})`).join('');
         finalContent = finalContent ? `${finalContent}${screenshotMarkdown}` : screenshotMarkdown.trim();
       }
 
@@ -374,7 +372,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
         <div className="p-5 border-b border-zinc-850 flex items-center justify-between bg-zinc-900/40">
           <div>
             <span className="font-mono text-xs font-bold text-zinc-550 mr-1.5">TASK #{currentTask.id}</span>
-            <h3 className="text-base font-bold text-zinc-100 inline-block">任务详情</h3>
+            <h3 className="text-base font-bold text-zinc-100 inline-block">{t('views.project.taskDrawer.taskDetailTitle')}</h3>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose} className="text-zinc-400 hover:text-zinc-200 h-8 w-8 p-0 rounded-full">
             <X className="w-4 h-4" />
@@ -385,21 +383,21 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Title block */}
           <div className="space-y-1">
-            <Label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">任务标题</Label>
+            <Label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">{t('views.project.taskDrawer.taskTitleLabel')}</Label>
             <div className="text-lg font-bold text-zinc-200">{currentTask.title}</div>
           </div>
 
           {/* Description Block */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">详细描述</Label>
+              <Label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">{t('views.project.taskDrawer.descriptionLabel')}</Label>
               <Can permission="task:update">
                 {!isEditingDescription ? (
                   <button
                     onClick={() => setIsEditingDescription(true)}
                     className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline"
                   >
-                    编辑描述
+                    {t('views.project.taskDrawer.editDescription')}
                   </button>
                 ) : (
                   <div className="flex gap-2">
@@ -408,7 +406,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                       disabled={updateTaskMutation.isPending}
                       className="text-xs text-emerald-400 hover:text-emerald-300 font-bold"
                     >
-                      保存
+                      {t('views.project.taskDrawer.saveButton')}
                     </button>
                     <button
                       onClick={() => {
@@ -417,7 +415,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                       }}
                       className="text-xs text-zinc-400 hover:text-zinc-400"
                     >
-                      取消
+                      {t('views.project.taskDrawer.cancelButton')}
                     </button>
                   </div>
                 )}
@@ -429,11 +427,11 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                 value={editedDescription}
                 onChange={(e) => setEditedDescription(e.target.value)}
                 className="w-full min-h-[100px] bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-sm focus:border-indigo-500 focus:outline-none text-zinc-200"
-                placeholder="在此编写详细任务要求描述..."
+                placeholder={t('views.project.taskDrawer.descriptionPlaceholder')}
               />
             ) : (
               <div className="text-sm text-zinc-300 bg-zinc-900/30 border border-zinc-850 rounded-lg p-4 min-h-16 whitespace-pre-wrap">
-                {currentTask.description || <span className="text-zinc-400 italic">暂无描述信息</span>}
+                {currentTask.description || <span className="text-zinc-400 italic">{t('views.project.taskDrawer.noDescription')}</span>}
               </div>
             )}
           </div>
@@ -441,7 +439,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           {/* Attributes Grid */}
           <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-2 border-t border-zinc-850/60">
             <div>
-              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">工作状态</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">{t('views.project.taskDrawer.statusLabel')}</Label>
               <Can
                 permission="task:update"
                 fallback={
@@ -463,7 +461,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">紧急程度</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">{t('views.project.taskDrawer.priorityLevelLabel')}</Label>
               <select
                 value={currentTask.priority}
                 onChange={(e) => handlePriorityChange(pickEnum(e.target.value, TASK_PRIORITY_VALUES))}
@@ -476,13 +474,13 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">执行负责人</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">{t('views.project.taskDrawer.assigneeLabel')}</Label>
               <select
                 value={currentTask.assigneeId || ''}
                 onChange={(e) => handleAssigneeChange(e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
               >
-                <option value="">未指派</option>
+                <option value="">{t('views.project.taskDrawer.unassigned')}</option>
                 {members.map(m => (
                   <option key={m.userId} value={m.userId}>{m.realName || m.username}</option>
                 ))}
@@ -490,7 +488,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">进度 (%)</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">{t('views.project.taskDrawer.progressLabel')}</Label>
               <select
                 value={currentTask.progress}
                 onChange={(e) => updateTaskMutation.mutate({ progress: Number(e.target.value) })}
@@ -503,7 +501,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">启动日期</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">{t('views.project.taskDrawer.startDateLabel')}</Label>
               <input
                 type="date"
                 value={currentTask.startDate ? currentTask.startDate.substring(0, 10) : ''}
@@ -513,7 +511,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">截止日期</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">{t('views.project.taskDrawer.dueDateLabel')}</Label>
               <input
                 type="date"
                 value={currentTask.dueDate ? currentTask.dueDate.substring(0, 10) : ''}
@@ -523,24 +521,24 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">预估工时 (小时)</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">{t('views.project.taskDrawer.estimatedHoursLabel')}</Label>
               <Input
                 type="number"
                 value={currentTask.estimatedHours !== undefined ? currentTask.estimatedHours : ''}
                 onChange={(e) => handleHoursChange('estimatedHours', e.target.value)}
                 className="mt-1.5 bg-zinc-900 border-zinc-800 text-xs h-9"
-                placeholder="输入评估工时"
+                placeholder={t('views.project.taskDrawer.estimatedHoursPlaceholder')}
               />
             </div>
 
             <div>
-              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">实际工时 (小时)</Label>
+              <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">{t('views.project.taskDrawer.actualHoursLabel')}</Label>
               <Input
                 type="number"
                 value={currentTask.actualHours !== undefined ? currentTask.actualHours : ''}
                 onChange={(e) => handleHoursChange('actualHours', e.target.value)}
                 className="mt-1.5 bg-zinc-900 border-zinc-800 text-xs h-9"
-                placeholder="输入实际耗时"
+                placeholder={t('views.project.taskDrawer.actualHoursPlaceholder')}
               />
             </div>
           </div>
@@ -549,13 +547,13 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           <div className="border-t border-zinc-850/60 pt-6">
             <Label className="text-sm font-bold text-zinc-300 flex items-center gap-2">
               <CheckSquare className="w-4 h-4 text-indigo-400" />
-              任务清单 (Checklist)
+              {t('views.project.taskDrawer.checklistTitle')}
             </Label>
             <div className="space-y-3 mt-3">
               {isSubtasksLoading ? (
-                <p className="text-xs text-zinc-400">正在载入清单...</p>
+                <p className="text-xs text-zinc-400">{t('views.project.taskDrawer.loadingChecklist')}</p>
               ) : subtasks.length === 0 ? (
-                <p className="text-xs text-zinc-650 italic">暂无清单子任务项，创建一个吧！</p>
+                <p className="text-xs text-zinc-650 italic">{t('views.project.taskDrawer.emptyChecklist')}</p>
               ) : (
                 <div className="space-y-2.5 max-h-[200px] overflow-y-auto pr-1">
                   {subtasks.map((item) => (
@@ -588,7 +586,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
               {/* Add Subtask Form */}
               <form onSubmit={handleAddSubTask} className="flex gap-2 mt-2">
                 <Input
-                  placeholder="添加清单子项..."
+                  placeholder={t('views.project.taskDrawer.addSubtaskPlaceholder')}
                   value={newSubTaskTitle}
                   onChange={(e) => setNewSubTaskTitle(e.target.value)}
                   className="bg-zinc-900/40 border-zinc-800 text-xs h-9"
@@ -596,7 +594,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                 />
                 <Button type="submit" size="sm" className="h-9 px-4" disabled={createSubTaskMutation.isPending}>
                   <Plus className="w-4 h-4 mr-0.5" />
-                  添加
+                  {t('views.project.taskDrawer.addButton')}
                 </Button>
               </form>
             </div>
@@ -607,7 +605,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             <div className="border-t border-zinc-850/60 pt-6">
               <Label className="text-sm font-bold text-zinc-300 flex items-center gap-2">
                 <Link2 className="w-4 h-4 text-indigo-400" />
-                前置依赖任务 (Blocked By)
+                {t('views.project.taskDrawer.dependenciesTitle')}
               </Label>
               <div className="flex flex-wrap gap-2 mt-3">
                 {currentTask.dependencies.map((dep) => (
@@ -632,16 +630,16 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
           <div className="border-t border-zinc-850/60 pt-6">
             <Label className="text-sm font-bold text-zinc-300 flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-indigo-400" />
-              讨论与评论
+              {t('views.project.taskDrawer.commentsTitle')}
             </Label>
 
             {/* List of comments */}
             <div className="space-y-4 mt-3 mb-4">
               {isCommentsLoading ? (
-                <p className="text-xs text-zinc-400">载入讨论中...</p>
+                <p className="text-xs text-zinc-400">{t('views.project.taskDrawer.loadingComments')}</p>
               ) : comments.length === 0 ? (
                 <div className="text-center py-6 text-zinc-400 text-xs border border-dashed border-zinc-850/50 rounded-xl">
-                  暂无讨论评论，发一条协同讨论吧！
+                  {t('views.project.taskDrawer.emptyComments')}
                 </div>
               ) : (
                 <div className="space-y-3.5 max-h-[300px] overflow-y-auto pr-1">
@@ -652,13 +650,13 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                       </div>
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-zinc-300">{comm.user?.name || '协作成员'}</span>
+                          <span className="text-xs font-bold text-zinc-300">{comm.user?.name || t('views.project.taskDrawer.collaboratorName')}</span>
                           <span className="text-[10px] text-zinc-400">
                             {comm.createdAt ? new Date(comm.createdAt).toLocaleString() : ''}
                           </span>
                         </div>
                         <div className="text-sm text-zinc-300 whitespace-pre-wrap">
-                          {parseMarkdownDescription(comm.content, setPreviewUrl)}
+                          {parseMarkdownDescription(comm.content, setPreviewUrl, t('views.project.taskDrawer.noDetailDescription'))}
                         </div>
                       </div>
                     </div>
@@ -677,7 +675,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                       <div key={idx} className="relative group w-16 h-16 rounded-md border border-zinc-800 bg-zinc-900/50 overflow-hidden flex items-center justify-center select-none animate-in fade-in zoom-in-90">
                         <AuthImage
                           src={url}
-                          alt={`截图-${idx}`}
+                          alt={t('views.project.taskDrawer.screenshotPrefix', { idx })}
                           className="w-full h-full object-cover cursor-zoom-in"
                           onClick={() => setPreviewUrl(url)}
                         />
@@ -693,7 +691,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                   </div>
                 )}
                 <textarea
-                  placeholder="在此输入讨论跟进内容，支持 Ctrl+V / Cmd+V 粘贴截图附件..."
+                  placeholder={t('views.project.taskDrawer.commentPlaceholder')}
                   value={commentContent}
                   onChange={(e) => setCommentContent(e.target.value)}
                   onPaste={handlePasteComment}
@@ -734,12 +732,12 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             <div className="overflow-auto max-h-[80vh] flex items-center justify-center rounded-lg">
               <AuthImage
                 src={previewUrl}
-                alt="截图大图预览"
+                alt={t('views.project.taskDrawer.lightboxAlt')}
                 className="max-w-full max-h-full object-contain"
               />
             </div>
             <div className="text-center py-2 text-xs text-zinc-400">
-              按 ESC 键或点击背景任意位置关闭
+              {t('views.project.taskDrawer.closeHint')}
             </div>
           </div>
         </div>

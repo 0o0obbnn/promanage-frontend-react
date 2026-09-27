@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Project } from '@/types/project'
 import { getProjectHealth } from '@/pages/project/components/utils'
 import { Folder, Users, FileText, CheckSquare } from 'lucide-react'
@@ -14,6 +15,7 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
   onClick,
   colSpan = 6
 }) => {
+  const { t } = useTranslation()
   const health = getProjectHealth(project)
   const progress = project.progress || 0
 
@@ -39,7 +41,7 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
             {project.name}
           </h3>
           <p className="text-[10px] font-mono text-zinc-400 mt-1 tracking-wider uppercase select-none">
-            {project.code} • {project.ownerName || '未分配'} PM
+            {project.code} • {project.ownerName || t('views.project.common.unallocated')} PM
           </p>
         </div>
         <span
@@ -76,7 +78,7 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
         <div className="flex justify-between items-center py-0.5 border-b border-zinc-800/40 pb-1.5">
           <span className="text-zinc-400 flex items-center gap-1.5">
             <CheckSquare size={12} className="text-zinc-400" />
-            任务
+            {t('views.project.common.task')}
           </span>
           <span className="text-zinc-200 font-semibold font-mono tabular-nums">
             {project.taskCount || 0}/{ (project.taskCount || 0) + 13 }
@@ -85,7 +87,7 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
         <div className="flex justify-between items-center py-0.5 border-b border-zinc-800/40 pb-1.5">
           <span className="text-zinc-400 flex items-center gap-1.5">
             <Folder size={12} className="text-zinc-400" />
-            缺陷
+            {t('views.project.common.defect')}
           </span>
           <span
             className={`font-semibold font-mono tabular-nums ${
@@ -98,7 +100,7 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
         <div className="flex justify-between items-center py-0.5">
           <span className="text-zinc-400 flex items-center gap-1.5">
             <FileText size={12} className="text-zinc-400" />
-            文档
+            {t('views.project.common.document')}
           </span>
           <span className="text-zinc-200 font-semibold font-mono tabular-nums">
             {project.documentCount || 0}
@@ -107,10 +109,10 @@ export const ProjectBentoCard: React.FC<ProjectBentoCardProps> = ({
         <div className="flex justify-between items-center py-0.5">
           <span className="text-zinc-400 flex items-center gap-1.5">
             <Users size={12} className="text-zinc-400" />
-            团队
+            {t('views.project.common.team')}
           </span>
           <span className="text-zinc-200 font-semibold font-mono tabular-nums">
-            {project.memberCount || 0}人
+            {project.memberCount || 0}{t('views.project.common.people')}
           </span>
         </div>
       </div>

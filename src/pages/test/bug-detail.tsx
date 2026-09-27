@@ -60,8 +60,8 @@ const PRIORITY_MAP: Record<string, TestCasePriority> = {
   [TestCasePriority.URGENT]: TestCasePriority.URGENT,
 }
 
-function parseMarkdownDescription(text: string, onImageClick: (url: string) => void) {
-  if (!text) return '无详细描述'
+function parseMarkdownDescription(text: string, onImageClick: (url: string) => void, emptyFallback?: string) {
+  if (!text) return emptyFallback ?? text
 
   const regex = /(!?\[[^\]]*\]\([^)]+\))/g
   const parts = text.split(regex)
@@ -190,7 +190,7 @@ export function BugDetail() {
       formData.append('file', file)
       formData.append('projectId', String(bug?.projectId || 0))
       formData.append('title', file.name || 'screenshot.png')
-      formData.append('description', '证据截图')
+      formData.append('description', t('views.test.bugDetail.evidenceScreenshot'))
       
       const res = await uploadDocument(formData)
       return res.url
@@ -299,7 +299,7 @@ export function BugDetail() {
     try {
       let finalDescription = description.trim()
       if (editDescriptionScreenshots.length > 0) {
-        const screenshotMarkdown = editDescriptionScreenshots.map(url => `\n![验证截图](${url})`).join('')
+        const screenshotMarkdown = editDescriptionScreenshots.map(url => `\n![${t('views.test.bugDetail.screenshotMarkdown')}](${url})`).join('')
         finalDescription = finalDescription ? `${finalDescription}${screenshotMarkdown}` : screenshotMarkdown.trim()
       }
 
@@ -337,7 +337,7 @@ export function BugDetail() {
     try {
       let finalContent = commentContent.trim()
       if (commentScreenshots.length > 0) {
-        const screenshotMarkdown = commentScreenshots.map(url => `\n![验证截图](${url})`).join('')
+        const screenshotMarkdown = commentScreenshots.map(url => `\n![${t('views.test.bugDetail.screenshotMarkdown')}](${url})`).join('')
         finalContent = finalContent ? `${finalContent}${screenshotMarkdown}` : screenshotMarkdown.trim()
       }
 
@@ -363,8 +363,8 @@ export function BugDetail() {
     let finalComment = statusComment.trim()
     if (targetStatus === 'CLOSED' && statusScreenshotUrl) {
       finalComment = finalComment
-        ? `${finalComment}\n\n![关闭验证依据](${statusScreenshotUrl})`
-        : `![关闭验证依据](${statusScreenshotUrl})`
+        ? `${finalComment}\n\n![${t('views.test.bugDetail.closeProofMarkdown')}](${statusScreenshotUrl})`
+        : `![${t('views.test.bugDetail.closeProofMarkdown')}](${statusScreenshotUrl})`
     }
 
     try {
@@ -384,7 +384,7 @@ export function BugDetail() {
     if (!bug) return
     setConfirmState({
       open: true,
-      message: '您确定要永久删除这个缺陷报告吗？删除后将无法恢复。',
+      message: t('views.test.bugDetail.confirmDeleteBug'),
       action: () => {
         deleteBugMutation.mutateAsync(bug.id).then(() => navigate('/test/bugs'))
       },
@@ -437,15 +437,15 @@ export function BugDetail() {
   }
 
   if (isBugLoading) {
-    return <div className="text-center py-12 text-zinc-400">正在加载缺陷详情...</div>
+    return <div className="text-center py-12 text-zinc-400">{t('views.test.bugDetail.loadingBug')}</div>
   }
 
   if (!bug) {
     return (
       <div className="text-center py-12 text-zinc-400">
-        缺陷不存在或已被删除。
+        {t('views.test.bugDetail.bugNotFound')}
         <Button onClick={() => navigate('/test?tab=bugs')} className="mt-4 bg-zinc-900 text-zinc-300">
-          返回缺陷看板
+          {t('views.test.bugDetail.backToBoard')}
         </Button>
       </div>
     )
@@ -461,7 +461,7 @@ export function BugDetail() {
           className="flex items-center gap-1 text-sm font-semibold text-zinc-400 hover:text-zinc-200 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          返回缺陷看板
+          {t('views.test.bugDetail.backToBoard')}
         </button>
 
         {/* Top actions */}
@@ -472,7 +472,7 @@ export function BugDetail() {
               onClick={() => triggerStatusChange(BugStatus.IN_PROGRESS)}
               className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-1.5 rounded-lg"
             >
-              开始修复 (Start Fix)
+              {t('views.test.bugDetail.startFix')}
             </Button>
           )}
           {bug.status === BugStatus.IN_PROGRESS && (
@@ -480,7 +480,7 @@ export function BugDetail() {
               onClick={() => triggerStatusChange(BugStatus.RESOLVED)}
               className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-1.5 rounded-lg"
             >
-              解决缺陷 (Resolve)
+              {t('views.test.bugDetail.resolveBug')}
             </Button>
           )}
           {bug.status === BugStatus.RESOLVED && (
@@ -489,13 +489,13 @@ export function BugDetail() {
                 onClick={() => triggerStatusChange(BugStatus.REOPENED)}
                 className="bg-amber-600 hover:bg-amber-500 text-white text-xs px-4 py-1.5 rounded-lg"
               >
-                重新打开 (Reopen)
+                {t('views.test.bugDetail.reopenBug')}
               </Button>
               <Button
                 onClick={() => triggerStatusChange(BugStatus.CLOSED)}
                 className="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs px-4 py-1.5 rounded-lg border border-zinc-700"
               >
-                验证关闭 (Close)
+                {t('views.test.bugDetail.closeBug')}
               </Button>
             </div>
           )}
@@ -504,7 +504,7 @@ export function BugDetail() {
               onClick={() => triggerStatusChange(BugStatus.REOPENED)}
               className="bg-amber-600 hover:bg-amber-500 text-white text-xs px-4 py-1.5 rounded-lg"
             >
-              重新打开 (Reopen)
+              {t('views.test.bugDetail.reopenBug')}
             </Button>
           )}
 
@@ -515,14 +515,14 @@ export function BugDetail() {
             onClick={handleOpenEdit}
             className="text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 border border-transparent rounded-lg text-xs"
           >
-            编辑缺陷
+            {t('views.test.bugDetail.editBug')}
           </Button>
           <Button
             variant="ghost"
             onClick={handleDeleteBug}
             className="text-zinc-400 hover:text-rose-400 hover:bg-zinc-900 rounded-lg text-xs"
           >
-            删除
+            {t('views.test.bugDetail.delete')}
           </Button>
         </div>
       </div>
@@ -544,10 +544,10 @@ export function BugDetail() {
             <div className="space-y-1.5">
               <h4 className="text-sm font-semibold text-zinc-400 flex items-center gap-1.5">
                 <FileText className="w-4 h-4 text-indigo-400" />
-                描述说明
+                {t('views.test.bugDetail.descTitle')}
               </h4>
               <div className="text-sm text-zinc-300 bg-zinc-950/40 border border-zinc-850 p-4 rounded-xl leading-relaxed whitespace-pre-wrap">
-                {parseMarkdownDescription(bug.description, setPreviewUrl)}
+                {parseMarkdownDescription(bug.description, setPreviewUrl, t('views.test.bugDetail.noDescription'))}
               </div>
             </div>
 
@@ -556,7 +556,7 @@ export function BugDetail() {
               <div className="space-y-3">
                 <h4 className="text-sm font-semibold text-zinc-400 flex items-center gap-1.5">
                   <Activity className="w-4.5 h-4.5 text-rose-400" />
-                  复现步骤 (点击复盘)
+                  {t('views.test.bugDetail.stepsTitle')}
                 </h4>
                 <div className="bg-zinc-950/20 border border-zinc-900 rounded-xl p-4 space-y-1">
                   {bug.stepsToReproduce.map((step, idx) => {
@@ -589,7 +589,7 @@ export function BugDetail() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {bug.expectedBehavior && (
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-zinc-400">预期结果</span>
+                  <span className="text-xs font-semibold text-zinc-400">{t('views.test.bugDetail.expectedResult')}</span>
                   <p className="text-xs text-zinc-400 bg-zinc-950/40 p-3 border border-zinc-850 rounded-lg whitespace-pre-wrap leading-relaxed">
                     {bug.expectedBehavior}
                   </p>
@@ -597,7 +597,7 @@ export function BugDetail() {
               )}
               {bug.actualBehavior && (
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-zinc-400">实际输出</span>
+                  <span className="text-xs font-semibold text-zinc-400">{t('views.test.bugDetail.actualOutput')}</span>
                   <p className="text-xs text-zinc-400 bg-zinc-950/40 p-3 border border-rose-950/20 rounded-lg whitespace-pre-wrap leading-relaxed">
                     {bug.actualBehavior}
                   </p>
@@ -610,7 +610,7 @@ export function BugDetail() {
               <div className="space-y-3 border-t border-zinc-850/60 pt-5">
                 <h4 className="text-sm font-semibold text-zinc-400 flex items-center gap-1.5">
                   <History className="w-4 h-4 text-zinc-400" />
-                  活动日志历史
+                  {t('views.test.bugDetail.activityLog')}
                 </h4>
                 <div className="space-y-3.5 pl-3 border-l border-zinc-800">
                   {bug.statusHistory.map((h, index) => (
@@ -619,7 +619,7 @@ export function BugDetail() {
                       <span className="absolute -left-[17px] top-1.5 w-1.5 h-1.5 rounded-full bg-zinc-600" />
                       <div className="flex items-center gap-2 text-zinc-400">
                         <span className="font-bold text-zinc-300">{h.changedBy}</span>
-                        <span>变更为</span>
+                        <span>{t('views.test.bugDetail.changedTo')}</span>
                         <span className={`px-1.5 py-0.2 rounded text-[10px] border ${getStatusBadge(h.status)}`}>
                           {h.status}
                         </span>
@@ -644,16 +644,16 @@ export function BugDetail() {
           <div className="bg-zinc-900/20 border border-zinc-850 p-6 rounded-2xl shadow-xl space-y-6">
             <h3 className="text-base font-bold text-zinc-200 flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-indigo-400" />
-              协同讨论 ({comments.length})
+              {t('views.test.bugDetail.discussionTitle', { count: comments.length })}
             </h3>
 
             {/* Comments Timeline */}
             <div className="space-y-4">
               {isCommentsLoading ? (
-                <p className="text-xs text-zinc-400">载入中...</p>
+                <p className="text-xs text-zinc-400">{t('views.test.bugDetail.loadingComments')}</p>
               ) : comments.length === 0 ? (
                 <div className="text-center py-6 text-zinc-400 text-xs">
-                  暂无讨论评论，发条评论开启协同吧！
+                  {t('views.test.bugDetail.emptyComments')}
                 </div>
               ) : (
                 comments.map((comm) => (
@@ -687,7 +687,7 @@ export function BugDetail() {
                       <div key={idx} className="relative group w-16 h-16 rounded-md border border-zinc-800 bg-zinc-900/50 overflow-hidden flex items-center justify-center select-none">
                         <AuthImage
                           src={url}
-                          alt={`截图-${idx}`}
+                          alt={t('views.test.bugDetail.screenshotAlt', { idx })}
                           className="w-full h-full object-cover cursor-zoom-in"
                           onClick={() => setPreviewUrl(url)}
                         />
@@ -703,7 +703,7 @@ export function BugDetail() {
                   </div>
                 )}
                 <textarea
-                  placeholder="在此输入您对该缺陷的跟进说明或修复方案，支持 Ctrl+V / Cmd+V 粘贴截图..."
+                  placeholder={t('views.test.bugDetail.commentPlaceholder')}
                   value={commentContent}
                   onChange={(e) => setCommentContent(e.target.value)}
                   onPaste={handlePasteComment}
@@ -727,40 +727,40 @@ export function BugDetail() {
           
           {/* Properties card */}
           <div className="bg-zinc-900/30 backdrop-blur-md border border-zinc-805 rounded-2xl p-5 shadow-xl space-y-5">
-            <h3 className="text-sm font-bold text-zinc-300 uppercase tracking-wider">缺陷基本属性</h3>
-            
+            <h3 className="text-sm font-bold text-zinc-300 uppercase tracking-wider">{t('views.test.bugDetail.propertiesTitle')}</h3>
+
             <div className="space-y-4 text-sm">
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-400">当前状态</span>
+                <span className="text-zinc-400">{t('views.test.bugDetail.currentStatus')}</span>
                 <span className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${getStatusBadge(bug.status)}`}>
                   {bug.status}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-400">严重程度</span>
+                <span className="text-zinc-400">{t('views.test.bugDetail.severity')}</span>
                 <span className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${getSeverityBadge(bug.severity)}`}>
                   {bug.severity}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-400">优先级</span>
+                <span className="text-zinc-400">{t('views.test.bugDetail.priority')}</span>
                 <span className={`inline-flex px-2 py-0.5 rounded text-xs font-semibold border ${getPriorityBadge(bug.priority)}`}>
                   {bug.priority}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-400">指派负责人</span>
+                <span className="text-zinc-400">{t('views.test.bugDetail.assignee')}</span>
                 <span className="text-zinc-300 flex items-center gap-1">
                   <User className="w-4 h-4 text-zinc-400" />
-                  {bug.assignee?.name ?? '未指派'}
+                  {bug.assignee?.name ?? t('views.test.bugDetail.unassigned')}
                 </span>
               </div>
 
               <div className="flex items-center justify-between border-b border-zinc-850 pb-2">
-                <span className="text-zinc-400">报告人</span>
+                <span className="text-zinc-400">{t('views.test.bugDetail.reporter')}</span>
                 <span className="text-zinc-300 flex items-center gap-1">
                   <User className="w-4 h-4 text-zinc-400" />
                   {bug.reporter.name}
@@ -769,7 +769,7 @@ export function BugDetail() {
 
               {bug.environment && (
                 <div className="space-y-1.5">
-                  <span className="text-zinc-400 block">影响环境</span>
+                  <span className="text-zinc-400 block">{t('views.test.bugDetail.affectedEnv')}</span>
                   <div className="bg-zinc-950/40 p-2.5 border border-zinc-850 rounded-lg text-xs font-mono text-zinc-400 break-all leading-normal">
                     {bug.environment}
                   </div>
@@ -778,7 +778,7 @@ export function BugDetail() {
 
               {bug.tags && bug.tags.length > 0 && (
                 <div className="space-y-1.5">
-                  <span className="text-zinc-400 block">分类标签</span>
+                  <span className="text-zinc-400 block">{t('views.test.bugDetail.tags')}</span>
                   <div className="flex flex-wrap gap-1">
                     {bug.tags.map(t => (
                       <span
@@ -798,7 +798,7 @@ export function BugDetail() {
           {/* Linked Testcase card */}
           {testCase && (
             <div className="bg-zinc-900/30 backdrop-blur-md border border-zinc-805 rounded-2xl p-5 shadow-xl space-y-4">
-              <h3 className="text-sm font-bold text-zinc-300 uppercase tracking-wider">关联测试用例</h3>
+              <h3 className="text-sm font-bold text-zinc-300 uppercase tracking-wider">{t('views.test.bugDetail.linkedCase')}</h3>
               <div
                 onClick={() => navigate(`/test`)}
                 className="p-3 bg-zinc-950 border border-zinc-850 hover:border-indigo-900/60 rounded-xl cursor-pointer transition-all duration-200 group"
@@ -810,7 +810,7 @@ export function BugDetail() {
                   {testCase.title}
                 </h4>
                 <div className="flex items-center gap-2 mt-2.5 text-[9px] text-zinc-400">
-                  <span>模块: {testCase.moduleName ?? '无'}</span>
+                  <span>{testCase.moduleName ? t('views.test.bugDetail.moduleLabel', { name: testCase.moduleName }) : t('views.test.bugDetail.moduleLabel', { name: t('views.test.bugDetail.moduleNone') })}</span>
                 </div>
               </div>
             </div>
@@ -819,16 +819,16 @@ export function BugDetail() {
           {/* Create Time details */}
           <div className="bg-zinc-900/10 border border-zinc-900 rounded-2xl p-4 text-[11px] text-zinc-400 space-y-2">
             <div className="flex justify-between">
-              <span>创建日期</span>
+              <span>{t('views.test.bugDetail.createdAt')}</span>
               <span>{bug.createdAt ? new Date(bug.createdAt).toLocaleString() : ''}</span>
             </div>
             <div className="flex justify-between">
-              <span>更新日期</span>
+              <span>{t('views.test.bugDetail.updatedAt')}</span>
               <span>{bug.updatedAt ? new Date(bug.updatedAt).toLocaleString() : ''}</span>
             </div>
             {bug.resolvedAt && (
               <div className="flex justify-between text-emerald-500/80">
-                <span>解决日期</span>
+                <span>{t('views.test.bugDetail.resolvedAt')}</span>
                 <span>{new Date(bug.resolvedAt).toLocaleString()}</span>
               </div>
             )}
@@ -842,19 +842,19 @@ export function BugDetail() {
         <DialogContent className="bg-zinc-950 border border-zinc-800 text-zinc-100 max-w-md shadow-2xl p-6 rounded-xl">
           <DialogHeader className="pb-3 border-b border-zinc-800/60 mb-4">
             <DialogTitle className="text-lg font-bold text-indigo-400">
-              变更缺陷状态
+              {t('views.test.bugDetail.changeStatusTitle')}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4">
             <p className="text-sm text-zinc-400">
-              您正在将该缺陷的状态流转为 <strong className="text-zinc-200 font-bold">{targetStatus}</strong>。如果需要，您可以在下方填写流转备注说明以做记录。
+              {t('views.test.bugDetail.changeStatusDesc', { status: targetStatus })}
             </p>
             <div>
-              <Label htmlFor="status-comment" className="text-xs font-semibold text-zinc-400">流转说明</Label>
+              <Label htmlFor="status-comment" className="text-xs font-semibold text-zinc-400">{t('views.test.bugDetail.transitionComment')}</Label>
               <Input
                 id="status-comment"
-                placeholder="例如：已经修复此问题，原因是..."
+                placeholder={t('views.test.bugDetail.transitionPlaceholder')}
                 value={statusComment}
                 onChange={(e) => setStatusComment(e.target.value)}
                 className="mt-1.5 w-full bg-zinc-900/60 border-zinc-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-sm h-10"
@@ -863,7 +863,7 @@ export function BugDetail() {
 
             {targetStatus === 'CLOSED' && (
               <div className="space-y-2">
-                <Label className="text-xs font-semibold text-zinc-400">关闭验证依据截图</Label>
+                <Label className="text-xs font-semibold text-zinc-400">{t('views.test.bugDetail.closeProofLabel')}</Label>
                 <div
                   tabIndex={0}
                   onPaste={handleStatusPaste}
@@ -873,7 +873,7 @@ export function BugDetail() {
                     <div className="relative group w-full flex justify-center">
                       <AuthImage
                         src={statusScreenshotUrl}
-                        alt="验证证据"
+                        alt={t('views.test.bugDetail.proofAlt')}
                         className="max-h-24 rounded-lg object-contain border border-zinc-800"
                         onClick={() => setPreviewUrl(statusScreenshotUrl)}
                       />
@@ -890,8 +890,8 @@ export function BugDetail() {
                     </div>
                   ) : (
                     <div className="text-center space-y-1 text-zinc-400">
-                      <p className="text-xs font-semibold">点击此区域后直接 Ctrl+V / Cmd+V 粘贴截图</p>
-                      <p className="text-[10px] text-zinc-400">图片将自动上传并作为验证凭证</p>
+                      <p className="text-xs font-semibold">{t('views.test.bugDetail.pasteHint')}</p>
+                      <p className="text-[10px] text-zinc-400">{t('views.test.bugDetail.pasteHintSub')}</p>
                     </div>
                   )}
                 </div>
@@ -906,7 +906,7 @@ export function BugDetail() {
               onClick={() => setStatusModalOpen(false)}
               className="text-zinc-400 hover:text-zinc-200 border border-transparent hover:bg-zinc-900 rounded-lg text-xs"
             >
-              取消
+              {t('views.test.bugDetail.cancel')}
             </Button>
             <Button
               type="button"
@@ -914,7 +914,7 @@ export function BugDetail() {
               disabled={updateBugStatusMutation.isPending}
               className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs px-5 py-2 font-semibold"
             >
-              {updateBugStatusMutation.isPending ? '流转中...' : '确认流转'}
+              {updateBugStatusMutation.isPending ? t('views.test.bugDetail.transitioning') : t('views.test.bugDetail.confirmTransition')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -926,7 +926,7 @@ export function BugDetail() {
           <DialogHeader className="border-b border-zinc-800/60 pb-4 mb-6">
             <DialogTitle className="text-xl font-bold flex items-center gap-2 text-indigo-400">
               <Settings2 className="w-5 h-5 text-indigo-500" />
-              编辑缺陷报告
+              {t('views.test.bugDetail.editTitle')}
             </DialogTitle>
           </DialogHeader>
 
@@ -934,7 +934,7 @@ export function BugDetail() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="edit-title" className="text-sm font-semibold text-zinc-300">缺陷标题 <span className="text-red-500">*</span></Label>
+                  <Label htmlFor="edit-title" className="text-sm font-semibold text-zinc-300">{t('views.test.bugDetail.titleLabel')} <span className="text-red-500">*</span></Label>
                   <Input
                     id="edit-title"
                     value={title}
@@ -946,7 +946,7 @@ export function BugDetail() {
 
                 <div>
                   <Label htmlFor="edit-desc" className="text-sm font-semibold text-zinc-300">
-                    缺陷描述 <span className="text-xs text-zinc-400 font-normal">(支持直接粘贴截图)</span> <span className="text-red-500">*</span>
+                    {t('views.test.bugDetail.descLabel')} <span className="text-xs text-zinc-400 font-normal">{t('views.test.bugDetail.descHint')}</span> <span className="text-red-500">*</span>
                   </Label>
                   <div className="flex flex-col gap-2">
                     <textarea
@@ -964,7 +964,7 @@ export function BugDetail() {
                           <div key={idx} className="relative group w-16 h-16 rounded-md border border-zinc-800 bg-zinc-900/50 overflow-hidden flex items-center justify-center select-none">
                             <AuthImage
                               src={url}
-                              alt={`截图-${idx}`}
+                              alt={t('views.test.bugDetail.screenshotAlt', { idx })}
                               className="w-full h-full object-cover cursor-zoom-in"
                               onClick={() => setPreviewUrl(url)}
                             />
@@ -983,7 +983,7 @@ export function BugDetail() {
                 </div>
 
                 <div>
-                  <Label htmlFor="edit-env" className="text-sm font-semibold text-zinc-300">环境信息</Label>
+                  <Label htmlFor="edit-env" className="text-sm font-semibold text-zinc-300">{t('views.test.bugDetail.envLabel')}</Label>
                   <textarea
                     id="edit-env"
                     value={environment}
@@ -996,46 +996,46 @@ export function BugDetail() {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="edit-sev" className="text-sm font-semibold text-zinc-300">严重程度</Label>
+                    <Label htmlFor="edit-sev" className="text-sm font-semibold text-zinc-300">{t('views.test.bugDetail.severityLabel')}</Label>
                     <select
                       id="edit-sev"
                       value={severity}
                       onChange={(e) => setSeverity(SEVERITY_MAP[e.target.value] ?? BugSeverity.MAJOR)}
                       className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 text-sm text-zinc-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none h-10"
                     >
-                      <option value={BugSeverity.BLOCKER}>Blocker 崩溃阻碍</option>
-                      <option value={BugSeverity.CRITICAL}>Critical 严重</option>
-                      <option value={BugSeverity.MAJOR}>Major 主要</option>
-                      <option value={BugSeverity.MINOR}>Minor 次要</option>
-                      <option value={BugSeverity.TRIVIAL}>Trivial 优化建议</option>
+                      <option value={BugSeverity.BLOCKER}>{t('views.test.bugDetail.severityBlocker')}</option>
+                      <option value={BugSeverity.CRITICAL}>{t('views.test.bugDetail.severityCritical')}</option>
+                      <option value={BugSeverity.MAJOR}>{t('views.test.bugDetail.severityMajor')}</option>
+                      <option value={BugSeverity.MINOR}>{t('views.test.bugDetail.severityMinor')}</option>
+                      <option value={BugSeverity.TRIVIAL}>{t('views.test.bugDetail.severityTrivial')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <Label htmlFor="edit-pri" className="text-sm font-semibold text-zinc-300">优先级</Label>
+                    <Label htmlFor="edit-pri" className="text-sm font-semibold text-zinc-300">{t('views.test.bugDetail.priorityLabel')}</Label>
                     <select
                       id="edit-pri"
                       value={priority}
                       onChange={(e) => setPriority(PRIORITY_MAP[e.target.value] ?? TestCasePriority.MEDIUM)}
                       className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 text-sm text-zinc-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none h-10"
                     >
-                      <option value={TestCasePriority.LOW}>Low 低</option>
-                      <option value={TestCasePriority.MEDIUM}>Medium 中</option>
-                      <option value={TestCasePriority.HIGH}>High 高</option>
-                      <option value={TestCasePriority.URGENT}>Urgent 紧急</option>
+                      <option value={TestCasePriority.LOW}>{t('views.test.index.priorityLow')}</option>
+                      <option value={TestCasePriority.MEDIUM}>{t('views.test.index.priorityMedium')}</option>
+                      <option value={TestCasePriority.HIGH}>{t('views.test.index.priorityHigh')}</option>
+                      <option value={TestCasePriority.URGENT}>{t('views.test.index.priorityUrgent')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="edit-assignee" className="text-sm font-semibold text-zinc-300">指派负责人</Label>
+                  <Label htmlFor="edit-assignee" className="text-sm font-semibold text-zinc-300">{t('views.test.bugDetail.assigneeLabel')}</Label>
                   <select
                     id="edit-assignee"
                     value={assigneeId || ''}
                     onChange={(e) => setAssigneeId(e.target.value ? Number(e.target.value) : undefined)}
                     className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 text-sm text-zinc-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none h-10"
                   >
-                    <option value="">待指派</option>
+                    <option value="">{t('views.test.bugDetail.assigneePlaceholder')}</option>
                     {members.map((member) => (
                       <option key={member.id} value={member.id}>
                         {member.name}
@@ -1046,7 +1046,7 @@ export function BugDetail() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="edit-expected" className="text-sm font-semibold text-zinc-300">预期结果</Label>
+                    <Label htmlFor="edit-expected" className="text-sm font-semibold text-zinc-300">{t('views.test.bugDetail.expectedLabel')}</Label>
                     <textarea
                       id="edit-expected"
                       value={expectedBehavior}
@@ -1055,7 +1055,7 @@ export function BugDetail() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="edit-actual" className="text-sm font-semibold text-zinc-300">实际输出</Label>
+                    <Label htmlFor="edit-actual" className="text-sm font-semibold text-zinc-300">{t('views.test.bugDetail.actualLabel')}</Label>
                     <textarea
                       id="edit-actual"
                       value={actualBehavior}
@@ -1074,14 +1074,14 @@ export function BugDetail() {
                 onClick={() => setEditOpen(false)}
                 className="text-zinc-400 hover:text-zinc-200 border border-transparent hover:bg-zinc-900 rounded-lg"
               >
-                取消
+                {t('views.test.bugDetail.cancel')}
               </Button>
               <Button
                 type="submit"
                 disabled={updateBugMutation.isPending}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 px-6 rounded-lg transition-all active:scale-95 duration-150"
               >
-                {updateBugMutation.isPending ? '保存中...' : '保存更改'}
+                {updateBugMutation.isPending ? t('views.test.bugDetail.saving') : t('views.test.bugDetail.saveChanges')}
               </Button>
             </DialogFooter>
           </form>
@@ -1108,12 +1108,12 @@ export function BugDetail() {
             <div className="overflow-auto max-h-[80vh] flex items-center justify-center rounded-lg">
               <AuthImage
                 src={previewUrl}
-                alt="截图大图预览"
+                alt={t('views.test.bugDetail.previewAlt')}
                 className="max-w-full max-h-full object-contain"
               />
             </div>
             <div className="text-center py-2 text-xs text-zinc-400">
-              按 ESC 键或点击背景任意位置关闭
+              {t('views.test.bugDetail.lightboxHint')}
             </div>
           </div>
         </div>

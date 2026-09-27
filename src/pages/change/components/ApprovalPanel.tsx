@@ -1,6 +1,7 @@
+import { useAuthStore } from "@/stores/useAuthStore"
 import React, { useState } from 'react'
 import type { ChangeApproval, ChangeStatus } from '@/types/change'
-import { useEffectiveRole } from '@/hooks/useEffectiveRole'
+import { useTranslation } from 'react-i18next'
 import { CheckSquare, User, CheckCircle2, XCircle, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Can } from '@/components/common/Can'
@@ -22,14 +23,15 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
   onReject,
   isPending,
 }) => {
-  const effectiveRole = useEffectiveRole()
-  const [comment, setComment] = useState('')
+  const { t } = useTranslation()
+    const [comment, setComment] = useState('')
 
   // Only allow approvals if change is in SUBMITTED or UNDER_REVIEW status
   const isApprovable = status === 'SUBMITTED' || status === 'UNDER_REVIEW'
   
   // Roles allowed to approve: PROJECT_MANAGER, EXECUTIVE, SUPER_ADMIN
-  const canApprove = effectiveRole && ['PROJECT_MANAGER', 'EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
+  const { hasPermission } = useAuthStore();
+  const canApprove = hasPermission('change:approve');
 
   const handleApprove = async () => {
     await onApprove(comment)
@@ -58,12 +60,12 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
       <div>
         <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 mb-4">
           <CheckSquare size={16} className="text-indigo-400" />
-          审批历史与记录
+          {t('views.change.approvalHistory')}
         </h3>
 
         {approvals.length === 0 ? (
           <div className="text-xs text-zinc-400 text-center py-6 bg-zinc-950/10 border border-dashed border-zinc-800 rounded-lg">
-            暂无审批记录
+            {t('views.change.noApprovals')}
           </div>
         ) : (
           <div className="space-y-4">
@@ -93,17 +95,17 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
                     {approval.status === 'APPROVED' ? (
                       <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400">
                         <CheckCircle2 size={12} />
-                        通过
+                        {t('views.change.approved')}
                       </span>
                     ) : approval.status === 'REJECTED' ? (
                       <span className="inline-flex items-center gap-1 text-[11px] font-medium text-red-400">
                         <XCircle size={12} />
-                        驳回
+                        {t('views.change.rejected')}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500">
                         <Clock size={12} />
-                        待审批
+                        {t('views.change.pendingApproval')}
                       </span>
                     )}
                   </div>
@@ -122,17 +124,17 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
 
       {isApprovable && canApprove && (
         <div className="border-t border-zinc-800/80 pt-5 space-y-4">
-          <h4 className="text-xs font-semibold text-zinc-300">填写审批意见</h4>
+          <h4 className="text-xs font-semibold text-zinc-300">{t('views.change.writeApprovalOpinion')}</h4>
           <div className="space-y-3">
             <textarea
               id="approval-comment-input"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="请输入审批处理意见..."
+              placeholder={t('views.change.approvalCommentPlaceholder')}
               className="w-full min-h-[90px] text-sm text-zinc-200 bg-zinc-950/40 border border-zinc-800 focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/50 rounded-lg p-3 outline-none transition-all resize-none placeholder-zinc-600 font-sans"
             />
             <div className="flex items-center justify-end gap-3">
-              <Can permission="change:approve" fallback={<span className="text-xs text-zinc-400">无审批权限</span>}>
+              <Can permission="change:approve" fallback={<span className="text-xs text-zinc-400">{t('views.change.noApprovalPermission')}</span>}>
                 <Button
                   id="btn-reject-confirm"
                   variant="outline"
@@ -141,7 +143,7 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
                   disabled={isPending}
                   className="bg-transparent border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
                 >
-                  驳回
+                  {t('views.change.rejected')}
                 </Button>
                 <Button
                   id="btn-approve-confirm"
@@ -150,7 +152,7 @@ export const ApprovalPanel: React.FC<ApprovalPanelProps> = ({
                   disabled={isPending}
                   className="bg-emerald-600 border border-emerald-500 text-white hover:bg-emerald-550 transition-colors"
                 >
-                  通过
+                  {t('views.change.approved')}
                 </Button>
               </Can>
             </div>

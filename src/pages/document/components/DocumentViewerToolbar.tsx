@@ -1,6 +1,7 @@
 import React from 'react'
 import { Maximize2, Minimize2, ZoomIn, ZoomOut, Sun, Moon, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useTranslation } from 'react-i18next'
 
 interface DocumentViewerToolbarProps {
   title: string
@@ -33,6 +34,7 @@ export const DocumentViewerToolbar: React.FC<DocumentViewerToolbarProps> = ({
   isSaveLoading,
   isModified
 }) => {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center justify-between px-4 py-2 bg-zinc-900/95 backdrop-blur border-b border-zinc-800 text-zinc-300 text-xs shrink-0 select-none">
       {/* Title / Info */}
@@ -55,7 +57,7 @@ export const DocumentViewerToolbar: React.FC<DocumentViewerToolbarProps> = ({
             size="sm"
             className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[10px] h-7 px-3 animate-pulse"
           >
-            {isSaveLoading ? '正在保存…' : '保存修改为新版本'}
+            {isSaveLoading ? t('views.document.toolbar.saveLoading') : t('views.document.toolbar.saveNewVersion')}
           </Button>
         )}
 
@@ -64,7 +66,7 @@ export const DocumentViewerToolbar: React.FC<DocumentViewerToolbarProps> = ({
           <button
             onClick={() => onZoomChange(Math.max(zoom - 10, 50))}
             className="hover:bg-zinc-850 p-1 rounded text-zinc-400 hover:text-zinc-200"
-            title="缩小"
+            title={t('views.document.toolbar.zoomOut')}
           >
             <ZoomOut size={13} />
           </button>
@@ -74,7 +76,7 @@ export const DocumentViewerToolbar: React.FC<DocumentViewerToolbarProps> = ({
           <button
             onClick={() => onZoomChange(Math.min(zoom + 10, 150))}
             className="hover:bg-zinc-850 p-1 rounded text-zinc-400 hover:text-zinc-200"
-            title="放大"
+            title={t('views.document.toolbar.zoomIn')}
           >
             <ZoomIn size={13} />
           </button>
@@ -85,7 +87,7 @@ export const DocumentViewerToolbar: React.FC<DocumentViewerToolbarProps> = ({
           <button
             onClick={onTogglePaperMode}
             className="p-1.5 hover:bg-zinc-850 rounded text-zinc-400 hover:text-zinc-200 border border-zinc-800"
-            title={paperMode ? '切回暗黑护眼模式' : '切回拟真纸张模式'}
+            title={paperMode ? t('views.document.toolbar.paperDark') : t('views.document.toolbar.paperLight')}
           >
             {paperMode ? <Moon size={13} /> : <Sun size={13} />}
           </button>
@@ -102,7 +104,7 @@ export const DocumentViewerToolbar: React.FC<DocumentViewerToolbarProps> = ({
         <button
           onClick={onToggleFullscreen}
           className="p-1.5 hover:bg-zinc-850 rounded text-zinc-400 hover:text-zinc-200 border border-zinc-800"
-          title={isFullscreen ? '退出全屏' : '全屏预览'}
+          title={isFullscreen ? t('views.document.toolbar.exitFullscreen') : t('views.document.toolbar.enterFullscreen')}
         >
           {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
         </button>

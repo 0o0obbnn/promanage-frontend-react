@@ -45,21 +45,3 @@ export interface CotNode {
   details?: string
   status: 'pending' | 'running' | 'success' | 'failed'
 }
-
-export interface SubAgent {
-  id: string
-  name: string
-  role: 'QA' | 'Ops' | 'Dev'
-  status: 'working' | 'idle'
-  currentAction: string
-  progress: number
-}
-
-export interface AgentSkill {
-  id: string
-  name: string
-  description: string
-  status: 'active' | 'inactive'
-  lastRun?: string
-  triggerType: 'Event' | 'Manual' | 'Cron'
-}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { PortfolioGroup } from '@/types/project'
 
 interface ExecPortfolioViewProps {
@@ -10,6 +11,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
   portfolioGroups = [],
   onClickProject
 }) => {
+  const { t } = useTranslation()
   const [activeDimension, setActiveDimension] = useState<'risk' | 'progress' | 'budget'>('risk')
 
   return (
@@ -17,7 +19,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
       {/* Dimension Selector Console */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-4 sm:px-6 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]">
         <span className="text-[10px] font-mono text-zinc-400 tracking-widest select-none uppercase">
-          // DIMENSION_SELECTOR • 指标视角
+          // DIMENSION_SELECTOR • {t('views.project.portfolio.dimensionSelector')}
         </span>
         <div className="flex flex-wrap gap-2.5">
           <button
@@ -28,7 +30,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
                 : 'bg-zinc-950/40 border-zinc-850 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
             }`}
           >
-            ● 风险与健康度 RISK
+            ● {t('views.project.portfolio.riskHealth')} RISK
           </button>
           <button
             onClick={() => setActiveDimension('progress')}
@@ -38,7 +40,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
                 : 'bg-zinc-950/40 border-zinc-850 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
             }`}
           >
-            ▲ 交付里程碑进度 PROGRESS
+            ▲ {t('views.project.portfolio.progress')} PROGRESS
           </button>
           <button
             onClick={() => setActiveDimension('budget')}
@@ -48,7 +50,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
                 : 'bg-zinc-950/40 border-zinc-850 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
             }`}
           >
-            ◆ 预算执行率 BUDGET
+            ◆ {t('views.project.portfolio.budget')} BUDGET
           </button>
         </div>
       </div>
@@ -57,7 +59,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
       <div className="space-y-8">
         {portfolioGroups.length === 0 ? (
           <div className="text-center py-12 border border-dashed border-zinc-800 rounded-xl bg-zinc-900/10">
-            <p className="text-sm text-zinc-400 font-mono">暂无组合数据</p>
+            <p className="text-sm text-zinc-400 font-mono">{t('views.project.portfolio.noData')}</p>
           </div>
         ) : (
           portfolioGroups.map((g) => (
@@ -65,7 +67,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
               <div className="flex items-baseline gap-3 border-b border-zinc-800/80 pb-2">
                 <h3 className="text-lg font-semibold text-zinc-100">{g.name}</h3>
                 <span className="text-[10px] font-mono text-zinc-400 uppercase select-none">
-                  {g.projects.length} 个项目
+                  {g.projects.length}{t('views.project.portfolio.projectCount')}
                 </span>
               </div>
 
@@ -97,7 +99,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
                       {activeDimension === 'risk' && (
                         <div className="flex flex-col gap-2">
                           <div className="flex justify-between items-center text-xs">
-                            <span className="text-zinc-400">健康评估</span>
+                            <span className="text-zinc-400">{t('views.project.portfolio.healthAssessment')}</span>
                             <span className="font-semibold font-mono text-zinc-200">{p.healthScore}</span>
                           </div>
                           <div className="flex justify-end mt-1.5">
@@ -118,7 +120,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
                       {activeDimension === 'progress' && (
                         <div className="flex flex-col gap-2">
                           <div className="flex justify-between items-center text-xs">
-                            <span className="text-zinc-400">交付进度</span>
+                            <span className="text-zinc-400">{t('views.project.portfolio.deliveryProgress')}</span>
                             <span className="font-semibold font-mono text-zinc-200 tabular-nums">{p.progressPct}%</span>
                           </div>
                           <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden mt-1.5">
@@ -134,7 +136,7 @@ export const ExecPortfolioView: React.FC<ExecPortfolioViewProps> = ({
                       {activeDimension === 'budget' && (
                         <div className="flex flex-col gap-2">
                           <div className="flex justify-between items-center text-xs">
-                            <span className="text-zinc-400">预算执行率</span>
+                            <span className="text-zinc-400">{t('views.project.portfolio.budgetExecution')}</span>
                             <span className="font-semibold font-mono text-zinc-200 tabular-nums">{p.budgetUsedPct}%</span>
                           </div>
                           <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden mt-1.5">

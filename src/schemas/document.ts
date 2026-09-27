@@ -94,7 +94,7 @@ export const DocumentDtoSchema = z.object({
   viewCount: z.number().nullable().optional(),
   view_count: z.number().nullable().optional(),
   
-  priority: z.number().nullable().optional(),
+  priority: z.union([z.number(), z.string()]).nullable().optional(),
   categoryId: z.number().nullable().optional(),
   category_id: z.number().nullable().optional(),
   contentType: z.string().nullable().optional(),

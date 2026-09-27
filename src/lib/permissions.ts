@@ -5,7 +5,6 @@
  * 权限串为弱类型 string(后端角色权威规范化后,会升级为强类型 Permission 联合);
  * 当前以后端返回的 permission 字符串为准,前端不发明新串。
  */
-import type { UserInfo } from '@/schemas/auth'
 
 /** 用户是否为 SUPER_ADMIN(旁路所有权限检查)。 */
 export function isSuperAdmin(roleCodes: string[]): boolean {
@@ -38,18 +37,4 @@ export function can(
   if (isSuperAdmin(roleCodes)) return true
   if (required.length === 0) return true
   return any ? hasAnyPermission(userPerms, required) : hasAllPermissions(userPerms, required)
-}
-
-/**
- * 便捷重载:从当前登录态读取权限/角色后判定。
- * 当 route guard / <Can> 组件需要直接消费 store 时使用,避免各处重复取值。
- */
-export function checkPermission(
-  user: UserInfo | null,
-  required: string[],
-  any: boolean
-): boolean {
-  if (!user) return false
-  const roleCodes = user.roles.map((r) => r.roleCode)
-  return can([], required, any, roleCodes)
 }

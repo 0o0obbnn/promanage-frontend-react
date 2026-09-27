@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Calendar, User, Clock, AlertTriangle, ShieldCheck, PlayCircle, CheckCircle2, XSquare, Send, RotateCcw } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
-import { useEffectiveRole } from '@/hooks/useEffectiveRole'
 import { useChangeDetail, useApproveChange, useImplementChange, useCompleteChange, useCancelChange, useSubmitChange, useReopenChange } from '@/hooks/useChange'
 import { ChangeStatusBadge } from './components/ChangeStatusBadge'
 import { ImpactPanel } from './components/ImpactPanel'
@@ -20,10 +20,10 @@ interface ConfirmState {
 }
 
 export const ProjectChangeDetail = () => {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const changeId = Number(id)
-  const effectiveRole = useEffectiveRole()
-  const { userInfo } = useAuthStore()
+    const { userInfo, hasPermission } = useAuthStore()
 
   // Queries
   const { data: change, isLoading, error } = useChangeDetail(changeId)
@@ -38,7 +38,7 @@ export const ProjectChangeDetail = () => {
 
   // Permissions & Role Checks
   const isOwner = change?.requesterId === userInfo?.id
-  const isPmOrAdmin = effectiveRole && ['PROJECT_MANAGER', 'EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
+  const isPmOrAdmin = hasPermission('change:write');
   const canOperate = isOwner || isPmOrAdmin
 
   const [confirmState, setConfirmState] = useState<ConfirmState>({ open: false, message: '', action: () => {} })
@@ -62,7 +62,7 @@ export const ProjectChangeDetail = () => {
   const handleCancel = () => {
     setConfirmState({
       open: true,
-      message: '确认要取消此变更申请吗？',
+      message: t('views.change.cancelConfirm'),
       action: () => { void cancelMutation.mutateAsync() },
       variant: 'danger',
     })
@@ -93,22 +93,22 @@ export const ProjectChangeDetail = () => {
 
   const getPriorityLabel = (priority: string) => {
     switch (priority) {
-      case 'LOW': return '低'
-      case 'MEDIUM': return '中'
-      case 'HIGH': return '高'
-      case 'CRITICAL': return '紧急'
+      case 'LOW': return t('views.change.priorityShortLow')
+      case 'MEDIUM': return t('views.change.priorityShortMedium')
+      case 'HIGH': return t('views.change.priorityShortHigh')
+      case 'CRITICAL': return t('views.change.priorityShortCritical')
       default: return priority
     }
   }
 
   const getChangeTypeLabel = (type: string) => {
     switch (type) {
-      case 'FEATURE': return '新特性'
-      case 'BUGFIX': return '缺陷修复'
-      case 'OPTIMIZATION': return '性能优化'
-      case 'REFACTOR': return '代码重构'
-      case 'CONFIG': return '配置变更'
-      default: return '其他'
+      case 'FEATURE': return t('views.change.typeFeature')
+      case 'BUGFIX': return t('views.change.typeBugfix')
+      case 'OPTIMIZATION': return t('views.change.typeOptimization')
+      case 'REFACTOR': return t('views.change.typeRefactor')
+      case 'CONFIG': return t('views.change.typeConfig')
+      default: return t('views.change.typeOther')
     }
   }
 
@@ -124,11 +124,11 @@ export const ProjectChangeDetail = () => {
     return (
       <div className="flex flex-col items-center justify-center py-20 bg-zinc-900/10 border border-zinc-800 rounded-xl max-w-lg mx-auto mt-10">
         <AlertTriangle size={40} className="text-red-500 mb-3" />
-        <h3 className="text-sm font-semibold text-zinc-200 mb-1">加载变更详情失败</h3>
-        <p className="text-xs text-zinc-400 mb-6">该变更记录可能不存在，或者您没有访问该变更的权限。</p>
+        <h3 className="text-sm font-semibold text-zinc-200 mb-1">{t('views.change.loadFailed')}</h3>
+        <p className="text-xs text-zinc-400 mb-6">{t('views.change.loadFailedDesc')}</p>
         <Link to="/changes">
           <Button variant="outline" className="bg-zinc-850 border border-zinc-750 text-zinc-300">
-            返回列表
+            {t('views.change.backToList')}
           </Button>
         </Link>
       </div>
@@ -144,7 +144,7 @@ export const ProjectChangeDetail = () => {
           className="inline-flex items-center gap-1 text-xs text-zinc-450 hover:text-zinc-300 transition-colors w-fit"
         >
           <ArrowLeft size={12} />
-          返回变更列表
+          {t('views.change.backToChanges')}
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -180,15 +180,15 @@ export const ProjectChangeDetail = () => {
             style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
           >
             <div>
-              <h3 className="text-xs font-semibold text-zinc-450 mb-1.5 uppercase tracking-wider">变更描述</h3>
+              <h3 className="text-xs font-semibold text-zinc-450 mb-1.5 uppercase tracking-wider">{t('views.change.descriptionLabel')}</h3>
               <div className="text-sm text-zinc-200 bg-zinc-950/25 border border-zinc-850 p-4 rounded-lg whitespace-pre-wrap leading-relaxed">
-                {change.description || '无详细描述'}
+                {change.description || t('views.change.noDescriptionDetail')}
               </div>
             </div>
 
             {change.reason && (
               <div>
-                <h3 className="text-xs font-semibold text-zinc-450 mb-1.5 uppercase tracking-wider">变更原因</h3>
+                <h3 className="text-xs font-semibold text-zinc-450 mb-1.5 uppercase tracking-wider">{t('views.change.reasonLabel')}</h3>
                 <div className="text-sm text-zinc-300 bg-zinc-950/25 border border-zinc-850 p-4 rounded-lg whitespace-pre-wrap leading-relaxed">
                   {change.reason}
                 </div>
@@ -217,43 +217,43 @@ export const ProjectChangeDetail = () => {
             className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-5 space-y-4"
             style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
           >
-            <h3 className="text-sm font-semibold text-zinc-200 border-b border-zinc-800 pb-3">基础信息</h3>
+            <h3 className="text-sm font-semibold text-zinc-200 border-b border-zinc-800 pb-3">{t('views.change.basicInfo')}</h3>
 
             <div className="space-y-3.5 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-zinc-400">优先级</span>
+                <span className="text-zinc-400">{t('views.change.priorityLabel')}</span>
                 <span className={`px-2 py-0.5 rounded border font-medium ${getPriorityBadgeClass(change.priority)}`}>
                   {getPriorityLabel(change.priority)}
                 </span>
               </div>
 
               <div className="flex justify-between items-center">
-                <span className="text-zinc-400">类型</span>
+                <span className="text-zinc-400">{t('views.change.typeLabel')}</span>
                 <span className="text-zinc-200 font-medium">{getChangeTypeLabel(change.type)}</span>
               </div>
 
               <div className="flex justify-between items-center">
-                <span className="text-zinc-400">预估工时</span>
+                <span className="text-zinc-400">{t('views.change.estimatedEffort')}</span>
                 <span className="text-zinc-200 font-semibold font-mono">
-                  {change.estimatedEffortHours ? `${change.estimatedEffortHours} 小时` : '未估算'}
+                  {change.estimatedEffortHours ? t('views.change.estimatedHours', { count: change.estimatedEffortHours }) : t('views.change.notEstimated')}
                 </span>
               </div>
 
               {change.actualEffortHours !== undefined && (
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-400">实际工时</span>
-                  <span className="text-zinc-200 font-semibold font-mono">{change.actualEffortHours} 小时</span>
+                  <span className="text-zinc-400">{t('views.change.actualEffort')}</span>
+                  <span className="text-zinc-200 font-semibold font-mono">{t('views.change.actualHours', { count: change.actualEffortHours })}</span>
                 </div>
               )}
 
               <div className="flex justify-between items-center">
-                <span className="text-zinc-400 flex items-center gap-1"><Clock size={12} /> 创建时间</span>
+                <span className="text-zinc-400 flex items-center gap-1"><Clock size={12} /> {t('views.change.createdAt')}</span>
                 <span className="text-zinc-300 font-mono">{formatDateTime(change.createdAt)}</span>
               </div>
 
               {change.completedAt && (
                 <div className="flex justify-between items-center">
-                  <span className="text-zinc-400 flex items-center gap-1"><Calendar size={12} /> 完成时间</span>
+                  <span className="text-zinc-400 flex items-center gap-1"><Calendar size={12} /> {t('views.change.completedAt')}</span>
                   <span className="text-zinc-300 font-mono">{formatDateTime(change.completedAt)}</span>
                 </div>
               )}
@@ -268,7 +268,7 @@ export const ProjectChangeDetail = () => {
             >
               <h3 className="text-sm font-semibold text-zinc-200 border-b border-zinc-800 pb-3 flex items-center gap-2">
                 <ShieldCheck size={15} className="text-indigo-400" />
-                实施操作
+                {t('views.change.implementationOps')}
               </h3>
 
               <div className="space-y-3 pt-1">
@@ -282,7 +282,7 @@ export const ProjectChangeDetail = () => {
                       className="w-full bg-indigo-600 border border-indigo-500 text-white hover:bg-indigo-550 flex items-center justify-center gap-1.5 text-xs py-2"
                     >
                       <Send size={14} />
-                      {submitMutation.isPending ? '正在提交...' : '提交审核'}
+                      {submitMutation.isPending ? t('views.change.submitting') : t('views.change.submitForReview')}
                     </Button>
                   </Can>
                 )}
@@ -297,7 +297,7 @@ export const ProjectChangeDetail = () => {
                       disabled={cancelMutation.isPending}
                       className="w-full bg-transparent border-red-500/20 text-red-400 hover:bg-red-500/10 hover:text-red-300 text-xs py-2"
                     >
-                      {cancelMutation.isPending ? '正在取消...' : '取消变更申请'}
+                      {cancelMutation.isPending ? t('views.change.cancelling') : t('views.change.cancelRequest')}
                     </Button>
                   </Can>
                 )}
@@ -312,7 +312,7 @@ export const ProjectChangeDetail = () => {
                       className="w-full bg-indigo-600 border border-indigo-500 text-white hover:bg-indigo-550 flex items-center justify-center gap-1.5 text-xs py-2"
                     >
                       <PlayCircle size={14} />
-                      {implementMutation.isPending ? '启动中...' : '开始实施'}
+                      {implementMutation.isPending ? t('views.change.starting') : t('views.change.startImplement')}
                     </Button>
                   </Can>
                 )}
@@ -327,7 +327,7 @@ export const ProjectChangeDetail = () => {
                       className="w-full bg-emerald-600 border border-emerald-500 text-white hover:bg-emerald-550 flex items-center justify-center gap-1.5 text-xs py-2"
                     >
                       <CheckCircle2 size={14} />
-                      {completeMutation.isPending ? '正在完成...' : '确认完成'}
+                      {completeMutation.isPending ? t('views.change.completing') : t('views.change.confirmComplete')}
                     </Button>
                   </Can>
                 )}
@@ -341,7 +341,7 @@ export const ProjectChangeDetail = () => {
                       onClick={() => {
                         setConfirmState({
                           open: true,
-                          message: '确定要将此被驳回的变更退回草稿状态吗？退回后可修改后重新提交。',
+                          message: t('views.change.reopenConfirm'),
                           action: () => { reopenMutation.mutate() },
                         })
                       }}
@@ -349,7 +349,7 @@ export const ProjectChangeDetail = () => {
                       className="w-full bg-transparent border-amber-500/20 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 text-xs py-2"
                     >
                   <RotateCcw size={14} />
-                      {reopenMutation.isPending ? '正在退回...' : '退回草稿'}
+                      {reopenMutation.isPending ? t('views.change.reopening') : t('views.change.backToDraft')}
                     </Button>
                   </Can>
                 )}
@@ -358,7 +358,7 @@ export const ProjectChangeDetail = () => {
                 {!['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'APPROVED', 'IMPLEMENTING', 'REJECTED'].includes(change.status) && (
                   <div className="text-xs text-zinc-550 text-center py-3 flex items-center justify-center gap-1">
                     <XSquare size={13} />
-                    此状态下不可进行实施操作
+                    {t('views.change.noOpsAvailable')}
                   </div>
                 )}
               </div>

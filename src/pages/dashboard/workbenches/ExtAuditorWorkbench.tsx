@@ -15,8 +15,7 @@ import { toast } from 'sonner'
 import dayjs from 'dayjs'
 
 export const ExtAuditorWorkbench = () => {
-  const { i18n } = useTranslation()
-  const locale = i18n.language
+  const { t } = useTranslation()
 
   const [loading, setLoading] = useState(true)
   const [data, setData] = useState<AuditorTimeline | null>(null)
@@ -27,11 +26,7 @@ export const ExtAuditorWorkbench = () => {
       const res = await getAuditorTimeline()
       setData(res)
     } catch {
-      toast.error(
-        locale === 'zh-CN'
-          ? '获取合规审计大盘数据失败'
-          : 'Failed to fetch compliance audit dashboard data'
-      )
+      toast.error(t('views.dashboard.extAuditorWorkbench.fetchFailed'))
     } finally {
       setLoading(false)
     }
@@ -68,20 +63,16 @@ export const ExtAuditorWorkbench = () => {
 
   const getComplianceLabel = (compliance: string) => {
     if (compliance === 'pass') {
-      return locale === 'zh-CN' ? '合规' : 'COMPLIANT'
+      return t('views.dashboard.extAuditorWorkbench.compliant')
     }
     if (compliance === 'warning') {
-      return locale === 'zh-CN' ? '合规警告' : 'WARNING'
+      return t('views.dashboard.extAuditorWorkbench.warning')
     }
-    return locale === 'zh-CN' ? '不合规' : 'NON-COMPLIANT'
+    return t('views.dashboard.extAuditorWorkbench.nonCompliant')
   }
 
   const handlePrintReport = () => {
-    toast.info(
-      locale === 'zh-CN'
-        ? '正在为当前配置生成 SHA-256 存证哈希签名，拉起浏览器打印预览...'
-        : 'Generating SHA-256 evidence signature, launching browser print preview...'
-    )
+    toast.info(t('views.dashboard.extAuditorWorkbench.printToast'))
     setTimeout(() => {
       window.print()
     }, 500)
@@ -93,10 +84,10 @@ export const ExtAuditorWorkbench = () => {
       <header className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-zinc-800/80 pb-4 gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-[10px] font-mono text-indigo-400 tracking-wider">
-            EXTERNAL_AUDITOR_REGULATORY // {locale === 'zh-CN' ? '外部合规审计控制台' : 'COMPLIANCE AUDIT PANEL'}
+            EXTERNAL_AUDITOR_REGULATORY // {t('views.dashboard.extAuditorWorkbench.badge')}
           </span>
           <h1 className="text-2xl font-semibold font-serif tracking-tight text-zinc-100 mt-2">
-            {locale === 'zh-CN' ? '合规审计与变更监管看板' : 'Regulatory Audit & Change Monitor'}
+            {t('views.dashboard.extAuditorWorkbench.title')}
           </h1>
         </div>
         <div className="flex items-center gap-2">
@@ -119,7 +110,7 @@ export const ExtAuditorWorkbench = () => {
         <div className="flex flex-col items-center justify-center min-h-[40vh] gap-3">
           <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
           <span className="text-xs font-mono text-indigo-500">
-            {locale === 'zh-CN' ? '正在加载监管数据审计链...' : 'Loading regulatory audit trail...'}
+            {t('views.dashboard.extAuditorWorkbench.loading')}
           </span>
         </div>
       ) : data ? (
@@ -136,7 +127,7 @@ export const ExtAuditorWorkbench = () => {
                     SENSITIVE_PERM_LOGS
                   </span>
                   <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
-                    {locale === 'zh-CN' ? '敏感权限与配置变更历史' : 'Sensitive Permissions & Config Change History'}
+                    {t('views.dashboard.extAuditorWorkbench.sensitivePermHistory')}
                   </h2>
                 </div>
                 <History className="text-zinc-400" size={18} />
@@ -144,9 +135,7 @@ export const ExtAuditorWorkbench = () => {
 
               <div className="space-y-4">
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  {locale === 'zh-CN'
-                    ? '系统实时捕获的所有越权或特权配置变更均在此列出。所有记录只读且已在区块链存证，不可修改或删除。'
-                    : 'All unauthorized or privileged config changes captured in real-time are listed here. All logs are read-only, blockchain-anchored, and immutable.'}
+                  {t('views.dashboard.extAuditorWorkbench.sensitivePermDesc')}
                 </p>
 
                 <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
@@ -158,14 +147,14 @@ export const ExtAuditorWorkbench = () => {
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 text-xs">
                           <span className="font-bold text-zinc-200">
-                            {locale === 'zh-CN' ? '操作人' : 'Actor'}: {change.actor}
+                            {t('views.dashboard.extAuditorWorkbench.actor')}: {change.actor}
                           </span>
                           <span className="font-mono text-indigo-400 font-semibold px-1.5 py-0.5 rounded bg-indigo-500/5 border border-indigo-500/10">
                             {change.action}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-400">
-                          <span>{locale === 'zh-CN' ? '风险系数' : 'Risk Score'}:</span>
+                          <span>{t('views.dashboard.extAuditorWorkbench.riskScore')}:</span>
                           <span className={`px-2 py-0.5 rounded font-bold text-[11px] ${getRiskColorClass(change.riskScore)}`}>
                             {change.riskScore}
                           </span>
@@ -182,8 +171,8 @@ export const ExtAuditorWorkbench = () => {
                       </div>
 
                       <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                        <span>{locale === 'zh-CN' ? '时间戳' : 'Timestamp'}: {formatDate(change.timestamp)}</span>
-                        <span>{locale === 'zh-CN' ? '关联项目' : 'Project ID'}: #{change.projectId}</span>
+                        <span>{t('views.dashboard.extAuditorWorkbench.timestamp')}: {formatDate(change.timestamp)}</span>
+                        <span>{t('views.dashboard.extAuditorWorkbench.relatedProject')}: #{change.projectId}</span>
                       </div>
                     </div>
                   ))}
@@ -205,7 +194,7 @@ export const ExtAuditorWorkbench = () => {
                     COMPLIANCE_ALERTS
                   </span>
                   <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
-                    {locale === 'zh-CN' ? '高危合规性警报' : 'Compliance Violations'}
+                    {t('views.dashboard.extAuditorWorkbench.complianceAlerts')}
                   </h2>
                 </div>
                 <ShieldAlert className="text-zinc-400" size={18} />
@@ -214,7 +203,7 @@ export const ExtAuditorWorkbench = () => {
               <div className="space-y-3">
                 {data.flaggedItems.length === 0 ? (
                   <div className="text-center py-6 text-xs font-mono text-zinc-400">
-                    No critical non-compliance flags.
+                    {t('views.dashboard.extAuditorWorkbench.noFlags')}
                   </div>
                 ) : (
                   data.flaggedItems.map((flag) => (
@@ -232,11 +221,11 @@ export const ExtAuditorWorkbench = () => {
                         {flag.reason}
                       </div>
                       <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400 pt-1 border-t border-zinc-900">
-                        <span>{locale === 'zh-CN' ? '处理状态' : 'Follow-up Status'}:</span>
+                        <span>{t('views.dashboard.extAuditorWorkbench.followUpStatus')}:</span>
                         <span className={`font-bold ${flag.followUpRequired ? 'text-red-400' : 'text-emerald-400'}`}>
                           {flag.followUpRequired
-                            ? (locale === 'zh-CN' ? '待整改' : 'PENDING ACTION')
-                            : (locale === 'zh-CN' ? '已归档' : 'ARCHIVED')}
+                            ? t('views.dashboard.extAuditorWorkbench.pendingAction')
+                            : t('views.dashboard.extAuditorWorkbench.archived')}
                         </span>
                       </div>
                     </div>
@@ -256,7 +245,7 @@ export const ExtAuditorWorkbench = () => {
                     POLICY_COMPLIANCE_MATRIX
                   </span>
                   <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
-                    {locale === 'zh-CN' ? '企业合规政策矩阵' : 'Corporate Policy Matrix'}
+                    {t('views.dashboard.extAuditorWorkbench.policyMatrix')}
                   </h2>
                 </div>
                 <Scale className="text-zinc-400" size={18} />
@@ -288,7 +277,7 @@ export const ExtAuditorWorkbench = () => {
                     LOGS_EXPORT_ONLY
                   </span>
                   <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
-                    {locale === 'zh-CN' ? '监管审计工具箱' : 'Regulatory Toolbox'}
+                    {t('views.dashboard.extAuditorWorkbench.toolbox')}
                   </h2>
                 </div>
                 <Lock className="text-zinc-400" size={18} />
@@ -296,9 +285,7 @@ export const ExtAuditorWorkbench = () => {
 
               <div className="space-y-4">
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  {locale === 'zh-CN'
-                    ? '导出此大盘的所有快照和合规性验证证据。此处不提供任何修改或删除的操作。'
-                    : 'Export compliance reports and validation evidence of this console. No write or modify operations are allowed here.'}
+                  {t('views.dashboard.extAuditorWorkbench.toolboxDesc')}
                 </p>
 
                 <button
@@ -307,7 +294,7 @@ export const ExtAuditorWorkbench = () => {
                 >
                   <Printer size={14} />
                   <span>
-                    {locale === 'zh-CN' ? '打印当前合规报告 (PDF)' : 'Print Compliance Report (PDF)'}
+                    {t('views.dashboard.extAuditorWorkbench.printReport')}
                   </span>
                 </button>
               </div>
@@ -316,7 +303,9 @@ export const ExtAuditorWorkbench = () => {
         </div>
       ) : (
         <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="text-zinc-400 font-mono text-xs">No audit compliance data available...</div>
+          <div className="text-zinc-400 font-mono text-xs">
+            {t('views.dashboard.extAuditorWorkbench.noData')}
+          </div>
         </div>
       )}
     </div>

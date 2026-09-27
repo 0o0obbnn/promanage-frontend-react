@@ -23,8 +23,7 @@ import { AIDraftOverlay } from '../components/AIDraftOverlay/AIDraftOverlay'
 import { AIDraftButton } from '../components/AIDraftOverlay/AIDraftButton'
 
 export const DevWorkbench = () => {
-  const { i18n } = useTranslation()
-  const locale = i18n.language
+  const { t } = useTranslation()
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
   const agentStore = useCopilotStore()
@@ -43,7 +42,7 @@ export const DevWorkbench = () => {
       const res = await getDevTaskFlow()
       setDevData(res)
     } catch {
-      toast.error(locale === 'zh-CN' ? '获取开发任务流数据失败' : 'Failed to fetch dev data')
+      toast.error(t('views.dashboard.devWorkbench.fetchFailed'))
     } finally {
       setLoading(false)
     }
@@ -82,11 +81,7 @@ export const DevWorkbench = () => {
       return
     }
     try {
-      toast.info(
-        locale === 'zh-CN'
-          ? `Demo 模式：正在唤醒自愈 Agent 排查 #${bug.id}`
-          : `Demo: Waking up self-healing Agent for #${bug.id}`
-      )
+      toast.info(t('views.dashboard.devWorkbench.demoHeal', { id: bug.id }))
       await agentStore.runSelfHeal(String(bug.id), bug.title)
     } catch (error) {
       showAgentDemoWarning(error)
@@ -135,10 +130,10 @@ export const DevWorkbench = () => {
       <header className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-zinc-800/80 pb-4 gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/20 text-[10px] font-mono text-cyan-400 tracking-wider">
-            DEV_TACTICAL_MODE // {locale === 'zh-CN' ? '战术协同控制台' : 'TACTICAL SYNC CONSOLE'}
+            DEV_TACTICAL_MODE // {t('views.dashboard.devWorkbench.badge')}
           </span>
           <h1 className="text-2xl font-semibold font-mono tracking-tight text-zinc-100 mt-2">
-            OPERATOR WORKBENCH · {locale === 'zh-CN' ? '开发大盘' : 'DEV DASHBOARD'}
+            OPERATOR WORKBENCH · {t('views.dashboard.devWorkbench.title')}
           </h1>
         </div>
         {!loading && devData && (
@@ -164,7 +159,7 @@ export const DevWorkbench = () => {
         <div className="flex flex-col items-center justify-center min-h-[40vh] gap-3">
           <Loader2 className="w-8 h-8 text-cyan-500 animate-spin" />
           <span className="text-xs font-mono text-cyan-500">
-            {locale === 'zh-CN' ? '正在挂载赛博战术节点，进行网络寻址...' : 'Mounting tactical nodes, resolving routing...'}
+            {t('views.dashboard.devWorkbench.loading')}
           </span>
         </div>
       ) : devData ? (
@@ -195,7 +190,7 @@ export const DevWorkbench = () => {
                   <button
                     type="button"
                     className="p-1 rounded bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    aria-label="上移卡片"
+                    aria-label={t('views.dashboard.devWorkbench.moveUpCard')}
                     disabled={cardIndex === 0}
                     onClick={() => moveCard(card.id, -1)}
                   >
@@ -204,7 +199,7 @@ export const DevWorkbench = () => {
                   <button
                     type="button"
                     className="p-1 rounded bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    aria-label="下移卡片"
+                    aria-label={t('views.dashboard.devWorkbench.moveDownCard')}
                     disabled={cardIndex === orderedCards.length - 1}
                     onClick={() => moveCard(card.id, 1)}
                   >
@@ -214,7 +209,7 @@ export const DevWorkbench = () => {
 
                 {card.id === 'dev-tasks' && (
                   <MetricValue
-                    label={locale === 'zh-CN' ? '待办任务' : 'Pending Tasks'}
+                    label={t('views.dashboard.devWorkbench.pendingTasks')}
                     value={`${devData.myTasks.length} UNITS`}
                     trend={{ value: `${devData.myTasks.filter(t => t.priority === 'HIGH').length} High`, direction: 'neutral' }}
                     icon={<Code className="text-cyan-400" size={14} />}
@@ -223,7 +218,7 @@ export const DevWorkbench = () => {
 
                 {card.id === 'dev-bugs' && (
                   <MetricValue
-                    label={locale === 'zh-CN' ? '活跃缺陷' : 'Active Bugs'}
+                    label={t('views.dashboard.devWorkbench.activeBugs')}
                     value={`${devData.bugList.length} ISSUES`}
                     trend={{ value: 'Self-Heal Active', direction: 'up' }}
                     icon={<Bug className="text-rose-400" size={14} />}
@@ -232,7 +227,7 @@ export const DevWorkbench = () => {
 
                 {card.id === 'dev-prs' && (
                   <MetricValue
-                    label={locale === 'zh-CN' ? 'PR评审' : 'Pull Requests'}
+                    label={t('views.dashboard.devWorkbench.pullRequests')}
                     value={`${devData.prQueue.length} ACTIVE`}
                     trend={{ value: 'CI Passing', direction: 'up' }}
                     icon={<GitPullRequest className="text-emerald-400" size={14} />}
@@ -246,7 +241,7 @@ export const DevWorkbench = () => {
                       {/* Critical Defects */}
                       <div className="space-y-3">
                         <div className="text-[10px] font-mono text-zinc-400 border-b border-zinc-800/60 pb-1.5 uppercase tracking-wider">
-                          // CRITICAL DEFECT QUEUE · {locale === 'zh-CN' ? '严重缺陷队列' : 'CRITICAL DEFECTS'}
+                          // CRITICAL DEFECT QUEUE · {t('views.dashboard.devWorkbench.criticalDefects')}
                         </div>
                         <div className="space-y-2.5">
                           {devData.bugList.map((bug) => {
@@ -269,7 +264,7 @@ export const DevWorkbench = () => {
                                   ) : (
                                     <Bolt size={12} />
                                   )}
-                                  <span>AUTO HEAL · {locale === 'zh-CN' ? '智能自愈' : 'AUTO HEAL'}</span>
+                                  <span>AUTO HEAL · {t('views.dashboard.devWorkbench.autoHeal')}</span>
                                 </button>
                                 )}
                               </div>
@@ -281,7 +276,7 @@ export const DevWorkbench = () => {
                       {/* My Tasks */}
                       <div className="space-y-3">
                         <div className="text-[10px] font-mono text-zinc-400 border-b border-zinc-800/60 pb-1.5 uppercase tracking-wider">
-                          // MY TASKS · {locale === 'zh-CN' ? '我的工单列表' : 'MY TASKS'}
+                          // MY TASKS · {t('views.dashboard.devWorkbench.myTasks')}
                         </div>
                         <div className="space-y-2">
                           {devData.myTasks.map((task) => (
@@ -299,7 +294,7 @@ export const DevWorkbench = () => {
                     <div className="lg:col-span-5 space-y-6">
                       <div className="space-y-3">
                         <div className="text-[10px] font-mono text-zinc-400 border-b border-zinc-800/60 pb-1.5 uppercase tracking-wider">
-                          // CI_CD PIPELINE · {locale === 'zh-CN' ? '编译与测试流水线' : 'BUILD PIPELINE'}
+                          // CI_CD PIPELINE · {t('views.dashboard.devWorkbench.buildPipeline')}
                         </div>
                         <div className="space-y-2.5">
                           {devData.buildPipeline.map((stage) => (
@@ -342,7 +337,7 @@ export const DevWorkbench = () => {
         </div>
       ) : (
         <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="text-zinc-400 font-mono text-xs">No dashboard data available...</div>
+          <div className="text-zinc-400 font-mono text-xs">{t('views.dashboard.devWorkbench.noData')}</div>
         </div>
       )}
       {aiDraftEnabled && (

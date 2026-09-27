@@ -11,41 +11,46 @@ import type { AuditLogItem } from '@/api/modules/system'
 import { usePagination } from '@/lib/pagination'
 import { Pagination } from '@/components/common/Pagination'
 import { Input } from '@/components/ui/input'
+import { useTranslation } from 'react-i18next'
 
 
-// 操作类型英文码 → 中文映射（未知码原样回退）
-const ACTION_LABELS: Record<string, string> = {
-  CREATE: '创建',
-  UPDATE: '更新',
-  DELETE: '删除',
-  LOGIN: '登录',
-  LOGOUT: '登出',
-  READ: '查看',
-  EXPORT: '导出',
-  IMPORT: '导入',
-  APPROVE: '审批',
-  REJECT: '驳回',
-  SUBMIT: '提交',
-  ASSIGN: '分配',
-  TRANSFER: '转派',
-  CLOSE: '关闭',
-  REOPEN: '重新打开',
+// 操作类型英文码 → i18n key 后缀映射（未知码原样回退）
+const ACTION_KEYS: Record<string, string> = {
+  CREATE: 'actionCreate',
+  UPDATE: 'actionUpdate',
+  DELETE: 'actionDelete',
+  LOGIN: 'actionLogin',
+  LOGOUT: 'actionLogout',
+  READ: 'actionRead',
+  EXPORT: 'actionExport',
+  IMPORT: 'actionImport',
+  APPROVE: 'actionApprove',
+  REJECT: 'actionReject',
+  SUBMIT: 'actionSubmit',
+  ASSIGN: 'actionAssign',
+  TRANSFER: 'actionTransfer',
+  CLOSE: 'actionClose',
+  REOPEN: 'actionReopen',
 }
-
-const actionLabel = (action?: string) =>
-  action && ACTION_LABELS[action] ? ACTION_LABELS[action] : (action ?? '-')
 
 
 // 审计详情抽屉
 function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose: () => void }) {
+  const { t } = useTranslation()
   if (!log) return null
+
+  const actionLabel = (action?: string) => {
+    if (!action) return '-'
+    const key = ACTION_KEYS[action]
+    return key ? t(`views.admin.auditLogs.${key}`) : action
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className="relative w-full max-w-md bg-zinc-950 border-l border-zinc-800 overflow-y-auto">
         <div className="sticky top-0 bg-zinc-950 border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-zinc-100">审计详情</h3>
+          <h3 className="text-sm font-semibold text-zinc-100">{t('views.admin.auditLogs.drawerTitle')}</h3>
           <button onClick={onClose} className="w-7 h-7 rounded hover:bg-zinc-800 text-zinc-400 inline-flex items-center justify-center">
             <X size={16} />
           </button>
@@ -55,29 +60,29 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
           <div className="space-y-2">
             <h4 className="text-xs font-medium text-zinc-400 flex items-center gap-2">
               <Activity size={12} />
-              操作摘要
+              {t('views.admin.auditLogs.summaryTitle')}
             </h4>
             <div className="bg-zinc-900/40 border border-zinc-800 rounded-lg p-3 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-zinc-400">时间</span>
+                <span className="text-zinc-400">{t('views.admin.auditLogs.summaryTime')}</span>
                 <span className="text-zinc-200 font-mono">{log.createdAt ?? '-'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-400">操作人</span>
+                <span className="text-zinc-400">{t('views.admin.auditLogs.summaryActor')}</span>
                 <span className="text-zinc-200">{log.actorName ?? '-'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-400">操作</span>
+                <span className="text-zinc-400">{t('views.admin.auditLogs.summaryAction')}</span>
                 <span className="text-zinc-200 font-mono">{actionLabel(log.action)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-400">资源</span>
+                <span className="text-zinc-400">{t('views.admin.auditLogs.summaryResource')}</span>
                 <span className="text-zinc-200 font-mono">{log.resourceType}:{log.resourceId}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-400">结果</span>
+                <span className="text-zinc-400">{t('views.admin.auditLogs.summaryResult')}</span>
                 <span className={log.result === 'FAILED' ? 'text-rose-400' : 'text-emerald-400'}>
-                  {log.result === 'FAILED' ? '失败' : '成功'}
+                  {log.result === 'FAILED' ? t('views.admin.auditLogs.resultFailed') : t('views.admin.auditLogs.resultSuccess')}
                 </span>
               </div>
             </div>
@@ -88,15 +93,15 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
             <div className="space-y-2">
               <h4 className="text-xs font-medium text-zinc-400 flex items-center gap-2">
                 <Database size={12} />
-                变更对比
+                {t('views.admin.auditLogs.diffTitle')}
               </h4>
               <div className="bg-zinc-900/40 border border-zinc-800 rounded-lg overflow-hidden">
                 <table className="w-full text-xs">
                   <thead className="bg-zinc-900/60 text-zinc-400">
                     <tr>
-                      <th className="text-left py-2 px-3 font-medium">字段</th>
-                      <th className="text-left py-2 px-3 font-medium">旧值</th>
-                      <th className="text-left py-2 px-3 font-medium">新值</th>
+                      <th className="text-left py-2 px-3 font-medium">{t('views.admin.auditLogs.diffField')}</th>
+                      <th className="text-left py-2 px-3 font-medium">{t('views.admin.auditLogs.diffOld')}</th>
+                      <th className="text-left py-2 px-3 font-medium">{t('views.admin.auditLogs.diffNew')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -117,7 +122,7 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
           <div className="space-y-2">
             <h4 className="text-xs font-medium text-zinc-400 flex items-center gap-2">
               <Clock size={12} />
-              请求信息
+              {t('views.admin.auditLogs.requestInfoTitle')}
             </h4>
             <div className="bg-zinc-900/40 border border-zinc-800 rounded-lg p-3 space-y-2 text-xs">
               <div className="flex justify-between">
@@ -139,12 +144,12 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
           <div className="space-y-2">
             <h4 className="text-xs font-medium text-zinc-400 flex items-center gap-2">
               <User size={12} />
-              关联对象
+              {t('views.admin.auditLogs.relatedObjectTitle')}
             </h4>
             <div className="flex gap-2 flex-wrap">
               {log.resourceType && log.resourceId && (
                 <button className="px-2 py-1 rounded text-xs bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition-colors">
-                  查看{log.resourceType} {log.resourceId}
+                  {t('views.admin.auditLogs.viewResource', { type: log.resourceType, id: log.resourceId })}
                 </button>
               )}
             </div>
@@ -156,12 +161,19 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
 }
 
 export function AdminAuditLogs() {
+  const { t } = useTranslation()
   const { page, pageSize, setPage } = usePagination(20)
   const [actorName, setActorName] = useState('')
   const [action, setAction] = useState('')
   const [resourceType, setResourceType] = useState('')
   const [timeRange, setTimeRange] = useState<string>('')
   const [selectedLog, setSelectedLog] = useState<AuditLogItem | null>(null)
+
+  const actionLabel = (action?: string) => {
+    if (!action) return '-'
+    const key = ACTION_KEYS[action]
+    return key ? t(`views.admin.auditLogs.${key}`) : action
+  }
 
   // 计算时间范围
   const getTimeRange = () => {
@@ -204,8 +216,8 @@ export function AdminAuditLogs() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold text-zinc-100">审计日志</h1>
-        <p className="text-xs text-zinc-400 mt-0.5">查询系统操作审计记录（只读）</p>
+        <h1 className="text-lg font-semibold text-zinc-100">{t('views.admin.auditLogs.title')}</h1>
+        <p className="text-xs text-zinc-400 mt-0.5">{t('views.admin.auditLogs.subtitle')}</p>
       </div>
 
       {/* 筛选面板 */}
@@ -216,14 +228,14 @@ export function AdminAuditLogs() {
             <Input
               value={actorName}
               onChange={(e) => { setActorName(e.target.value); setPage(1) }}
-              placeholder="操作人"
+              placeholder={t('views.admin.auditLogs.placeholderActor')}
               className="pl-8 h-8 w-40 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
           <Input
             value={action}
             onChange={(e) => { setAction(e.target.value); setPage(1) }}
-            placeholder="操作类型"
+            placeholder={t('views.admin.auditLogs.placeholderAction')}
             className="h-8 w-40 bg-zinc-900 border-zinc-800 text-xs"
           />
           <select
@@ -231,20 +243,20 @@ export function AdminAuditLogs() {
             onChange={(e) => { setResourceType(e.target.value); setPage(1) }}
             className="h-8 px-2 bg-zinc-900 border border-zinc-800 rounded text-xs text-zinc-300"
           >
-            <option value="">全部资源</option>
-            <option value="USER">用户</option>
-            <option value="ROLE">角色</option>
-            <option value="PROJECT">项目</option>
-            <option value="DOCUMENT">文档</option>
-            <option value="CHANGE">变更</option>
-            <option value="TASK">任务</option>
+            <option value="">{t('views.admin.auditLogs.allResources')}</option>
+            <option value="USER">{t('views.admin.auditLogs.resourceUser')}</option>
+            <option value="ROLE">{t('views.admin.auditLogs.resourceRole')}</option>
+            <option value="PROJECT">{t('views.admin.auditLogs.resourceProject')}</option>
+            <option value="DOCUMENT">{t('views.admin.auditLogs.resourceDocument')}</option>
+            <option value="CHANGE">{t('views.admin.auditLogs.resourceChange')}</option>
+            <option value="TASK">{t('views.admin.auditLogs.resourceTask')}</option>
           </select>
           <div className="flex gap-1">
             {[
-              { value: '', label: '全部' },
-              { value: 'today', label: '今日' },
-              { value: '7d', label: '7日' },
-              { value: '30d', label: '30日' },
+              { value: '', label: t('views.admin.auditLogs.timeAll') },
+              { value: 'today', label: t('views.admin.auditLogs.timeToday') },
+              { value: '7d', label: t('views.admin.auditLogs.time7d') },
+              { value: '30d', label: t('views.admin.auditLogs.time30d') },
             ].map(option => (
               <button
                 key={option.value}
@@ -265,7 +277,7 @@ export function AdminAuditLogs() {
             onClick={() => { setActorName(''); setAction(''); setResourceType(''); setTimeRange(''); setPage(1) }}
             className="text-xs text-zinc-400 hover:text-zinc-300 transition-colors"
           >
-            清空筛选
+            {t('views.admin.auditLogs.clearFilters')}
           </button>
         )}
       </div>
@@ -274,20 +286,20 @@ export function AdminAuditLogs() {
         <table className="w-full text-xs">
           <thead className="bg-zinc-900/60 text-zinc-400 font-mono">
             <tr>
-              <th className="text-left py-3 px-4 font-medium">时间</th>
-              <th className="text-left py-3 px-4 font-medium">操作人</th>
-              <th className="text-left py-3 px-4 font-medium">操作</th>
-              <th className="text-left py-3 px-4 font-medium">资源</th>
-              <th className="text-left py-3 px-4 font-medium">结果</th>
-              <th className="text-left py-3 px-4 font-medium">IP</th>
-              <th className="text-right py-3 px-4 font-medium">详情</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.auditLogs.colTime')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.auditLogs.colActor')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.auditLogs.colAction')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.auditLogs.colResource')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.auditLogs.colResult')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.auditLogs.colIp')}</th>
+              <th className="text-right py-3 px-4 font-medium">{t('views.admin.auditLogs.colDetail')}</th>
             </tr>
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={7} className="text-center py-10 text-zinc-400">加载中...</td></tr>
+              <tr><td colSpan={7} className="text-center py-10 text-zinc-400">{t('views.admin.auditLogs.loading')}</td></tr>
             ) : list.length === 0 ? (
-              <tr><td colSpan={7} className="text-center py-10 text-zinc-400">暂无审计记录</td></tr>
+              <tr><td colSpan={7} className="text-center py-10 text-zinc-400">{t('views.admin.auditLogs.empty')}</td></tr>
             ) : (
               list.map((log: AuditLogItem) => (
                 <tr
@@ -303,7 +315,7 @@ export function AdminAuditLogs() {
                   <td className="py-2.5 px-4 text-zinc-400 font-mono">{log.resourceType}:{log.resourceId}</td>
                   <td className="py-2.5 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${log.result === 'FAILED' ? 'bg-rose-500/10 text-rose-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
-                      {log.result === 'FAILED' ? '失败' : '成功'}
+                      {log.result === 'FAILED' ? t('views.admin.auditLogs.resultFailed') : t('views.admin.auditLogs.resultSuccess')}
                     </span>
                   </td>
                   <td className="py-2.5 px-4 text-zinc-400 font-mono">{log.ipAddress ?? '-'}</td>

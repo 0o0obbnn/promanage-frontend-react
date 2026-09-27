@@ -1,21 +1,10 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ChangeStatus } from '@/types/change'
 
 interface ChangeStatusBadgeProps {
   status: ChangeStatus
   className?: string
-}
-
-const STATUS_LABEL: Record<ChangeStatus, string> = {
-  DRAFT: '草稿',
-  SUBMITTED: '已提交',
-  UNDER_REVIEW: '评审中',
-  APPROVED: '已批准',
-  IMPLEMENTING: '实施中',
-  IMPLEMENTED: '已实施',
-  REJECTED: '已驳回',
-  CLOSED: '已关闭',
-  CANCELLED: '已取消',
 }
 
 const STATUS_COLOR: Record<ChangeStatus, string> = {
@@ -30,14 +19,27 @@ const STATUS_COLOR: Record<ChangeStatus, string> = {
   CANCELLED: 'bg-zinc-800/40 border-zinc-850 text-zinc-400',
 }
 
+const STATUS_LABEL_KEY: Record<ChangeStatus, string> = {
+  DRAFT: 'views.change.statusDraft',
+  SUBMITTED: 'views.change.statusSubmitted',
+  UNDER_REVIEW: 'views.change.statusUnderReview',
+  APPROVED: 'views.change.statusApproved',
+  IMPLEMENTING: 'views.change.statusImplementing',
+  IMPLEMENTED: 'views.change.statusImplemented',
+  REJECTED: 'views.change.statusRejected',
+  CLOSED: 'views.change.statusClosed',
+  CANCELLED: 'views.change.statusCancelled',
+}
+
 export const ChangeStatusBadge: React.FC<ChangeStatusBadgeProps> = ({ status, className = '' }) => {
-  const label = STATUS_LABEL[status] || status
+  const { t } = useTranslation()
+  const label = STATUS_LABEL_KEY[status] ? t(STATUS_LABEL_KEY[status]) : status
   const colorClass = STATUS_COLOR[status] || 'bg-zinc-800 border-zinc-700 text-zinc-300'
-  
+
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${colorClass} ${className}`}
-      aria-label={`状态: ${label}`}
+      aria-label={`${t('views.change.statusPrefix')}: ${label}`}
     >
       {label}
     </span>

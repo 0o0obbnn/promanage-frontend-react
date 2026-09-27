@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import axios from 'axios'
 import MDEditor from '@uiw/react-md-editor'
 import { Loader2, AlertCircle } from 'lucide-react'
-import { getToken } from '@/utils/auth'
+import { useTranslation } from 'react-i18next'
+import { fetchBlob } from '@/api/request'
 
 interface MarkdownFilePreviewProps {
   url: string
@@ -10,6 +10,7 @@ interface MarkdownFilePreviewProps {
 }
 
 export const MarkdownFilePreview: React.FC<MarkdownFilePreviewProps> = ({ url, onTextSelect }) => {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [content, setContent] = useState<string>('')
@@ -21,17 +22,12 @@ export const MarkdownFilePreview: React.FC<MarkdownFilePreviewProps> = ({ url, o
       setLoading(true)
       setError(null)
       try {
-        const token = getToken()
-        const response = await axios.get(url, {
-          responseType: 'text',
-          headers: {
-            'Authorization': token ? `Bearer ${token}` : ''
-          }
-        })
-        setContent(response.data)
+        const blob = await fetchBlob(url)
+        const text = await blob.text()
+        setContent(text)
       } catch (err: unknown) {
         console.error('Failed to load markdown file:', err)
-        setError('无法加载或解析该 Markdown 文件。请确认文件完好或直接下载查看。')
+        setError(t('views.document.preview.mdParseError'))
       } finally {
         setLoading(false)
       }
@@ -55,7 +51,7 @@ export const MarkdownFilePreview: React.FC<MarkdownFilePreviewProps> = ({ url, o
     return (
       <div className="flex flex-col items-center justify-center bg-zinc-950/20 border border-zinc-800 rounded-lg p-12 py-20">
         <Loader2 className="h-8 w-8 animate-spin text-indigo-500 mb-2" />
-        <p className="text-xs text-zinc-400">正在加载 Markdown，请稍候…</p>
+        <p className="text-xs text-zinc-400">{t('views.document.preview.mdLoading')}</p>
       </div>
     )
   }
@@ -76,7 +72,7 @@ export const MarkdownFilePreview: React.FC<MarkdownFilePreviewProps> = ({ url, o
       onMouseUp={handleMouseUp}
     >
       <MDEditor.Markdown
-        source={content || '*无内容描述*'}
+        source={content || t('views.document.common.noContent')}
         style={{ background: 'transparent', color: '#e4e4e7' }}
       />
     </div>

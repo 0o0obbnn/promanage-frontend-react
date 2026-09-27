@@ -3,6 +3,7 @@
  * 接真实 /api/v1/users CRUD + 角色分配 + 详情页，按 user: 权限码渲染写操作。
  */
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { UserPlus, Trash2, KeyRound, Search, Edit, ShieldCheck } from 'lucide-react'
 import * as userApi from '@/api/modules/user'
@@ -71,20 +72,20 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>编辑用户 — {user?.username}</DialogTitle>
-          <DialogDescription>修改用户基本信息</DialogDescription>
+          <DialogTitle>{t('views.admin.users.editTitle', { name: user?.username })}</DialogTitle>
+          <DialogDescription>{t('views.admin.users.editDesc')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label className="text-xs text-zinc-400">用户名</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.users.labelUsername')}</Label>
             <Input value={user?.username ?? ''} disabled className="h-8 bg-zinc-800 border-zinc-700 text-xs opacity-50" />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">邮箱</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.users.labelEmail')}</Label>
             <Input value={user?.email ?? ''} disabled className="h-8 bg-zinc-800 border-zinc-700 text-xs opacity-50" />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">姓名 *</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.users.labelName')} *</Label>
             <Input
               value={form.realName}
               onChange={(e) => setForm(prev => ({ ...prev, realName: e.target.value }))}
@@ -92,7 +93,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">手机</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.users.labelPhone')}</Label>
             <Input
               value={form.phone}
               onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
@@ -100,7 +101,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">部门</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.users.labelDepartment')}</Label>
             <Input
               value={form.department}
               onChange={(e) => setForm(prev => ({ ...prev, department: e.target.value }))}
@@ -108,7 +109,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">职位</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.users.labelPosition')}</Label>
             <Input
               value={form.position}
               onChange={(e) => setForm(prev => ({ ...prev, position: e.target.value }))}
@@ -116,7 +117,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">状态</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.users.labelStatus')}</Label>
             <div className="flex gap-2 mt-1">
               {(['NORMAL', 'DISABLED'] as const).map((status: string) => (
                 <button
@@ -128,16 +129,16 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
                       : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
                   }`}
                 >
-                  {status === 'NORMAL' ? '正常' : '已禁用'}
+                  {status === 'NORMAL' ? t('views.admin.users.statusNormal') : t('views.admin.users.statusDisabled')}
                 </button>
               ))}
             </div>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="h-8 text-xs">取消</Button>
+          <Button variant="outline" onClick={onClose} className="h-8 text-xs">{t('views.admin.users.cancel')}</Button>
           <Button onClick={handleSubmit} disabled={updateMutation.isPending} className="bg-indigo-600 hover:bg-indigo-500 text-white h-8 text-xs">
-            {updateMutation.isPending ? '保存中...' : '保存'}
+            {updateMutation.isPending ? t('views.admin.users.saving') : t('views.admin.users.save')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -188,8 +189,8 @@ function AssignRolesDialog({ user, open, onClose }: { user: User | null; open: b
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>分配角色 — {user?.username}</DialogTitle>
-          <DialogDescription>选择用户的角色</DialogDescription>
+          <DialogTitle>{t('views.admin.users.assignRolesTitle', { name: user?.username })}</DialogTitle>
+          <DialogDescription>{t('views.admin.users.assignRolesDesc')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
           {(roles ?? []).map((role: { id: number; roleName: string; roleCode: string }) => (
@@ -213,9 +214,9 @@ function AssignRolesDialog({ user, open, onClose }: { user: User | null; open: b
           ))}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="h-8 text-xs">取消</Button>
+          <Button variant="outline" onClick={onClose} className="h-8 text-xs">{t('views.admin.users.cancel')}</Button>
           <Button onClick={() => assignMutation.mutate()} disabled={assignMutation.isPending} className="bg-indigo-600 hover:bg-indigo-500 text-white h-8 text-xs">
-            {assignMutation.isPending ? '保存中...' : '保存'}
+            {assignMutation.isPending ? t('views.admin.users.saving') : t('views.admin.users.save')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -262,8 +263,8 @@ export function AdminUsers() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-lg font-semibold text-zinc-100">用户管理</h1>
-          <p className="text-xs text-zinc-400 mt-0.5">管理系统用户账号、状态与密码</p>
+          <h1 className="text-lg font-semibold text-zinc-100">{t('views.admin.users.title')}</h1>
+          <p className="text-xs text-zinc-400 mt-0.5">{t('views.admin.users.subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
@@ -271,7 +272,7 @@ export function AdminUsers() {
             <Input
               value={keyword}
               onChange={(e) => { setKeyword(e.target.value); setPage(1) }}
-              placeholder="搜索用户名/邮箱"
+              placeholder={t('views.admin.users.searchPlaceholder')}
               className="pl-8 h-8 w-56 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
@@ -280,9 +281,9 @@ export function AdminUsers() {
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
             className="h-8 px-2 bg-zinc-900 border border-zinc-800 rounded text-xs text-zinc-300"
           >
-            <option value="">全部状态</option>
-            <option value="NORMAL">正常</option>
-            <option value="DISABLED">已禁用</option>
+            <option value="">{t('views.admin.users.allStatuses')}</option>
+            <option value="NORMAL">{t('views.admin.users.statusNormal')}</option>
+            <option value="DISABLED">{t('views.admin.users.statusDisabled')}</option>
           </select>
           <Can permission="user:create" fallback={null}>
             <Button
@@ -290,7 +291,7 @@ export function AdminUsers() {
               className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 gap-1.5"
             >
               <UserPlus size={14} />
-              新建用户
+              {t('views.admin.users.newUser')}
             </Button>
           </Can>
         </div>
@@ -300,31 +301,31 @@ export function AdminUsers() {
         <table className="w-full text-xs">
           <thead className="bg-zinc-900/60 text-zinc-400 font-mono">
             <tr>
-              <th className="text-left py-3 px-4 font-medium">用户名</th>
-              <th className="text-left py-3 px-4 font-medium">姓名</th>
-              <th className="text-left py-3 px-4 font-medium">邮箱</th>
-              <th className="text-left py-3 px-4 font-medium">角色</th>
-              <th className="text-left py-3 px-4 font-medium">部门</th>
-              <th className="text-left py-3 px-4 font-medium">状态</th>
-              <th className="text-left py-3 px-4 font-medium">最后登录</th>
-              <th className="text-right py-3 px-4 font-medium">操作</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.users.colUsername')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.users.colName')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.users.colEmail')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.users.colRole')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.users.colDepartment')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.users.colStatus')}</th>
+              <th className="text-left py-3 px-4 font-medium">{t('views.admin.users.colLastLogin')}</th>
+              <th className="text-right py-3 px-4 font-medium">{t('views.admin.users.colActions')}</th>
             </tr>
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={8} className="text-center py-10 text-zinc-400">加载中...</td></tr>
+              <tr><td colSpan={8} className="text-center py-10 text-zinc-400">{t('views.admin.users.loading')}</td></tr>
             ) : list.length === 0 ? (
-              <tr><td colSpan={8} className="text-center py-10 text-zinc-400">暂无用户</td></tr>
+              <tr><td colSpan={8} className="text-center py-10 text-zinc-400">{t('views.admin.users.empty')}</td></tr>
             ) : (
               list.map((u: User) => (
                 <tr key={u.id} className="border-t border-zinc-800/60 hover:bg-zinc-900/40">
                   <td className="py-3 px-4">
-                    <button
-                      onClick={() => window.location.href = `/admin/users/${u.id}`}
+                    <Link
+                      to={`/admin/users/${u.id}`}
                       className="text-zinc-200 font-medium hover:text-indigo-400 transition-colors"
                     >
                       {u.username}
-                    </button>
+                    </Link>
                   </td>
                   <td className="py-3 px-4 text-zinc-400">{u.realName ?? '-'}</td>
                   <td className="py-3 px-4 text-zinc-400">{u.email ?? '-'}</td>
@@ -341,7 +342,7 @@ export function AdminUsers() {
                   <td className="py-3 px-4 text-zinc-400">{u.department ?? '-'}</td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${u.status === 'DISABLED' ? 'bg-zinc-800 text-zinc-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
-                      {u.status === 'DISABLED' ? '已禁用' : '正常'}
+                      {u.status === 'DISABLED' ? t('views.admin.users.statusDisabled') : t('views.admin.users.statusNormal')}
                     </span>
                   </td>
                   <td className="py-3 px-4 text-zinc-400 font-mono">{u.lastLoginAt ?? '-'}</td>
@@ -349,7 +350,7 @@ export function AdminUsers() {
                     <Can permission="user:update" fallback={null}>
                       <button
                         onClick={() => setEditingUser(u)}
-                        title="编辑"
+                        title={t('views.admin.users.titleEdit')}
                         className="w-7 h-7 rounded border border-zinc-800 hover:border-indigo-500/40 hover:text-indigo-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <Edit size={12} />
@@ -358,7 +359,7 @@ export function AdminUsers() {
                     <Can permission="user:assign-role" fallback={null}>
                       <button
                         onClick={() => setAssigningUser(u)}
-                        title="分配角色"
+                        title={t('views.admin.users.titleAssignRoles')}
                         className="w-7 h-7 rounded border border-zinc-800 hover:border-amber-500/40 hover:text-amber-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <ShieldCheck size={12} />
@@ -368,7 +369,7 @@ export function AdminUsers() {
                       <button
                         onClick={() => resetPwdMutation.mutate(u.id)}
                         disabled={resetPwdMutation.isPending}
-                        title="重置密码"
+                        title={t('views.admin.users.titleResetPassword')}
                         className="w-7 h-7 rounded border border-zinc-800 hover:border-amber-500/40 hover:text-amber-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <KeyRound size={12} />
@@ -378,11 +379,11 @@ export function AdminUsers() {
                       <button
                         onClick={() => setConfirmState({
                           open: true,
-                          message: `确认删除用户 ${u.username}？`,
+                          message: t('views.admin.users.confirmDelete', { name: u.username }),
                           action: () => deleteMutation.mutate(u.id),
                         })}
                         disabled={deleteMutation.isPending}
-                        title="删除"
+                        title={t('views.admin.users.titleDelete')}
                         className="w-7 h-7 rounded border border-zinc-800 hover:border-rose-500/40 hover:text-rose-400 text-zinc-400 inline-flex items-center justify-center transition-colors"
                       >
                         <Trash2 size={12} />

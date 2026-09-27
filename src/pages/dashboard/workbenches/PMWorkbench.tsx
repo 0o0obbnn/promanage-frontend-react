@@ -30,8 +30,7 @@ import { AIDraftButton } from '../components/AIDraftOverlay/AIDraftButton'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export const PMWorkbench = () => {
-  const { i18n } = useTranslation()
-  const locale = i18n.language
+  const { t } = useTranslation()
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
   const agentStore = useCopilotStore()
@@ -97,10 +96,10 @@ export const PMWorkbench = () => {
     setApprovingId(id)
     try {
       await changeApi.approve(Number(id), { status: 'APPROVED', comment: 'Approved via workspace' })
-      toast.success(locale === 'zh-CN' ? '已同意' : 'Approved')
+      toast.success(t('views.dashboard.pmWorkbench.approved'))
       await workspaceStore.fetchPendingActions()
     } catch {
-      toast.error(locale === 'zh-CN' ? '审批操作失败' : 'Approval failed')
+      toast.error(t('views.dashboard.pmWorkbench.approvalFailed'))
     } finally {
       setApprovingId(null)
     }
@@ -110,25 +109,25 @@ export const PMWorkbench = () => {
     setRejectingId(id)
     try {
       await changeApi.approve(Number(id), { status: 'REJECTED', comment: 'Rejected via workspace' })
-      toast.warning(locale === 'zh-CN' ? '已拒绝' : 'Denied')
+      toast.warning(t('views.dashboard.pmWorkbench.denied'))
       await workspaceStore.fetchPendingActions()
     } catch {
-      toast.error(locale === 'zh-CN' ? '拒绝操作失败' : 'Reject failed')
+      toast.error(t('views.dashboard.pmWorkbench.rejectFailed'))
     } finally {
       setRejectingId(null)
     }
   }
 
   const handleReviewAll = () => {
-    toast.info(locale === 'zh-CN' ? '查看所有待审批项' : 'Review all approvals')
+    toast.info(t('views.dashboard.pmWorkbench.reviewAllApprovals'))
   }
 
   const handleAutomate = () => {
-    toast.info(locale === 'zh-CN' ? '正在自动解决...' : 'Automating resolution...')
+    toast.info(t('views.dashboard.pmWorkbench.automatingResolution'))
   }
 
   const handleAdd = () => {
-    toast.info(locale === 'zh-CN' ? '添加新项目' : 'Add new item')
+    toast.info(t('views.dashboard.pmWorkbench.addNewItem'))
   }
 
   const sendToAgent = () => {
@@ -139,18 +138,17 @@ export const PMWorkbench = () => {
   }
 
   const translateTime = (time: string) => {
-    if (locale === 'zh-CN') {
-      return time.replace('h ago', '小时前')
+    if (time.includes('h ago')) {
+      const hours = time.replace('h ago', '').trim()
+      return t('views.dashboard.pmWorkbench.hoursAgo', { time: hours })
     }
     return time
   }
 
   const translateApprovalType = (type: string) => {
-    if (locale === 'zh-CN') {
-      if (type === 'Budget Revision') return '预算调整'
-      if (type === 'Resource Allocation') return '资源分配'
-      if (type === 'Architecture Sign-off') return '架构签署'
-    }
+    if (type === 'Budget Revision') return t('views.dashboard.pmWorkbench.budgetRevision')
+    if (type === 'Resource Allocation') return t('views.dashboard.pmWorkbench.resourceAllocation')
+    if (type === 'Architecture Sign-off') return t('views.dashboard.pmWorkbench.architectureSignOff')
     return type
   }
 
@@ -192,14 +190,14 @@ export const PMWorkbench = () => {
 
   return (
     <div className="space-y-6 w-full text-zinc-100" data-role="project-manager">
-      <h1 className="sr-only">{locale === 'zh-CN' ? '项目经理工作台' : 'Project Manager Workbench'}</h1>
+      <h1 className="sr-only">{t('views.dashboard.pmWorkbench.title')}</h1>
       {/* Telemetry Strips (Full Width) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="flex items-center gap-3 bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 shadow-md">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
           <div>
             <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-              {locale === 'zh-CN' ? 'API 延迟' : 'API Latency'}
+              {t('views.dashboard.pmWorkbench.apiLatency')}
             </div>
             <div className="text-sm font-semibold mt-0.5">
               24ms <span className="text-emerald-500 text-xs ml-1">(-2%)</span>
@@ -211,7 +209,7 @@ export const PMWorkbench = () => {
           <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_rgba(245,158,11,0.5)]" />
           <div>
             <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-              {locale === 'zh-CN' ? '基础设施负载' : 'Infra Load'}
+              {t('views.dashboard.pmWorkbench.infraLoad')}
             </div>
             <div className="text-sm font-semibold mt-0.5">
               78.2% <span className="text-amber-500 text-xs ml-1">(+5%)</span>
@@ -223,7 +221,7 @@ export const PMWorkbench = () => {
           <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shadow-[0_0_8px_rgba(99,102,241,0.5)]" />
           <div>
             <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-              {locale === 'zh-CN' ? '活跃节点' : 'Active Nodes'}
+              {t('views.dashboard.pmWorkbench.activeNodes')}
             </div>
             <div className="text-sm font-semibold mt-0.5">
               {activeNodesCurrent}/{activeNodesMax}
@@ -235,10 +233,10 @@ export const PMWorkbench = () => {
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
           <div>
             <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-              {locale === 'zh-CN' ? '安全性' : 'Security'}
+              {t('views.dashboard.pmWorkbench.security')}
             </div>
             <div className="text-sm font-semibold mt-0.5 text-emerald-400">
-              {locale === 'zh-CN' ? '已加密' : 'Encrypted'}
+              {t('views.dashboard.pmWorkbench.encrypted')}
             </div>
           </div>
         </div>
@@ -248,8 +246,8 @@ export const PMWorkbench = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* System Velocity Graph (8 cols) */}
         <BentoCell
-          title={locale === 'zh-CN' ? '系统开发速率' : 'System Velocity'}
-          subtitle={locale === 'zh-CN' ? '每日完成任务数: 42.8' : 'Tasks per day: 42.8'}
+          title={t('views.dashboard.pmWorkbench.systemVelocity')}
+          subtitle={t('views.dashboard.pmWorkbench.tasksPerDay')}
           className="lg:col-span-8 h-[340px]"
           extra={
             <button className="text-zinc-400 hover:text-indigo-400 p-1.5 rounded-lg transition-colors border-none bg-transparent cursor-pointer">
@@ -270,12 +268,10 @@ export const PMWorkbench = () => {
             ))}
           </div>
           <div className="flex items-center justify-between border-t border-zinc-800/80 pt-3 text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-            <span>{locale === 'zh-CN' ? '10月1日' : 'OCT 01'}</span>
-            <span>{locale === 'zh-CN' ? '10月12日' : 'OCT 12'}</span>
+            <span>{t('views.dashboard.pmWorkbench.oct01')}</span>
+            <span>{t('views.dashboard.pmWorkbench.oct12')}</span>
             <span>
-              {locale === 'zh-CN'
-                ? `10月24日 (当前)`
-                : `OCT 24 (CURRENT)`}
+              {t('views.dashboard.pmWorkbench.oct24Current')}
             </span>
           </div>
         </BentoCell>
@@ -289,7 +285,7 @@ export const PMWorkbench = () => {
                 <Bot size={16} />
               </span>
               <span className="text-zinc-400 font-mono text-xs uppercase tracking-wider">
-                {locale === 'zh-CN' ? 'AI 智能助手' : 'AI Copilot'}
+                {t('views.dashboard.pmWorkbench.aiCopilot')}
               </span>
             </div>
           }
@@ -297,12 +293,10 @@ export const PMWorkbench = () => {
           <div className="flex-1 flex flex-col justify-between h-full pt-2">
             <div>
               <p className="text-sm font-semibold text-zinc-100 leading-snug">
-                {locale === 'zh-CN' ? '智能防错与效率提升建议' : 'Prevent errors & boost efficiency'}
+                {t('views.dashboard.pmWorkbench.copilotSuggestion')}
               </p>
               <div className="mt-3 bg-zinc-950/50 border border-zinc-800 rounded-xl p-4 text-xs text-zinc-400 leading-relaxed font-mono">
-                {locale === 'zh-CN'
-                  ? '发现并行爆炸瓶颈：“阿伟”名下有 4 个并行高优任务，预计下周可能造成交付延宕。'
-                  : 'Parallel Explosion detected: "Arwei" is assigned to 4 high-priority tasks, causing delivery bottleneck next week.'}
+                {t('views.dashboard.pmWorkbench.copilotInsight')}
               </div>
             </div>
             <button
@@ -310,7 +304,7 @@ export const PMWorkbench = () => {
               className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs border-none cursor-pointer transition-all shadow-lg shadow-indigo-600/10 hover:shadow-indigo-600/20"
             >
               <Activity size={14} />
-              <span>{locale === 'zh-CN' ? '一键指派/均衡负载' : 'Rebalance Load'}</span>
+              <span>{t('views.dashboard.pmWorkbench.rebalanceLoad')}</span>
             </button>
           </div>
         </BentoCell>
@@ -320,7 +314,7 @@ export const PMWorkbench = () => {
       <div className="space-y-4">
         <div className="border-l-2 border-indigo-500 pl-3">
           <h2 className="font-mono text-sm text-zinc-400 uppercase tracking-wider">
-            {locale === 'zh-CN' ? '个性化工作台卡片' : 'Personalized Widgets'}
+            {t('views.dashboard.pmWorkbench.personalizedWidgets')}
           </h2>
         </div>
 
@@ -350,7 +344,7 @@ export const PMWorkbench = () => {
                   <button
                     type="button"
                     className="p-1 rounded bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    aria-label="上移卡片"
+                    aria-label={t('views.dashboard.pmWorkbench.moveUpCard')}
                     disabled={cardIndex === 0}
                     onClick={() => moveCard(card.id, -1)}
                   >
@@ -359,7 +353,7 @@ export const PMWorkbench = () => {
                   <button
                     type="button"
                     className="p-1 rounded bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    aria-label="下移卡片"
+                    aria-label={t('views.dashboard.pmWorkbench.moveDownCard')}
                     disabled={cardIndex === orderedCards.length - 1}
                     onClick={() => moveCard(card.id, 1)}
                   >
@@ -369,8 +363,8 @@ export const PMWorkbench = () => {
 
                 {card.id === 'pm-projects' && (
                   <MetricValue
-                    label={locale === 'zh-CN' ? '活跃项目' : 'Active Projects'}
-                    value={card.config?.value || (locale === 'zh-CN' ? '08 活跃' : '08_ACTIVE')}
+                    label={t('views.dashboard.pmWorkbench.activeProjects')}
+                    value={card.config?.value || (t('views.dashboard.pmWorkbench.activeProjectsValue'))}
                     trend={{ value: '12% WoW', direction: 'up' }}
                     icon={<Activity size={14} />}
                   />
@@ -378,7 +372,7 @@ export const PMWorkbench = () => {
 
                 {card.id === 'pm-health' && (
                   <MetricValue
-                    label={locale === 'zh-CN' ? '项目健康度' : 'Project Health'}
+                    label={t('views.dashboard.pmWorkbench.projectHealth')}
                     value={card.config?.value || '94%'}
                     trend={{ value: 'Stable', direction: 'neutral' }}
                     icon={<CheckCircle size={14} />}
@@ -387,8 +381,8 @@ export const PMWorkbench = () => {
 
                 {card.id === 'pm-changes' && (
                   <MetricValue
-                    label={locale === 'zh-CN' ? '待审批变更' : 'Pending Changes'}
-                    value={card.config?.value || (locale === 'zh-CN' ? '05 待决' : '05_PENDING')}
+                    label={t('views.dashboard.pmWorkbench.pendingChanges')}
+                    value={card.config?.value || (t('views.dashboard.pmWorkbench.pendingChangesValue'))}
                     trend={{ value: 'Urgent', direction: 'down' }}
                     icon={<AlertTriangle size={14} />}
                   />
@@ -397,7 +391,7 @@ export const PMWorkbench = () => {
                 {card.id === 'pm-activities' && (
                   <div className="flex flex-col h-full justify-between gap-3 select-none">
                     <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-                      {locale === 'zh-CN' ? '最近项目动态' : 'Recent Activities'}
+                      {t('views.dashboard.pmWorkbench.recentActivities')}
                     </span>
                     <div className="space-y-2 max-h-[120px] overflow-y-auto pr-1">
                       {activities.slice(0, 3).map((act) => (
@@ -426,7 +420,7 @@ export const PMWorkbench = () => {
           <div className="flex items-start justify-between">
             <div>
               <span className="text-[10px] font-mono text-rose-400 uppercase tracking-wider">
-                {locale === 'zh-CN' ? '高危风险' : 'Critical Risk'}
+                {t('views.dashboard.pmWorkbench.criticalRisk')}
               </span>
               <h2 className="text-base font-semibold text-zinc-100 mt-1">Project Xenon</h2>
             </div>
@@ -435,7 +429,7 @@ export const PMWorkbench = () => {
             </span>
           </div>
           <div className="mt-4">
-            <CyberProgress value={64} label={locale === 'zh-CN' ? '完成进度' : 'Completion'} color="rose" />
+            <CyberProgress value={64} label={t('views.dashboard.pmWorkbench.completion')} color="rose" />
           </div>
           <div className="flex items-center justify-between mt-4 border-t border-zinc-850 pt-3">
             <div className="flex -space-x-1.5">
@@ -444,7 +438,7 @@ export const PMWorkbench = () => {
               <div className="w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center text-[8px] font-bold ring-2 ring-zinc-950 text-zinc-400">+4</div>
             </div>
             <span className="text-[9px] font-mono text-zinc-400">
-              {locale === 'zh-CN' ? '4分钟前更新' : 'Updated 4m ago'}
+              {t('views.dashboard.pmWorkbench.updatedMins')}
             </span>
           </div>
         </div>
@@ -454,7 +448,7 @@ export const PMWorkbench = () => {
           <div className="flex items-start justify-between">
             <div>
               <span className="text-[10px] font-mono text-amber-400 uppercase tracking-wider">
-                {locale === 'zh-CN' ? '中度风险' : 'Moderate Risk'}
+                {t('views.dashboard.pmWorkbench.moderateRisk')}
               </span>
               <h2 className="text-base font-semibold text-zinc-100 mt-1">Quantum Leap</h2>
             </div>
@@ -463,7 +457,7 @@ export const PMWorkbench = () => {
             </span>
           </div>
           <div className="mt-4">
-            <CyberProgress value={88} label={locale === 'zh-CN' ? '完成进度' : 'Completion'} color="amber" />
+            <CyberProgress value={88} label={t('views.dashboard.pmWorkbench.completion')} color="amber" />
           </div>
           <div className="flex items-center justify-between mt-4 border-t border-zinc-850 pt-3">
             <div className="flex -space-x-1.5">
@@ -471,7 +465,7 @@ export const PMWorkbench = () => {
               <div className="w-5 h-5 rounded-full bg-emerald-600 flex items-center justify-center text-[8px] font-bold ring-2 ring-zinc-950">AK</div>
             </div>
             <span className="text-[9px] font-mono text-zinc-400">
-              {locale === 'zh-CN' ? '1小时前更新' : 'Updated 1h ago'}
+              {t('views.dashboard.pmWorkbench.updated1h')}
             </span>
           </div>
         </div>
@@ -481,7 +475,7 @@ export const PMWorkbench = () => {
           <div className="flex items-start justify-between">
             <div>
               <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">
-                {locale === 'zh-CN' ? '健康运转' : 'Stable'}
+                {t('views.dashboard.pmWorkbench.stableLabel')}
               </span>
               <h2 className="text-base font-semibold text-zinc-100 mt-1">Project Argon</h2>
             </div>
@@ -490,14 +484,14 @@ export const PMWorkbench = () => {
             </span>
           </div>
           <div className="mt-4">
-            <CyberProgress value={42} label={locale === 'zh-CN' ? '完成进度' : 'Completion'} color="emerald" />
+            <CyberProgress value={42} label={t('views.dashboard.pmWorkbench.completion')} color="emerald" />
           </div>
           <div className="flex items-center justify-between mt-4 border-t border-zinc-850 pt-3">
             <div className="flex -space-x-1.5">
               <div className="w-5 h-5 rounded-full bg-indigo-600 flex items-center justify-center text-[8px] font-bold ring-2 ring-zinc-950">DR</div>
             </div>
             <span className="text-[9px] font-mono text-zinc-400">
-              {locale === 'zh-CN' ? '2小时前更新' : 'Updated 2h ago'}
+              {t('views.dashboard.pmWorkbench.updated2h')}
             </span>
           </div>
         </div>
@@ -507,13 +501,13 @@ export const PMWorkbench = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Pending Approvals */}
         <BentoCell
-          title={locale === 'zh-CN' ? '待办审批列表' : 'Pending Approvals'}
+          title={t('views.dashboard.pmWorkbench.pendingApprovals')}
           extra={
             <button
               onClick={handleReviewAll}
               className="text-xs text-indigo-400 hover:text-indigo-300 font-mono font-semibold transition-colors border-none bg-transparent cursor-pointer"
             >
-              {locale === 'zh-CN' ? `查看所有 (${approvals.length})` : `REVIEW ALL (${approvals.length})`}
+              {t('views.dashboard.pmWorkbench.reviewAll', { count: approvals.length })}
             </button>
           }
         >
@@ -521,7 +515,7 @@ export const PMWorkbench = () => {
             {approvals.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-zinc-400 text-xs">
                 <CheckCircle size={24} className="text-emerald-500/50 mb-2" />
-                <span>{locale === 'zh-CN' ? '没有等待审批的变更' : 'No pending approvals'}</span>
+                <span>{t('views.dashboard.pmWorkbench.noPendingApprovals')}</span>
               </div>
             ) : (
               approvals.map((app) => {
@@ -540,9 +534,7 @@ export const PMWorkbench = () => {
                           {translateApprovalType(app.type)}: {app.desc}
                         </h3>
                         <p className="text-[10px] text-zinc-400 mt-0.5">
-                          {locale === 'zh-CN'
-                            ? `由 Operator 在 ${translateTime(app.time)} 提交`
-                            : `Requested by Operator, ${translateTime(app.time)}`}
+                          {t('views.dashboard.pmWorkbench.requestedBy', { time: translateTime(app.time) })}
                         </p>
                       </div>
                     </div>
@@ -554,19 +546,19 @@ export const PMWorkbench = () => {
                             disabled={rejectingId === app.id || approvingId === app.id}
                             className="p-1 px-2.5 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 text-[10px] font-semibold transition-all cursor-pointer bg-transparent disabled:opacity-50"
                           >
-                            {rejectingId === app.id ? <RefreshCw size={10} className="animate-spin" /> : (locale === 'zh-CN' ? '拒绝' : 'Deny')}
+                            {rejectingId === app.id ? <RefreshCw size={10} className="animate-spin" /> : t('views.dashboard.pmWorkbench.deny')}
                           </button>
                           <button
                             onClick={() => setConfirmApproval({ type: 'approve', id: app.id })}
                             disabled={approvingId === app.id || rejectingId === app.id}
                             className="p-1 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition-all border-none cursor-pointer disabled:opacity-50"
                           >
-                            {approvingId === app.id ? <RefreshCw size={10} className="animate-spin" /> : (locale === 'zh-CN' ? '通过' : 'Approve')}
+                            {approvingId === app.id ? <RefreshCw size={10} className="animate-spin" /> : t('views.dashboard.pmWorkbench.approve')}
                           </button>
                         </>
                       ) : (
                         <button className="p-1 px-2.5 rounded-lg border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 text-[10px] font-semibold transition-all cursor-pointer bg-transparent">
-                          {locale === 'zh-CN' ? '查看' : 'View'}
+                          {t('views.dashboard.pmWorkbench.view')}
                         </button>
                       )}
                     </div>
@@ -578,7 +570,7 @@ export const PMWorkbench = () => {
         </BentoCell>
 
         {/* Real-time Telemetry logs */}
-        <BentoCell title={locale === 'zh-CN' ? '实时事件流' : 'Real-time Telemetry'}>
+        <BentoCell title={t('views.dashboard.pmWorkbench.realTimeTelemetry')}>
           <div className="space-y-4 mt-2">
             <div className="flex gap-3 items-start p-3 bg-zinc-950/40 border border-zinc-850 rounded-xl">
               <span className="p-2 bg-indigo-500/10 border border-indigo-500/20 rounded-lg text-indigo-400 shrink-0">
@@ -586,12 +578,10 @@ export const PMWorkbench = () => {
               </span>
               <div>
                 <h3 className="text-xs font-semibold text-zinc-200">
-                  {locale === 'zh-CN' ? '核心数据库同步成功' : 'Database Sync Completed'}
+                  {t('views.dashboard.pmWorkbench.dbSyncCompleted')}
                 </h3>
                 <p className="text-[10px] text-zinc-400 mt-0.5 leading-relaxed">
-                  {locale === 'zh-CN'
-                    ? '已成功从 HERMES 中继同步了 12 个项目活动记录'
-                    : 'Successfully synchronized 12 project activities from HERMES relay.'}
+                  {t('views.dashboard.pmWorkbench.dbSyncDesc')}
                 </p>
                 <span className="text-[9px] font-mono text-zinc-400 block mt-1">12:44:02 GMT+0</span>
               </div>
@@ -603,12 +593,10 @@ export const PMWorkbench = () => {
               </span>
               <div>
                 <h3 className="text-xs font-semibold text-zinc-200">
-                  {locale === 'zh-CN' ? '授权密钥轮换完成' : 'Key Rotation Initiated'}
+                  {t('views.dashboard.pmWorkbench.keyRotation')}
                 </h3>
                 <p className="text-[10px] text-zinc-400 mt-0.5 leading-relaxed">
-                  {locale === 'zh-CN'
-                    ? '根据零信任合规性协议，成功执行了 JWT 验证私钥轮换'
-                    : 'Zero-Trust compliance protocol successfully rotated validation signing keys.'}
+                  {t('views.dashboard.pmWorkbench.keyRotationDesc')}
                 </p>
                 <span className="text-[9px] font-mono text-zinc-400 block mt-1">11:15:20 GMT+0</span>
               </div>
@@ -628,15 +616,15 @@ export const PMWorkbench = () => {
           <div className="flex items-center gap-2">
             <button className="flex items-center gap-1.5 py-1 px-2.5 rounded-lg border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 text-xs font-medium cursor-pointer transition-all bg-transparent">
               <Terminal size={12} />
-              <span>{locale === 'zh-CN' ? '终端' : 'Terminal'}</span>
+              <span>{t('views.dashboard.pmWorkbench.terminal')}</span>
             </button>
             <button className="flex items-center gap-1.5 py-1 px-2.5 rounded-lg border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 text-xs font-medium cursor-pointer transition-all bg-transparent">
               <BarChart2 size={12} />
-              <span>{locale === 'zh-CN' ? '指标' : 'Metrics'}</span>
+              <span>{t('views.dashboard.pmWorkbench.metrics')}</span>
             </button>
             <button className="flex items-center gap-1.5 py-1 px-2.5 rounded-lg border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 text-xs font-medium cursor-pointer transition-all bg-transparent">
               <AlertTriangle size={12} />
-              <span>{locale === 'zh-CN' ? '事件' : 'Incidents'}</span>
+              <span>{t('views.dashboard.pmWorkbench.incidents')}</span>
             </button>
           </div>
         </div>
@@ -650,9 +638,7 @@ export const PMWorkbench = () => {
             onKeyDown={(e) => e.key === 'Enter' && sendToAgent()}
             type="text"
             className="w-full pl-7 pr-12 py-2 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-700 text-zinc-100 text-xs font-mono placeholder-zinc-600 focus:outline-none transition-all"
-            placeholder={
-              locale === 'zh-CN' ? '输入命令（例如 /deploy-xenon）' : 'Type a command (e.g. /deploy-xenon)'
-            }
+            placeholder={t('views.dashboard.pmWorkbench.commandPlaceholder')}
           />
           <span className="absolute right-3 py-0.5 px-1.5 bg-zinc-900 border border-zinc-850 rounded text-[9px] text-zinc-400 font-mono select-none font-semibold">
             ⌘K
@@ -663,7 +649,7 @@ export const PMWorkbench = () => {
         <div className="flex items-center gap-2 shrink-0">
           <button className="flex items-center gap-1.5 py-1 px-2.5 rounded-lg border border-zinc-800 hover:border-indigo-500/30 hover:text-indigo-400 text-zinc-400 text-xs font-medium cursor-pointer transition-all bg-transparent">
             <Shield size={12} />
-            <span>{locale === 'zh-CN' ? '管理员' : 'Admin'}</span>
+            <span>{t('views.dashboard.pmWorkbench.admin')}</span>
           </button>
           <button
             onClick={handleAdd}
@@ -683,10 +669,10 @@ export const PMWorkbench = () => {
 
       <ConfirmDialog
         open={!!confirmApproval}
-        title={confirmApproval?.type === 'approve' ? '确认通过' : '确认驳回'}
-        message={confirmApproval?.type === 'approve' ? '确定要通过此审批吗？' : '确定要驳回此审批吗？'}
+        title={confirmApproval?.type === 'approve' ? t('views.dashboard.pmWorkbench.confirmApprove') : t('views.dashboard.pmWorkbench.confirmReject')}
+        message={confirmApproval?.type === 'approve' ? t('views.dashboard.pmWorkbench.confirmApproveMsg') : t('views.dashboard.pmWorkbench.confirmRejectMsg')}
         variant={confirmApproval?.type === 'reject' ? 'danger' : 'default'}
-        confirmText={confirmApproval?.type === 'approve' ? '通过' : '驳回'}
+        confirmText={confirmApproval?.type === 'approve' ? t('views.dashboard.pmWorkbench.approveBtn') : t('views.dashboard.pmWorkbench.rejectBtn')}
         onConfirm={() => {
           if (confirmApproval?.type === 'approve') doApprove(confirmApproval.id)
           else if (confirmApproval?.type === 'reject') doReject(confirmApproval.id)

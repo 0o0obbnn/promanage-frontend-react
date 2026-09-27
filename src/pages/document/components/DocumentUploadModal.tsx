@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useProjects } from '@/hooks/useProject'
 import { useUploadDocument } from '@/hooks/useDocument'
+import { useTranslation } from 'react-i18next'
 
 interface DocumentUploadModalProps {
   open: boolean
@@ -32,6 +33,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
   const { data: projectsData } = useProjects()
   const projects = React.useMemo(() => projectsData?.list || [], [projectsData])
   const uploadMutation = useUploadDocument()
+  const { t } = useTranslation()
 
   // Form states
   const [selectedProjectId, setSelectedProjectId] = useState<number>(0)
@@ -72,10 +74,10 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
     const newErrors: Record<string, string> = {}
 
     if (!selectedProjectId) {
-      newErrors.projectId = '请选择项目'
+      newErrors.projectId = t('views.document.upload.errProjectId')
     }
     if (!file) {
-      newErrors.file = '请选择要上传的文件'
+      newErrors.file = t('views.document.upload.errFile')
     }
 
     setErrors(newErrors)
@@ -111,7 +113,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
       }
       onOpenChange(false)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '文件上传失败')
+      toast.error(err instanceof Error ? err.message : t('views.document.upload.uploadFailed'))
     }
   }
 
@@ -119,13 +121,13 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg bg-zinc-950 border border-zinc-800 text-zinc-100 max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-zinc-100">上传文件文档</DialogTitle>
+          <DialogTitle className="text-zinc-100">{t('views.document.upload.title')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           {/* Project Selection */}
           <div className="space-y-1.5">
-            <Label htmlFor="upload-project-id" className="text-zinc-300">关联项目</Label>
+            <Label htmlFor="upload-project-id" className="text-zinc-300">{t('views.document.upload.project')}</Label>
             <select
               id="upload-project-id"
               value={selectedProjectId}
@@ -133,7 +135,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
               disabled={!!projectId}
               className="w-full rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
             >
-              <option value={0} disabled>请选择项目</option>
+              <option value={0} disabled>{t('views.document.upload.selectProject')}</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
@@ -143,18 +145,18 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
 
           {/* File Picker */}
           <div className="space-y-1.5">
-            <Label className="text-zinc-300">选择文件</Label>
+            <Label className="text-zinc-300">{t('views.document.upload.selectFile')}</Label>
             {!file ? (
               <div className="border border-dashed border-zinc-800 hover:border-zinc-700 bg-zinc-900/30 rounded-lg p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-colors relative">
                 <input
                   type="file"
                   onChange={handleFileChange}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                  aria-label="选择文件"
+                  aria-label={t('views.document.upload.selectFile')}
                 />
                 <Upload className="h-10 w-10 text-zinc-400 mb-2" />
-                <span className="text-sm font-medium text-zinc-300">点击或拖拽文件至此处上传</span>
-                <span className="text-xs text-zinc-400 mt-1">支持 PDF、Office 文档、图片、ZIP 归档等格式</span>
+                <span className="text-sm font-medium text-zinc-300">{t('views.document.upload.dropHint')}</span>
+                <span className="text-xs text-zinc-400 mt-1">{t('views.document.upload.dropSubHint')}</span>
               </div>
             ) : (
               <div className="border border-zinc-850 bg-zinc-900/50 rounded-lg p-4 flex items-center justify-between">
@@ -184,27 +186,27 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
           <div className="grid grid-cols-3 gap-4">
             {/* Priority */}
             <div className="space-y-1.5">
-              <Label htmlFor="upload-priority" className="text-zinc-300">优先级</Label>
+              <Label htmlFor="upload-priority" className="text-zinc-300">{t('views.document.upload.priority')}</Label>
               <select
                 id="upload-priority"
                 value={priority}
                 onChange={(e) => setPriority(Number(e.target.value))}
                 className="w-full rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value={1}>低</option>
-                <option value={2}>中</option>
-                <option value={3}>高</option>
+                <option value={1}>{t('views.document.upload.priorityLow')}</option>
+                <option value={2}>{t('views.document.upload.priorityMedium')}</option>
+                <option value={3}>{t('views.document.upload.priorityHigh')}</option>
               </select>
             </div>
 
             {/* Tags */}
             <div className="space-y-1.5 col-span-2">
-              <Label htmlFor="upload-tags" className="text-zinc-300">标签 (逗号分隔)</Label>
+              <Label htmlFor="upload-tags" className="text-zinc-300">{t('views.document.upload.tagsLabel')}</Label>
               <Input
                 id="upload-tags"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                placeholder="如: 文档, 运行报告, 附件"
+                placeholder={t('views.document.upload.tagsPlaceholder')}
                 className="bg-zinc-900 border-zinc-850 focus-visible:ring-indigo-500"
               />
             </div>
@@ -212,12 +214,12 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
 
           {/* Description */}
           <div className="space-y-1.5">
-            <Label htmlFor="upload-desc" className="text-zinc-300">文件说明 (可选)</Label>
+            <Label htmlFor="upload-desc" className="text-zinc-300">{t('views.document.upload.descLabel')}</Label>
             <textarea
               id="upload-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="请输入对此文件的额外描述或备注说明..."
+              placeholder={t('views.document.upload.descPlaceholder')}
               rows={3}
               className="w-full rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none font-sans"
             />
@@ -230,14 +232,14 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
               onClick={() => onOpenChange(false)}
               className="bg-transparent border-zinc-800 text-zinc-300 hover:bg-zinc-900"
             >
-              取消
+              {t('views.document.common.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={uploadMutation.isPending}
               className="bg-indigo-650 hover:bg-indigo-700 text-white transition-colors"
             >
-              {uploadMutation.isPending ? '正在上传...' : '确认上传'}
+              {uploadMutation.isPending ? t('views.document.upload.uploading') : t('views.document.upload.confirming')}
             </Button>
           </DialogFooter>
         </form>

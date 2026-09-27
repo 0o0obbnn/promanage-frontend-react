@@ -21,7 +21,6 @@ import {
   Plus
 } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
-import { useEffectiveRole } from '@/hooks/useEffectiveRole'
 import {
   useProject,
   useProjectMembers,
@@ -84,8 +83,7 @@ export const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>()
   const projectId = Number(id)
   const navigate = useNavigate()
-  const effectiveRole = useEffectiveRole()
-  const { userInfo } = useAuthStore()
+    const { userInfo, hasPermission } = useAuthStore()
 
   // Tabs state: overview, kanban, tasks, documents, settings
   const [activeTab, setActiveTab] = useState<'overview' | 'kanban' | 'tasks' | 'documents' | 'settings'>('overview')
@@ -145,7 +143,7 @@ export const ProjectDetail = () => {
   const handleDeleteTask = (id: number) => {
     setConfirmState({
       open: true,
-      message: '确定要删除该任务吗？',
+      message: t('views.project.detail.confirmDeleteTask'),
       action: () => {
         deleteTaskMutation.mutateAsync(id)
           .then(() => toast.success(t('toast.project.taskDeleted')))
@@ -188,15 +186,14 @@ export const ProjectDetail = () => {
   }
 
   // Permissions check
-  const isExecOrAdmin = ['EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
-  const canManage = isExecOrAdmin || effectiveRole === 'PROJECT_MANAGER' || project?.ownerId === userInfo?.id
+    const canManage = hasPermission('project:write') || project?.ownerId === userInfo?.id
 
   const statusText = project ? getStatusText(project.status) : ''
 
   const handleArchive = () => {
     setConfirmState({
       open: true,
-      message: '确定要归档该项目吗？归档后项目将处于只读状态。',
+      message: t('views.project.detail.confirmArchiveProject'),
       action: () => {
         archiveMutation.mutateAsync(projectId)
           .then(() => toast.success(t('toast.project.projectArchived')))
@@ -217,7 +214,7 @@ export const ProjectDetail = () => {
   const handleDelete = () => {
     setConfirmState({
       open: true,
-      message: '警告：确定要永久删除该项目吗？此操作不可撤销，且将删除该项目下的所有关联任务和文档！',
+      message: t('views.project.detail.confirmDeleteProject'),
       action: () => {
         deleteMutation.mutateAsync(projectId)
           .then(() => { toast.success(t('toast.project.projectDeleted')); navigate('/projects') })
@@ -235,7 +232,7 @@ export const ProjectDetail = () => {
     return (
       <div className="flex-1 flex flex-col items-center justify-center py-32">
         <div className="w-10 h-10 border-4 border-indigo-500/25 border-t-indigo-500 rounded-full animate-spin" />
-        <p className="text-zinc-400 font-mono text-xs mt-4">正在载入项目详情...</p>
+        <p className="text-zinc-400 font-mono text-xs mt-4">{t('views.project.detail.loadingProject')}</p>
       </div>
     )
   }
@@ -246,14 +243,14 @@ export const ProjectDetail = () => {
         <div className="w-12 h-12 bg-pink-500/10 border border-pink-500/20 text-pink-400 rounded-full flex items-center justify-center mb-4">
           <AlertIcon className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-semibold text-zinc-200">项目加载失败</h3>
+        <h3 className="text-lg font-semibold text-zinc-200">{t('views.project.detail.loadFailed')}</h3>
         <p className="text-zinc-400 text-xs mt-1.5 max-w-xs leading-relaxed">
-          {projectError?.message || '项目不存在或已被删除，请检查项目ID。'}
+          {projectError?.message || t('views.project.detail.loadFailedDesc')}
         </p>
         <div className="flex gap-3 mt-6">
           <Link to="/projects">
             <Button className="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs">
-              返回项目列表
+              {t('views.project.detail.backToList')}
             </Button>
           </Link>
         </div>
@@ -269,7 +266,7 @@ export const ProjectDetail = () => {
       <div className="flex items-center gap-2 text-xs font-mono select-none">
         <Link to="/projects" className="text-zinc-400 hover:text-indigo-400 flex items-center gap-1 transition-colors">
           <ArrowLeft size={13} />
-          项目列表
+          {t('views.project.detail.breadcrumbProjects')}
         </Link>
         <span className="text-zinc-700">/</span>
         <span className="text-zinc-300 font-semibold">{project.name}</span>
@@ -321,7 +318,7 @@ export const ProjectDetail = () => {
               variant="outline"
               className="border-zinc-800 hover:bg-zinc-850 hover:text-zinc-200 text-zinc-400 text-xs py-1.5 h-8 cursor-pointer"
             >
-              编辑信息
+              {t('views.project.detail.editInfo')}
             </Button>
             {project.status !== ProjectStatus.ARCHIVED ? (
               <Button
@@ -329,7 +326,7 @@ export const ProjectDetail = () => {
                 variant="outline"
                 className="border-zinc-800 hover:bg-zinc-850 hover:text-zinc-200 text-zinc-400 text-xs py-1.5 h-8 cursor-pointer"
               >
-                归档项目
+                {t('views.project.detail.archiveProject')}
               </Button>
             ) : (
               <Button
@@ -337,7 +334,7 @@ export const ProjectDetail = () => {
                 variant="outline"
                 className="border-zinc-800 hover:bg-zinc-850 hover:text-zinc-200 text-zinc-400 text-xs py-1.5 h-8 cursor-pointer"
               >
-                恢复项目
+                {t('views.project.detail.restoreProject')}
               </Button>
             )}
           </div>
@@ -347,7 +344,7 @@ export const ProjectDetail = () => {
       {/* Progress Track */}
       <div className="bg-zinc-950/40 p-4 border border-zinc-850 rounded-xl space-y-1.5">
         <div className="flex justify-between items-center text-xs">
-          <span className="text-zinc-400 font-mono text-[11px]">项目执行进度</span>
+          <span className="text-zinc-400 font-mono text-[11px]">{t('views.project.detail.executionProgress')}</span>
           <span className="text-zinc-100 font-semibold font-mono tracking-wider tabular-nums">
             {project.progress || 0}%
           </span>
@@ -367,11 +364,11 @@ export const ProjectDetail = () => {
       <div className="flex border-b border-zinc-850 overflow-x-auto select-none gap-2">
         {(
           [
-            { key: 'overview', label: '概览', icon: Compass },
-            { key: 'kanban', label: '看板', icon: Layers },
-            { key: 'tasks', label: '任务列表', icon: Layers },
-            { key: 'documents', label: '文档', icon: FileText },
-            { key: 'settings', label: '设置', icon: Settings }
+            { key: 'overview', label: t('views.project.detail.tabOverview'), icon: Compass },
+            { key: 'kanban', label: t('views.project.detail.tabKanban'), icon: Layers },
+            { key: 'tasks', label: t('views.project.detail.tabTasks'), icon: Layers },
+            { key: 'documents', label: t('views.project.detail.tabDocuments'), icon: FileText },
+            { key: 'settings', label: t('views.project.detail.tabSettings'), icon: Settings }
           ] as const
         ).map((tab) => {
           const TabIcon = tab.icon
@@ -445,13 +442,13 @@ export const ProjectDetail = () => {
         {activeTab === 'tasks' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-zinc-100">任务列表</h3>
+              <h3 className="text-lg font-bold text-zinc-100">{t('views.project.detail.taskListTitle')}</h3>
               <Button
                 onClick={() => setCreateTaskOpen(true)}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 mr-1" />
-                新建任务
+                {t('views.project.detail.addTaskButton')}
               </Button>
             </div>
             <TaskFilterBar
@@ -466,7 +463,7 @@ export const ProjectDetail = () => {
             />
             {isTasksLoading ? (
               <div className="py-10 text-center text-sm text-zinc-550">
-                正在载入任务数据...
+                {t('views.project.detail.loadingTasks')}
               </div>
             ) : (
               <TaskListView
@@ -482,13 +479,13 @@ export const ProjectDetail = () => {
         {activeTab === 'kanban' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-zinc-100">任务看板</h3>
+              <h3 className="text-lg font-bold text-zinc-100">{t('views.project.detail.taskKanbanTitle')}</h3>
               <Button
                 onClick={() => setCreateTaskOpen(true)}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 mr-1" />
-                新建任务
+                {t('views.project.detail.addTaskButton')}
               </Button>
             </div>
             <TaskFilterBar
@@ -503,7 +500,7 @@ export const ProjectDetail = () => {
             />
             {isTasksLoading ? (
               <div className="py-10 text-center text-sm text-zinc-550">
-                正在载入看板数据...
+                {t('views.project.detail.loadingKanban')}
               </div>
             ) : (
               <TaskKanbanView
@@ -519,9 +516,9 @@ export const ProjectDetail = () => {
         {activeTab === 'documents' && (
           <div className="flex flex-col items-center justify-center py-24 border border-dashed border-zinc-850 rounded-xl bg-zinc-900/10 text-center">
             <Lock className="w-8 h-8 text-zinc-400 mb-3" />
-            <h3 className="text-sm font-semibold text-zinc-300">子模块重构中 (COMING_SOON)</h3>
+            <h3 className="text-sm font-semibold text-zinc-300">{t('views.project.detail.docsComingSoon')}</h3>
             <p className="text-xs text-zinc-400 font-mono mt-1.5 max-w-sm leading-relaxed">
-              文档中心属于重构蓝图中的下一阶段，将很快与您见面。
+              {t('views.project.detail.docsComingSoonDesc')}
             </p>
           </div>
         )}
@@ -545,23 +542,23 @@ export const ProjectDetail = () => {
       <Dialog open={createTaskOpen} onOpenChange={setCreateTaskOpen}>
         <DialogContent className="sm:max-w-[500px] bg-zinc-950 border border-zinc-800 text-zinc-100">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-zinc-150">新建项目任务</DialogTitle>
+            <DialogTitle className="text-base font-bold text-zinc-150">{t('views.project.detail.createTaskTitle')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreateTask} className="space-y-4 py-2">
             <div className="space-y-1">
-              <Label className="text-xs text-zinc-400">任务标题</Label>
+              <Label className="text-xs text-zinc-400">{t('views.project.detail.taskTitleLabel')}</Label>
               <Input
                 required
-                placeholder="请输入任务标题..."
+                placeholder={t('views.project.detail.taskTitlePlaceholder')}
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
                 className="bg-zinc-900 border-zinc-800 text-sm"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-zinc-400">描述</Label>
+              <Label className="text-xs text-zinc-400">{t('views.project.detail.descriptionLabel')}</Label>
               <textarea
-                placeholder="请输入任务详情说明..."
+                placeholder={t('views.project.detail.descriptionPlaceholder')}
                 value={newTaskDescription}
                 onChange={(e) => setNewTaskDescription(e.target.value)}
                 className="w-full h-20 bg-zinc-900 border border-zinc-800 rounded-lg p-3 text-sm focus:border-indigo-500 focus:outline-none text-zinc-200"
@@ -569,43 +566,43 @@ export const ProjectDetail = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <Label className="text-xs text-zinc-400">工作状态</Label>
+                <Label className="text-xs text-zinc-400">{t('views.project.detail.statusLabel')}</Label>
                 <select
                   value={newTaskStatus}
                   onChange={(e) => setNewTaskStatus(toStatus(e.target.value) ?? TaskStatus.TODO)}
                   className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none cursor-pointer"
                 >
-                  <option value="TODO">待办</option>
-                  <option value="IN_PROGRESS">进行中</option>
-                  <option value="TESTING">测试中</option>
-                  <option value="DONE">已完成</option>
-                  <option value="CANCELLED">已取消</option>
-                  <option value="BLOCKED">已阻塞</option>
-                  <option value="CLOSED">已关闭</option>
+                  <option value="TODO">{t('views.project.detail.statusTodo')}</option>
+                  <option value="IN_PROGRESS">{t('views.project.detail.statusInProgress')}</option>
+                  <option value="TESTING">{t('views.project.detail.statusTesting')}</option>
+                  <option value="DONE">{t('views.project.detail.statusDone')}</option>
+                  <option value="CANCELLED">{t('views.project.detail.statusCancelled')}</option>
+                  <option value="BLOCKED">{t('views.project.detail.statusBlocked')}</option>
+                  <option value="CLOSED">{t('views.project.detail.statusClosed')}</option>
                 </select>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-zinc-400">优先级</Label>
+                <Label className="text-xs text-zinc-400">{t('views.project.detail.priorityLabel')}</Label>
                 <select
                   value={newTaskPriority}
                   onChange={(e) => setNewTaskPriority(toPriority(e.target.value) ?? TaskPriority.MEDIUM)}
                   className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none cursor-pointer"
                 >
-                  <option value="LOW">低</option>
-                  <option value="MEDIUM">中</option>
-                  <option value="HIGH">高</option>
-                  <option value="URGENT">紧急</option>
+                  <option value="LOW">{t('views.project.detail.priorityLow')}</option>
+                  <option value="MEDIUM">{t('views.project.detail.priorityMedium')}</option>
+                  <option value="HIGH">{t('views.project.detail.priorityHigh')}</option>
+                  <option value="URGENT">{t('views.project.detail.priorityUrgent')}</option>
                 </select>
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-zinc-400">负责人</Label>
+              <Label className="text-xs text-zinc-400">{t('views.project.detail.assigneeLabel')}</Label>
               <select
                 value={newTaskAssigneeId || ''}
                 onChange={(e) => setNewTaskAssigneeId(e.target.value ? Number(e.target.value) : undefined)}
                 className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:outline-none cursor-pointer"
               >
-                <option value="">未指派</option>
+                <option value="">{t('views.project.detail.unassigned')}</option>
                 {members.map(m => (
                   <option key={m.userId} value={m.userId}>{m.realName || m.username}</option>
                 ))}
@@ -613,7 +610,7 @@ export const ProjectDetail = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <Label className="text-xs text-zinc-400">开始日期</Label>
+                <Label className="text-xs text-zinc-400">{t('views.project.detail.startDateLabel')}</Label>
                 <input
                   type="date"
                   value={newTaskStartDate}
@@ -622,7 +619,7 @@ export const ProjectDetail = () => {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-zinc-400">截止日期</Label>
+                <Label className="text-xs text-zinc-400">{t('views.project.detail.dueDateLabel')}</Label>
                 <input
                   type="date"
                   value={newTaskDueDate}
@@ -632,13 +629,13 @@ export const ProjectDetail = () => {
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-zinc-400">预计工时 (小时)</Label>
+              <Label className="text-xs text-zinc-400">{t('views.project.detail.estimatedHoursLabel')}</Label>
               <Input
                 type="number"
                 value={newTaskEstimatedHours}
                 onChange={(e) => setNewTaskEstimatedHours(e.target.value)}
                 className="bg-zinc-900 border-zinc-800 text-xs h-9"
-                placeholder="例如：8"
+                placeholder={t('views.project.detail.estimatedHoursPlaceholder')}
               />
             </div>
             <DialogFooter className="pt-2">
@@ -648,14 +645,14 @@ export const ProjectDetail = () => {
                 onClick={() => setCreateTaskOpen(false)}
                 className="text-xs h-9 cursor-pointer"
               >
-                取消
+                {t('views.project.detail.cancelButton')}
               </Button>
               <Button
                 type="submit"
                 disabled={createTaskMutation.isPending}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-9 cursor-pointer"
               >
-                创建任务
+                {t('views.project.detail.createTaskButton')}
               </Button>
             </DialogFooter>
           </form>

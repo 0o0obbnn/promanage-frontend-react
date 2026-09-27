@@ -26,6 +26,7 @@ import {
   X
 } from 'lucide-react'
 import { AuthImage } from '@/components/common/AuthImage'
+import { useTranslation } from 'react-i18next'
 
 interface TestCaseDetailDrawerProps {
   open: boolean
@@ -37,6 +38,7 @@ interface TestCaseDetailDrawerProps {
 type TabType = 'details' | 'history' | 'bugs'
 
 export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: TestCaseDetailDrawerProps) {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<TabType>('details')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
@@ -114,14 +116,14 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
 
   const getTestCaseTypeName = (type: TestCaseType) => {
     const mapping: Record<TestCaseType, string> = {
-      [TestCaseType.FUNCTIONAL]: '功能测试',
-      [TestCaseType.UI]: 'UI 界面测试',
-      [TestCaseType.PERFORMANCE]: '性能测试',
-      [TestCaseType.SECURITY]: '安全测试',
-      [TestCaseType.INTEGRATION]: '接口集成测试',
-      [TestCaseType.REGRESSION]: '回归测试',
-      [TestCaseType.ACCEPTANCE]: '验收测试',
-      [TestCaseType.UNIT]: '单元测试',
+      [TestCaseType.FUNCTIONAL]: t('views.test.caseDetail.typeFunctional'),
+      [TestCaseType.UI]: t('views.test.caseDetail.typeUi'),
+      [TestCaseType.PERFORMANCE]: t('views.test.caseDetail.typePerformance'),
+      [TestCaseType.SECURITY]: t('views.test.caseDetail.typeSecurity'),
+      [TestCaseType.INTEGRATION]: t('views.test.caseDetail.typeIntegration'),
+      [TestCaseType.REGRESSION]: t('views.test.caseDetail.typeRegression'),
+      [TestCaseType.ACCEPTANCE]: t('views.test.caseDetail.typeAcceptance'),
+      [TestCaseType.UNIT]: t('views.test.caseDetail.typeUnit'),
     }
     return mapping[type] ?? type
   }
@@ -153,9 +155,9 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
         <div className="flex border-b border-zinc-800/60 px-6 bg-zinc-900/10">
           {(['details', 'history', 'bugs'] as const).map((tab) => {
             const labelMap = {
-              details: { text: '详细配置', icon: <FileText className="w-4 h-4" /> },
-              history: { text: `执行记录 (${executions.length})`, icon: <History className="w-4 h-4" /> },
-              bugs: { text: `关联缺陷 (${linkedBugs.length})`, icon: <AlertCircle className="w-4 h-4" /> }
+              details: { text: t('views.test.caseDetail.tabDetails'), icon: <FileText className="w-4 h-4" /> },
+              history: { text: t('views.test.caseDetail.tabHistory', { count: executions.length }), icon: <History className="w-4 h-4" /> },
+              bugs: { text: t('views.test.caseDetail.tabBugs', { count: linkedBugs.length }), icon: <AlertCircle className="w-4 h-4" /> }
             }
             const active = activeTab === tab
             return (
@@ -184,7 +186,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                 <div className="space-y-1.5">
                   <h4 className="text-sm font-semibold text-zinc-400 flex items-center gap-1.5">
                     <Workflow className="w-4 h-4 text-indigo-400" />
-                    用例描述
+                    {t('views.test.caseDetail.description')}
                   </h4>
                   <p className="text-sm text-zinc-300 bg-zinc-900/30 border border-zinc-850 p-4 rounded-xl leading-relaxed whitespace-pre-wrap">
                     {testCase.description}
@@ -195,7 +197,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
               {/* Preconditions */}
               {testCase.preconditions && (
                 <div className="space-y-1.5">
-                  <h4 className="text-sm font-semibold text-zinc-400">前置条件</h4>
+                  <h4 className="text-sm font-semibold text-zinc-400">{t('views.test.caseDetail.preconditions')}</h4>
                   <p className="text-sm text-zinc-300 bg-zinc-900/30 border border-zinc-850 p-4 rounded-xl leading-relaxed whitespace-pre-wrap">
                     {testCase.preconditions}
                   </p>
@@ -206,7 +208,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
               <div className="space-y-3">
                 <h4 className="text-sm font-semibold text-zinc-400 flex items-center gap-1.5">
                   <ListTodo className="w-4 h-4 text-indigo-400" />
-                  结构化测试步骤
+                  {t('views.test.caseDetail.stepsTitle')}
                 </h4>
                 <div className="space-y-3">
                   {testCase.steps.map((step) => (
@@ -218,15 +220,15 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                         <span className="w-5 h-5 rounded-full bg-zinc-800 text-zinc-400 text-xs font-semibold flex items-center justify-center">
                           {step.stepNumber}
                         </span>
-                        <span className="text-xs text-zinc-400">测试步骤</span>
+                        <span className="text-xs text-zinc-400">{t('views.test.caseDetail.testStep')}</span>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                         <div>
-                          <span className="text-xs font-medium text-zinc-400 block mb-1">步骤动作</span>
+                          <span className="text-xs font-medium text-zinc-400 block mb-1">{t('views.test.caseDetail.stepAction')}</span>
                           <p className="text-sm text-zinc-300 whitespace-pre-wrap">{step.description}</p>
                         </div>
                         <div>
-                          <span className="text-xs font-medium text-zinc-400 block mb-1">预期结果</span>
+                          <span className="text-xs font-medium text-zinc-400 block mb-1">{t('views.test.caseDetail.expectedResult')}</span>
                           <p className="text-sm text-zinc-300 whitespace-pre-wrap">{step.expectedResult}</p>
                         </div>
                       </div>
@@ -240,17 +242,17 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm">
                     <User className="w-4.5 h-4.5 text-zinc-400" />
-                    <span className="text-zinc-400">创建人:</span>
+                    <span className="text-zinc-400">{t('views.test.caseDetail.createdBy')}</span>
                     <span className="text-zinc-300">{testCase.author.name}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <User className="w-4.5 h-4.5 text-zinc-400" />
-                    <span className="text-zinc-400">指派执行人:</span>
-                    <span className="text-zinc-300">{testCase.assignee?.name ?? '未指派'}</span>
+                    <span className="text-zinc-400">{t('views.test.caseDetail.assignee')}</span>
+                    <span className="text-zinc-300">{testCase.assignee?.name ?? t('views.test.caseDetail.unassigned')}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <Calendar className="w-4.5 h-4.5 text-zinc-400" />
-                    <span className="text-zinc-400">创建时间:</span>
+                    <span className="text-zinc-400">{t('views.test.caseDetail.createdAt')}</span>
                     <span className="text-zinc-300">
                       {testCase.createdAt ? new Date(testCase.createdAt).toLocaleString() : ''}
                     </span>
@@ -260,7 +262,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                 <div className="space-y-3">
                   {testCase.testData && (
                     <div className="space-y-1">
-                      <span className="text-xs font-medium text-zinc-400 block">测试数据:</span>
+                      <span className="text-xs font-medium text-zinc-400 block">{t('views.test.caseDetail.testData')}</span>
                       <p className="text-xs text-zinc-400 bg-zinc-900/40 p-2 border border-zinc-850 rounded font-mono break-all whitespace-pre-wrap">
                         {testCase.testData}
                       </p>
@@ -269,7 +271,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
 
                   {testCase.tags && testCase.tags.length > 0 && (
                     <div className="space-y-1.5">
-                      <span className="text-xs font-medium text-zinc-400 block">分类标签:</span>
+                      <span className="text-xs font-medium text-zinc-400 block">{t('views.test.caseDetail.tags')}</span>
                       <div className="flex flex-wrap gap-1.5">
                         {testCase.tags.map(t => (
                           <span
@@ -291,11 +293,11 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
           {activeTab === 'history' && (
             <div className="space-y-4">
               {isLoadingExecutions ? (
-                <p className="text-center text-sm text-zinc-400 py-8">正在载入执行记录...</p>
+                <p className="text-center text-sm text-zinc-400 py-8">{t('views.test.caseDetail.loadingHistory')}</p>
               ) : executions.length === 0 ? (
                 <div className="text-center py-12 border border-dashed border-zinc-800 rounded-xl">
                   <Clock className="w-8 h-8 text-zinc-400 mx-auto mb-2" />
-                  <p className="text-sm text-zinc-400">暂无执行历史记录</p>
+                  <p className="text-sm text-zinc-400">{t('views.test.caseDetail.noHistory')}</p>
                 </div>
               ) : (
                 <div className="relative border-l border-zinc-800 ml-3 pl-6 space-y-6 py-2">
@@ -319,23 +321,23 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                       <div className="p-3 bg-zinc-900/30 border border-zinc-850 rounded-lg space-y-2 text-xs">
                         {exec.environment && (
                           <div className="text-zinc-400">
-                            测试环境: <span className="text-zinc-300 font-mono">{exec.environment}</span>
+                            {t('views.test.caseDetail.execEnv')} <span className="text-zinc-300 font-mono">{exec.environment}</span>
                           </div>
                         )}
                         {exec.notes && (
                           <div className="text-zinc-400">
-                            执行说明: <span className="text-zinc-300">{exec.notes}</span>
+                            {t('views.test.caseDetail.execNotes')} <span className="text-zinc-300">{exec.notes}</span>
                           </div>
                         )}
                         {exec.duration !== undefined && (
                           <div className="text-zinc-400">
-                            耗时: <span className="text-zinc-300">{exec.duration} 秒</span>
+                            {t('views.test.caseDetail.execDuration')} <span className="text-zinc-300">{exec.duration} {t('views.test.caseDetail.execDurationUnit')}</span>
                           </div>
                         )}
                         {exec.attachments && exec.attachments.length > 0 && (
                           <div className="space-y-1.5 pt-1">
                             <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
-                              验证截图
+                              {t('views.test.caseDetail.screenshots')}
                             </span>
                             <div className="flex flex-wrap gap-2">
                               {exec.attachments.map((att) => (
@@ -364,7 +366,7 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
               {linkedBugs.length === 0 ? (
                 <div className="text-center py-12 border border-dashed border-zinc-800 rounded-xl">
                   <CheckCircle className="w-8 h-8 text-emerald-600/60 mx-auto mb-2" />
-                  <p className="text-sm text-zinc-400">太棒了，此用例目前未关联任何缺陷！</p>
+                  <p className="text-sm text-zinc-400">{t('views.test.caseDetail.noBugs')}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -386,8 +388,8 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
                         {bug.title}
                       </h5>
                       <div className="flex items-center gap-3 mt-3 text-xs text-zinc-400">
-                        <span>严重程度: <strong className="text-zinc-400">{bug.severity}</strong></span>
-                        <span>优先级: <strong className="text-zinc-400">{bug.priority}</strong></span>
+                        <span>{t('views.test.caseDetail.severity')} <strong className="text-zinc-400">{bug.severity}</strong></span>
+                        <span>{t('views.test.caseDetail.priority')} <strong className="text-zinc-400">{bug.priority}</strong></span>
                       </div>
                     </a>
                   ))}
@@ -416,12 +418,12 @@ export function TestCaseDetailDrawer({ open, onClose, projectId, testCase }: Tes
             <div className="overflow-auto max-h-[80vh] flex items-center justify-center rounded-lg">
               <AuthImage
                 src={previewUrl}
-                alt="截图大图预览"
+                alt={t('views.test.caseDetail.previewAlt')}
                 className="max-w-full max-h-full object-contain"
               />
             </div>
             <div className="text-center py-2 text-xs text-zinc-400">
-              按 ESC 键或点击背景任意位置关闭
+              {t('views.test.caseDetail.lightboxHint')}
             </div>
           </div>
         </div>

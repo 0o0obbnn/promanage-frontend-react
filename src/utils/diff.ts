@@ -2,13 +2,13 @@
  * 行级文本差异对比引擎 (LCS / Myers 算法变体)
  */
 
-export interface DiffLine {
+interface DiffLine {
   type: 'added' | 'removed' | 'unchanged' | 'empty'
   lineNum?: number
   content: string
 }
 
-export interface AlignedDiffResult {
+interface AlignedDiffResult {
   left: DiffLine
   right: DiffLine
 }

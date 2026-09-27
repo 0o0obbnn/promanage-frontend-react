@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Project } from '@/types/project'
 import { AlertTriangle, Clock } from 'lucide-react'
 
@@ -7,7 +8,12 @@ interface RiskAlertCardProps {
 }
 
 export const RiskAlertCard: React.FC<RiskAlertCardProps> = ({ riskProject }) => {
-  const actions = ['调配资源', '推迟里程碑', '召集复盘']
+  const { t } = useTranslation()
+  const actions = [
+    t('views.project.risk.allocateResource'),
+    t('views.project.risk.delayMilestone'),
+    t('views.project.risk.callRetrospective')
+  ]
   const burndownData = [100, 85, 90, 70, 65, 40, 20]
 
   return (
@@ -24,7 +30,7 @@ export const RiskAlertCard: React.FC<RiskAlertCardProps> = ({ riskProject }) => 
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="w-5 h-5 text-pink-500 shrink-0" />
             <h3 className="text-base font-semibold text-pink-400">
-              {riskProject?.name || 'Helios 交付'} • TOP RISK ALERT
+              {riskProject?.name || t('views.project.risk.defaultName')} • TOP RISK ALERT
             </h3>
           </div>
           <span className="text-[9px] font-mono text-zinc-400 tracking-widest uppercase">
@@ -52,9 +58,7 @@ export const RiskAlertCard: React.FC<RiskAlertCardProps> = ({ riskProject }) => 
         <div className="flex flex-col gap-3">
           <p className="text-xs text-zinc-300 leading-relaxed">
             <span className="text-pink-400 font-semibold mr-1">AI Risk Assessment:</span>
-            识别到 3 个关键瓶颈点：1. 核心中间件开发进度滞后 15%；
-            2. 缺陷修复率连续两周低于平均值 40%；
-            3. 团队负载超过 120%。建议立即介入。
+            {t('views.project.risk.assessment')}
           </p>
           <div className="flex gap-2">
             {actions.map((act) => (
@@ -99,7 +103,7 @@ export const RiskAlertCard: React.FC<RiskAlertCardProps> = ({ riskProject }) => 
         {/* Last Intervention */}
         <div className="flex items-center gap-2 p-2.5 bg-zinc-900/60 border border-zinc-850 rounded-lg">
           <Clock className="w-4 h-4 text-pink-500 shrink-0" />
-          <span className="text-xs text-zinc-300">上次干预: 2天前</span>
+          <span className="text-xs text-zinc-300">{t('views.project.risk.lastIntervention')}</span>
         </div>
       </div>
     </div>

@@ -18,8 +18,7 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
 export const QAWorkbench = () => {
-  const { i18n } = useTranslation()
-  const locale = i18n.language
+  const { t } = useTranslation()
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
   const agentStore = useCopilotStore()
@@ -40,7 +39,7 @@ export const QAWorkbench = () => {
       const res = await getQaLab()
       setQaData(res)
     } catch {
-      toast.error(locale === 'zh-CN' ? '获取 QA 实验室大盘数据失败' : 'Failed to fetch QA data')
+      toast.error(t('views.dashboard.qaWorkbench.fetchFailed'))
     } finally {
       setLoading(false)
     }
@@ -92,22 +91,18 @@ export const QAWorkbench = () => {
   }, [qaData])
 
   const handleRunSuite = (name: string) => {
-    toast.success(locale === 'zh-CN' ? `测试套件 [${name}] 执行计划已调度，正在启动 Docker 云沙箱...` : `Suite [${name}] scheduled on sandbox.`)
+    toast.success(t('views.dashboard.qaWorkbench.runSuiteToast', { name }))
   }
 
   const handleNewBug = () => {
-    toast.info(locale === 'zh-CN' ? '正在拉起 Jira/GitHub Issue 测试模版...' : 'Opening Jira/GitHub template...')
+    toast.info(t('views.dashboard.qaWorkbench.newBugToast'))
   }
 
   const handleReevaluate = async () => {
-    const loadingToast = toast.loading(locale === 'zh-CN' ? '正在重新扫描分支 E2E 与 Sonar 覆盖率...' : 'Scanning branch coverage...')
+    const loadingToast = toast.loading(t('views.dashboard.qaWorkbench.reevaluateLoading'))
     await new Promise((resolve) => setTimeout(resolve, 800))
     toast.dismiss(loadingToast)
-    toast.success(
-      locale === 'zh-CN'
-        ? '重评估完成。由于 E2E 覆盖率仍低于 65%，维持 BLOCK 拦截决策。'
-        : 'Reevaluation complete. Low coverage blocks release.'
-    )
+    toast.success(t('views.dashboard.qaWorkbench.reevaluateDone'))
   }
 
   const handleOverrideGate = () => {
@@ -120,11 +115,7 @@ export const QAWorkbench = () => {
           blockers: []
         }
       })
-      toast.warning(
-        locale === 'zh-CN'
-          ? '⚠️ 管理员强制签发 Release 准入豁免证书！当前发布门禁已置为 PASS。'
-          : '⚠️ Override granted! Release gate set to PASS.'
-      )
+      toast.warning(t('views.dashboard.qaWorkbench.overrideToast'))
     }
   }
 
@@ -134,11 +125,7 @@ export const QAWorkbench = () => {
         ...qaData,
         aiTestQueue: qaData.aiTestQueue.filter((item) => item.id !== id)
       })
-      toast.success(
-        locale === 'zh-CN'
-          ? 'AI 测试用例已采纳，已自动导入 Playwright 主用例套件！'
-          : 'AI test case adopted and loaded into Playwright.'
-      )
+      toast.success(t('views.dashboard.qaWorkbench.adoptToast'))
     }
   }
 
@@ -154,11 +141,7 @@ export const QAWorkbench = () => {
     }
     setDiagnosingPipeId(pipe.id)
     try {
-      toast.info(
-        locale === 'zh-CN'
-          ? `Demo 模式：正在预览超时流水线 #${pipe.id} 的诊断追踪`
-          : `Demo: Waking up diagnostics for #${pipe.id}`
-      )
+      toast.info(t('views.dashboard.qaWorkbench.demoDiagnose', { id: pipe.id }))
       await agentStore.runPipelineScan(pipe.id, pipe.title)
     } catch (error) {
       showAgentDemoWarning(error)
@@ -171,13 +154,10 @@ export const QAWorkbench = () => {
     () => [
       {
         id: 'E2E-708',
-        title:
-          locale === 'zh-CN'
-            ? 'Playwright: 项目看板卡片拖拽回归缺陷'
-            : 'Playwright: Project board card drag regression'
+        title: t('views.dashboard.qaWorkbench.pipelineTitle')
       }
     ],
-    [locale]
+    [t]
   )
 
   // Drag and drop handlers
@@ -222,10 +202,10 @@ export const QAWorkbench = () => {
       <header className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-zinc-805 pb-4 gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono text-emerald-400 tracking-wider">
-            QA_LAB_SYSTEM_CONTROL // {locale === 'zh-CN' ? '测试实验室驾驶舱' : 'QA LAB CONTROL CENTER'}
+            QA_LAB_SYSTEM_CONTROL // {t('views.dashboard.qaWorkbench.badge')}
           </span>
           <h1 className="text-2xl font-semibold font-serif tracking-tight text-zinc-100 mt-2">
-            {locale === 'zh-CN' ? '测试矩阵与 AI 自动验证中心' : 'Test Matrix & AI Verification Center'}
+            {t('views.dashboard.qaWorkbench.title')}
           </h1>
         </div>
         <button
@@ -241,15 +221,15 @@ export const QAWorkbench = () => {
       {!loading && qaData && (
         <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-emerald-950/5 border border-emerald-500/10 rounded-xl p-4 flex flex-col justify-between min-h-[80px]">
-            <span className="text-[10px] font-mono text-zinc-400 tracking-wider uppercase">AVG_COVERAGE / 平均覆盖率</span>
+            <span className="text-[10px] font-mono text-zinc-400 tracking-wider uppercase">{t('views.dashboard.qaWorkbench.avgCoverage')}</span>
             <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">{avgCoverage}%</div>
           </div>
           <div className="bg-rose-950/5 border border-rose-500/10 rounded-xl p-4 flex flex-col justify-between min-h-[80px]">
-            <span className="text-[10px] font-mono text-zinc-400 tracking-wider uppercase">DEFECTS_ACTIVE / 活跃缺陷</span>
+            <span className="text-[10px] font-mono text-zinc-400 tracking-wider uppercase">{t('views.dashboard.qaWorkbench.defectsActive')}</span>
             <div className="text-2xl font-bold font-mono text-rose-500 mt-1">{activeDefectsCount}</div>
           </div>
           <div className="bg-amber-950/5 border border-amber-500/10 rounded-xl p-4 flex flex-col justify-between min-h-[80px]">
-            <span className="text-[10px] font-mono text-zinc-400 tracking-wider uppercase">RELEASE_GATE / 门禁状态</span>
+            <span className="text-[10px] font-mono text-zinc-400 tracking-wider uppercase">{t('views.dashboard.qaWorkbench.releaseGate')}</span>
             <div className={`text-2xl font-bold font-mono mt-1 ${gateStatusClass}`}>{gateStatusLabel}</div>
           </div>
         </section>
@@ -259,7 +239,7 @@ export const QAWorkbench = () => {
         <div className="flex flex-col items-center justify-center min-h-[40vh] gap-3">
           <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
           <span className="text-xs font-mono text-emerald-500">
-            {locale === 'zh-CN' ? '正在连接测试沙箱，拉取最新报告...' : 'Resolving sandbox logs and reports...'}
+            {t('views.dashboard.qaWorkbench.loading')}
           </span>
         </div>
       ) : qaData ? (
@@ -290,7 +270,7 @@ export const QAWorkbench = () => {
                   <button
                     type="button"
                     className="p-1 rounded bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    aria-label="上移卡片"
+                    aria-label={t('views.dashboard.qaWorkbench.moveUpCard')}
                     disabled={cardIndex === 0}
                     onClick={() => moveCard(card.id, -1)}
                   >
@@ -299,7 +279,7 @@ export const QAWorkbench = () => {
                   <button
                     type="button"
                     className="p-1 rounded bg-zinc-800/60 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                    aria-label="下移卡片"
+                    aria-label={t('views.dashboard.qaWorkbench.moveDownCard')}
                     disabled={cardIndex === orderedCards.length - 1}
                     onClick={() => moveCard(card.id, 1)}
                   >
@@ -311,7 +291,7 @@ export const QAWorkbench = () => {
                   <div className="space-y-4 select-none">
                     <div>
                       <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">TEST_SUITE_MATRIX</span>
-                      <h2 className="text-base font-semibold text-zinc-100 mt-0.5">{locale === 'zh-CN' ? '测试套件矩阵' : 'Test Suites'}</h2>
+                      <h2 className="text-base font-semibold text-zinc-100 mt-0.5">{t('views.dashboard.qaWorkbench.testSuites')}</h2>
                     </div>
                     <div className="space-y-3.5">
                       {qaData.testMatrix.map((suite) => (
@@ -330,7 +310,7 @@ export const QAWorkbench = () => {
                               onClick={() => handleRunSuite(suite.suiteName)}
                               className="py-1 px-2.5 rounded bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 font-mono text-[9px] font-bold border border-emerald-500/20 transition-all cursor-pointer shrink-0"
                             >
-                              {locale === 'zh-CN' ? '重新跑测' : 'RUN'}
+                              {t('views.dashboard.qaWorkbench.runSuite')}
                             </button>
                           </div>
                         </div>
@@ -343,7 +323,7 @@ export const QAWorkbench = () => {
                   <div className="space-y-4 select-none">
                     <div>
                       <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">DEFECT_LIFECYCLE</span>
-                      <h2 className="text-base font-semibold text-zinc-100 mt-0.5">{locale === 'zh-CN' ? '缺陷生命周期跟踪' : 'Defect Tracking'}</h2>
+                      <h2 className="text-base font-semibold text-zinc-100 mt-0.5">{t('views.dashboard.qaWorkbench.defectTracking')}</h2>
                     </div>
                     <div className="space-y-2.5 max-h-[220px] overflow-y-auto pr-1">
                       {qaData.defectLifecycle.map((defect) => (
@@ -368,7 +348,7 @@ export const QAWorkbench = () => {
                       className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-emerald-500/30 rounded-xl text-emerald-400 hover:bg-emerald-500/5 transition-all text-xs cursor-pointer bg-transparent"
                     >
                       <Plus size={12} />
-                      <span>{locale === 'zh-CN' ? '报告新缺陷' : 'Report Defect'}</span>
+                      <span>{t('views.dashboard.qaWorkbench.reportDefect')}</span>
                     </button>
                   </div>
                 )}
@@ -377,7 +357,7 @@ export const QAWorkbench = () => {
                   <div className="space-y-4 select-none">
                     <div>
                       <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">RELEASE_GATE_DECISION</span>
-                      <h2 className="text-base font-semibold text-zinc-100 mt-0.5">{locale === 'zh-CN' ? 'Sprint 发布门禁' : 'Release Gate'}</h2>
+                      <h2 className="text-base font-semibold text-zinc-100 mt-0.5">{t('views.dashboard.qaWorkbench.releaseGateTitle')}</h2>
                     </div>
                     <div className="space-y-4">
                       <div className={`p-4 rounded-xl border flex flex-col gap-1.5 ${
@@ -410,14 +390,14 @@ export const QAWorkbench = () => {
                           onClick={handleReevaluate}
                           className="py-1.5 px-3 rounded-lg border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-zinc-200 text-xs font-semibold transition-all cursor-pointer bg-transparent"
                         >
-                          {locale === 'zh-CN' ? '重新评估' : 'Reevaluate'}
+                          {t('views.dashboard.qaWorkbench.reevaluate')}
                         </button>
                         {qaData.releaseGate.decision !== 'pass' && (
                           <button
                             onClick={() => setConfirmOverride(true)}
                             className="py-1.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold border-none cursor-pointer transition-all"
                           >
-                            {locale === 'zh-CN' ? '强制通过' : 'Override'}
+                            {t('views.dashboard.qaWorkbench.override')}
                           </button>
                         )}
                       </div>
@@ -451,7 +431,7 @@ export const QAWorkbench = () => {
                                 ) : (
                                   <Zap size={12} />
                                 )}
-                                <span>{locale === 'zh-CN' ? '诊断分析' : 'DIAGNOSE'}</span>
+                                <span>{t('views.dashboard.qaWorkbench.diagnose')}</span>
                               </button>
                               )}
                             </div>
@@ -465,7 +445,7 @@ export const QAWorkbench = () => {
                       <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest block border-b border-zinc-805 pb-1.5">// AI_RECOMMENDED_CASES</span>
                       <div className="space-y-2.5">
                         {qaData.aiTestQueue.length === 0 ? (
-                          <div className="text-xs font-mono text-zinc-400">No suggestions pending.</div>
+                          <div className="text-xs font-mono text-zinc-400">{t('views.dashboard.qaWorkbench.noSuggestions')}</div>
                         ) : (
                           qaData.aiTestQueue.map((item) => (
                             <div key={item.id} className="flex justify-between items-center gap-4 p-3 bg-zinc-950/20 border border-zinc-850/60 rounded-xl">
@@ -477,7 +457,7 @@ export const QAWorkbench = () => {
                                 onClick={() => handleAdoptCase(item.id)}
                                 className="py-1 px-2.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[10px] font-semibold border-none transition-all cursor-pointer shrink-0"
                               >
-                                {locale === 'zh-CN' ? '采纳' : 'ADOPT'}
+                                {t('views.dashboard.qaWorkbench.adopt')}
                               </button>
                             </div>
                           ))
@@ -492,20 +472,16 @@ export const QAWorkbench = () => {
         </div>
       ) : (
         <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="text-zinc-400 font-mono text-xs">No dashboard data available...</div>
+          <div className="text-zinc-400 font-mono text-xs">{t('views.dashboard.qaWorkbench.noData')}</div>
         </div>
       )}
 
       <ConfirmDialog
         open={confirmOverride}
-        title={locale === 'zh-CN' ? '确认强制通过' : 'Confirm Override'}
-        message={
-          locale === 'zh-CN'
-            ? '⚠️ 确定要强制签发 Release 准入豁免证书吗？此操作将绕过发布门禁拦截，将门禁状态置为 PASS。'
-            : '⚠️ Override the release gate? This will bypass the blocking issues and set the gate decision to PASS.'
-        }
+        title={t('views.dashboard.qaWorkbench.confirmOverride')}
+        message={t('views.dashboard.qaWorkbench.confirmOverrideMsg')}
         variant="danger"
-        confirmText={locale === 'zh-CN' ? '强制通过' : 'Override'}
+        confirmText={t('views.dashboard.qaWorkbench.override')}
         onConfirm={() => {
           setConfirmOverride(false)
           handleOverrideGate()

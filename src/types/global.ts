@@ -99,16 +99,6 @@ export interface ProblemDetail {
 }
 
 /**
- * 分页参数
- */
-export interface PaginationParams {
-  page: number
-  pageSize: number
-  sort?: string
-  order?: 'asc' | 'desc'
-}
-
-/**
  * 分页响应数据
  */
 export interface PageResult<T = unknown> {
@@ -117,43 +107,6 @@ export interface PageResult<T = unknown> {
   page: number
   pageSize: number
   totalPages: number
-}
-
-/**
- * 项目状态
- */
-export enum ProjectStatus {
-  ACTIVE = 'ACTIVE',
-  COMPLETED = 'COMPLETED',
-  ARCHIVED = 'ARCHIVED'
-}
-
-/**
- * 项目信息
- */
-export interface ProjectInfo {
-  id: number
-  name: string
-  description: string
-  status: ProjectStatus
-  ownerId: number
-  ownerName: string
-  memberCount: number
-  createdAt: string
-  updatedAt: string
-}
-
-/**
- * 菜单项配置
- */
-export interface MenuItem {
-  key: string
-  label: string
-  icon?: string
-  path?: string
-  children?: MenuItem[]
-  badge?: number
-  permissions?: string[]
 }
 
 declare global {

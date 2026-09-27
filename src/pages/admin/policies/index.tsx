@@ -14,11 +14,17 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 
-const RISK_LABEL: Record<string, { text: string; cls: string }> = {
-  LOW: { text: '低', cls: 'bg-zinc-800 text-zinc-400' },
-  MEDIUM: { text: '中', cls: 'bg-amber-500/10 text-amber-400' },
-  HIGH: { text: '高', cls: 'bg-orange-500/10 text-orange-400' },
-  CRITICAL: { text: '严重', cls: 'bg-rose-500/10 text-rose-400' },
+const RISK_CLS: Record<string, string> = {
+  LOW: 'bg-zinc-800 text-zinc-400',
+  MEDIUM: 'bg-amber-500/10 text-amber-400',
+  HIGH: 'bg-orange-500/10 text-orange-400',
+  CRITICAL: 'bg-rose-500/10 text-rose-400',
+}
+const RISK_KEY: Record<string, string> = {
+  LOW: 'riskLow',
+  MEDIUM: 'riskMedium',
+  HIGH: 'riskHigh',
+  CRITICAL: 'riskCritical',
 }
 
 // 策略配置编辑表单
@@ -90,13 +96,13 @@ function PolicyConfigForm({ policy, onClose }: { policy: PolicyItem; onClose: ()
     <div className="mt-3 pt-3 border-t border-zinc-800 space-y-3">
       {Object.entries(config).map(([key, value]) => renderConfigField(key, value))}
       <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose} className="h-7 text-xs">取消</Button>
+        <Button variant="outline" onClick={onClose} className="h-7 text-xs">{t('views.admin.policies.cancel')}</Button>
         <Button
           onClick={() => updateMutation.mutate()}
           disabled={updateMutation.isPending}
           className="bg-indigo-600 hover:bg-indigo-500 text-white h-7 text-xs"
         >
-          {updateMutation.isPending ? '保存中...' : '保存'}
+          {updateMutation.isPending ? t('views.admin.policies.saving') : t('views.admin.policies.save')}
         </Button>
       </div>
     </div>
@@ -126,18 +132,19 @@ export function AdminPolicies() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold text-zinc-100">策略管理</h1>
-        <p className="text-xs text-zinc-400 mt-0.5">管理安全策略与审批规则的启停</p>
+        <h1 className="text-lg font-semibold text-zinc-100">{t('views.admin.policies.title')}</h1>
+        <p className="text-xs text-zinc-400 mt-0.5">{t('views.admin.policies.subtitle')}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {isLoading ? (
-          <div className="col-span-full text-center py-10 text-zinc-400 text-xs">加载中...</div>
+          <div className="col-span-full text-center py-10 text-zinc-400 text-xs">{t('views.admin.policies.loading')}</div>
         ) : list.length === 0 ? (
-          <div className="col-span-full text-center py-10 text-zinc-400 text-xs">暂无策略</div>
+          <div className="col-span-full text-center py-10 text-zinc-400 text-xs">{t('views.admin.policies.empty')}</div>
         ) : (
           list.map((p: PolicyItem) => {
-            const risk = RISK_LABEL[p.riskLevel] ?? RISK_LABEL.LOW
+            const riskCls = RISK_CLS[p.riskLevel] ?? RISK_CLS.LOW
+            const riskText = t(`views.admin.policies.${RISK_KEY[p.riskLevel] ?? RISK_KEY.LOW}`)
             const isExpanded = expandedId === p.id
             return (
               <div key={p.id} className="bg-zinc-900/40 border border-zinc-800 rounded-xl p-4">
@@ -145,22 +152,22 @@ export function AdminPolicies() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-medium text-zinc-100 truncate">{p.name}</h3>
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${risk.cls}`}>{risk.text}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${riskCls}`}>{riskText}</span>
                     </div>
                     <p className="text-xs text-zinc-400 mt-1 font-mono">{p.scope}</p>
-                    <p className="text-[10px] text-zinc-400 mt-1">更新于 {p.updatedAt ?? '-'}</p>
+                    <p className="text-[10px] text-zinc-400 mt-1">{t('views.admin.policies.updatedAgo', { time: p.updatedAt ?? '-' })}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Can permission="policy:update" fallback={
                       <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${p.enabled ? 'bg-emerald-500/10 text-emerald-400' : 'bg-zinc-800 text-zinc-400'}`}>
-                        {p.enabled ? '启用' : '停用'}
+                        {p.enabled ? t('views.admin.policies.enabled') : t('views.admin.policies.disabled')}
                       </span>
                     }>
                       <button
                         onClick={() => toggleMutation.mutate({ id: p.id, enabled: !p.enabled })}
                         disabled={toggleMutation.isPending}
                         className={`relative w-10 h-5 rounded-full transition-colors shrink-0 ${p.enabled ? 'bg-indigo-600' : 'bg-zinc-700'}`}
-                        title={p.enabled ? '点击禁用' : '点击启用'}
+                        title={p.enabled ? t('views.admin.policies.clickToDisable') : t('views.admin.policies.clickToEnable')}
                       >
                         <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${p.enabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
                       </button>
@@ -168,7 +175,7 @@ export function AdminPolicies() {
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : p.id)}
                       className="w-7 h-7 rounded border border-zinc-800 hover:border-zinc-600 text-zinc-400 inline-flex items-center justify-center transition-colors"
-                      title={isExpanded ? '收起配置' : '展开配置'}
+                      title={isExpanded ? t('views.admin.policies.collapseConfig') : t('views.admin.policies.expandConfig')}
                     >
                       {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                     </button>

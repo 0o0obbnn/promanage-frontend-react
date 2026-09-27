@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import axios from 'axios'
-import { getToken } from '@/utils/auth'
 import { Loader2 } from 'lucide-react'
+import { fetchBlob } from '@/api/request'
 
 interface AuthImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallback?: React.ReactNode
@@ -35,14 +34,7 @@ export const AuthImage: React.FC<AuthImageProps> = ({
       setLoading(true)
       setError(false)
       try {
-        const token = getToken()
-        const response = await axios.get(src, {
-          responseType: 'blob',
-          headers: {
-            'Authorization': token ? `Bearer ${token}` : ''
-          }
-        })
-        const blob = response.data
+        const blob = await fetchBlob(src)
         currentObjectUrl = URL.createObjectURL(blob)
         setObjectUrl(currentObjectUrl)
       } catch (err) {

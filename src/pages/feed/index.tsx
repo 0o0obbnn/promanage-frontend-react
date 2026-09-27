@@ -10,6 +10,7 @@ import { feedApi } from '@/api/modules/feed'
 import type { FeedItem, FeedType } from '@/api/modules/feed'
 import { usePagination } from '@/lib/pagination'
 import { Pagination } from '@/components/common/Pagination'
+import { useTranslation } from 'react-i18next'
 
 const TYPE_ICON: Record<FeedType, typeof FileText> = {
   project: FolderGit2,
@@ -42,6 +43,7 @@ function getFeedTarget(item: FeedItem): string {
 }
 
 export function FeedPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { page, pageSize, setPage } = usePagination(20)
   const [typeFilter, setTypeFilter] = useState<FeedType | 'all'>('all')
@@ -56,27 +58,27 @@ export function FeedPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold text-zinc-100">内容流</h1>
-        <p className="text-xs text-zinc-400 mt-0.5">订阅的项目动态与协作活动</p>
+        <h1 className="text-lg font-semibold text-zinc-100">{t('views.feed.title')}</h1>
+        <p className="text-xs text-zinc-400 mt-0.5">{t('views.feed.subtitle')}</p>
       </div>
 
       <div className="flex items-center gap-1.5">
-        {(['all', 'project', 'task', 'document', 'change'] as const).map((t) => (
+        {(['all', 'project', 'task', 'document', 'change'] as const).map((ft) => (
           <button
-            key={t}
-            onClick={() => { setTypeFilter(t); setPage(1) }}
-            className={`px-3 py-1 rounded-full text-xs transition-colors capitalize ${typeFilter === t ? 'bg-indigo-600 text-white' : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'}`}
+            key={ft}
+            onClick={() => { setTypeFilter(ft); setPage(1) }}
+            className={`px-3 py-1 rounded-full text-xs transition-colors capitalize ${typeFilter === ft ? 'bg-indigo-600 text-white' : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'}`}
           >
-            {t === 'all' ? '全部' : t}
+            {ft === 'all' ? t('views.feed.all') : ft}
           </button>
         ))}
       </div>
 
       <div className="space-y-2">
         {isLoading ? (
-          <div className="text-center py-10 text-zinc-400 text-xs">加载中...</div>
+          <div className="text-center py-10 text-zinc-400 text-xs">{t('common.loading')}</div>
         ) : list.length === 0 ? (
-          <div className="text-center py-10 text-zinc-400 text-xs border border-dashed border-zinc-800 rounded-xl">暂无动态</div>
+          <div className="text-center py-10 text-zinc-400 text-xs border border-dashed border-zinc-800 rounded-xl">{t('views.feed.empty')}</div>
         ) : (
           list.map((item) => {
             const Icon = TYPE_ICON[item.type] ?? FileText
@@ -85,7 +87,7 @@ export function FeedPage() {
                 key={item.id}
                 onClick={() => navigate(getFeedTarget(item))}
                 className="flex items-start gap-3 bg-zinc-900/40 border border-zinc-800 rounded-lg px-4 py-3 hover:border-zinc-700 hover:bg-zinc-900/70 transition-colors cursor-pointer"
-                title="点击查看详情"
+                title={t('views.feed.viewDetail')}
               >
                 <div className="w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
                   <Icon size={14} className="text-zinc-400" />

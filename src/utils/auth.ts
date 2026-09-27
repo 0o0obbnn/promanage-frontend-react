@@ -4,10 +4,10 @@
 import { SecureStorage } from './storage'
 
 /**
- * Token存储键
+ * Token存储键（模块内部使用，不对外导出）
  */
-export const TOKEN_KEY = 'token'
-export const REFRESH_TOKEN_KEY = 'refreshToken'
+const TOKEN_KEY = 'token'
+const REFRESH_TOKEN_KEY = 'refreshToken'
 export const USER_INFO_KEY = 'userInfo'
 
 /**

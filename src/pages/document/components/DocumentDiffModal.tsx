@@ -9,6 +9,7 @@ import {
 import { Loader2 } from 'lucide-react'
 import * as documentApi from '@/api/modules/document'
 import { computeLineDiff } from '@/utils/diff'
+import { useTranslation } from 'react-i18next'
 
 interface DocumentDiffModalProps {
   open: boolean
@@ -22,13 +23,17 @@ export const DocumentDiffModal: React.FC<DocumentDiffModalProps> = ({
   open,
   onOpenChange,
   documentId,
-  fromVersionName = '旧版本',
-  toVersionName = '新版本'
+  fromVersionName,
+  toVersionName
 }) => {
+  const { t } = useTranslation()
+  const fromVer = fromVersionName || t('views.document.diff.oldVersion')
+  const toVer = toVersionName || t('views.document.diff.newVersion')
+
   const { data: diffData, isLoading, error } = useQuery({
-    queryKey: ['documents', 'diff', documentId, fromVersionName, toVersionName],
-    queryFn: () => documentApi.diffDocumentVersions(documentId, fromVersionName, toVersionName),
-    enabled: open && !!documentId && !!fromVersionName && !!toVersionName
+    queryKey: ['documents', 'diff', documentId, fromVer, toVer],
+    queryFn: () => documentApi.diffDocumentVersions(documentId, fromVer, toVer),
+    enabled: open && !!documentId && !!fromVer && !!toVer
   })
 
   const diffLines = useMemo(() => {
@@ -54,15 +59,15 @@ export const DocumentDiffModal: React.FC<DocumentDiffModalProps> = ({
       <DialogContent className="max-w-6xl bg-zinc-950 border border-zinc-800 text-zinc-100 h-[80vh] flex flex-col">
         <DialogHeader className="border-b border-zinc-850 pb-3 flex-shrink-0">
           <DialogTitle className="text-zinc-100 flex items-center justify-between pr-6">
-            <span>文档版本对比</span>
+            <span>{t('views.document.diff.title')}</span>
             <div className="flex items-center space-x-6 text-xs font-normal text-zinc-400">
               <div className="flex items-center space-x-2">
                 <span className="w-2 h-2 rounded-full bg-red-500"></span>
-                <span>V{fromVersionName} (已删除)</span>
+                <span>{t('views.document.diff.removedLabel', { version: fromVer })}</span>
               </div>
               <div className="flex items-center space-x-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>V{toVersionName} (已新增)</span>
+                <span>{t('views.document.diff.addedLabel', { version: toVer })}</span>
               </div>
             </div>
           </DialogTitle>
@@ -71,23 +76,23 @@ export const DocumentDiffModal: React.FC<DocumentDiffModalProps> = ({
         {isLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center space-y-2 text-zinc-450">
             <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
-            <p className="text-sm">正在计算行级差异...</p>
+            <p className="text-sm">{t('views.document.diff.computing')}</p>
           </div>
         ) : error ? (
           <div className="flex-1 flex flex-col items-center justify-center text-zinc-400">
-            <p className="text-sm text-red-400">加载差异对比数据失败</p>
-            <p className="text-xs text-zinc-400 mt-1">{error instanceof Error ? error.message : '未知错误'}</p>
+            <p className="text-sm text-red-400">{t('views.document.diff.loadFailed')}</p>
+            <p className="text-xs text-zinc-400 mt-1">{error instanceof Error ? error.message : t('views.document.diff.unknownError')}</p>
           </div>
         ) : diffLines.length === 0 ? (
           <div className="flex-1 flex items-center justify-center text-zinc-400 text-sm">
-            版本内容一致，无任何变更。
+            {t('views.document.diff.identical')}
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto border border-zinc-850 rounded-lg bg-zinc-900/30 divide-y divide-zinc-900">
             {/* Headers */}
             <div className="grid grid-cols-2 divide-x divide-zinc-850 bg-zinc-900 py-2 sticky top-0 z-10 text-xs font-medium text-zinc-450">
-              <div className="px-4">V{fromVersionName}</div>
-              <div className="px-4">V{toVersionName}</div>
+              <div className="px-4">V{fromVer}</div>
+              <div className="px-4">V{toVer}</div>
             </div>
 
             {/* Diff content rows */}

@@ -153,7 +153,7 @@ export const mockTimelineEvents: TimelineEvent[] = [
   {
     id: '1',
     time: '14:20',
-    type: '更新',
+    type: 'update',
     user: '李航',
     userColor: '#06b6d4',
     projectName: 'Phoenix',
@@ -162,7 +162,7 @@ export const mockTimelineEvents: TimelineEvent[] = [
   {
     id: '2',
     time: '12:05',
-    type: '预警',
+    type: 'alert',
     user: '系统',
     userColor: '#eab308',
     projectName: 'Atlas',
@@ -171,7 +171,7 @@ export const mockTimelineEvents: TimelineEvent[] = [
   {
     id: '3',
     time: '09:45',
-    type: '缺陷',
+    type: 'bug',
     user: '王琪',
     userColor: '#06b6d4',
     projectName: 'Helios',
@@ -180,7 +180,7 @@ export const mockTimelineEvents: TimelineEvent[] = [
   {
     id: '4',
     time: '昨天',
-    type: '交付',
+    type: 'delivery',
     user: '自动',
     userColor: '#22c55e',
     projectName: 'Nova',
@@ -189,7 +189,7 @@ export const mockTimelineEvents: TimelineEvent[] = [
   {
     id: '5',
     time: '昨天',
-    type: '系统',
+    type: 'system',
     user: 'HERMES',
     userColor: '#06b6d4',
     projectName: '系统服务',

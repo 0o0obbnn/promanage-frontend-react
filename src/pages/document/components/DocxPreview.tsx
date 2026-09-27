@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { renderAsync } from 'docx-preview'
 import DOMPurify from 'dompurify'
-import axios from 'axios'
 import { Loader2, AlertCircle } from 'lucide-react'
-import { getToken } from '@/utils/auth'
+import { useTranslation } from 'react-i18next'
+import { fetchBlob } from '@/api/request'
 
 interface DocxPreviewProps {
   url: string
@@ -19,6 +19,7 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({
   onTextSelect
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -29,14 +30,7 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({
       setLoading(true)
       setError(null)
       try {
-        const token = getToken()
-        const response = await axios.get(url, {
-          responseType: 'blob',
-          headers: {
-            'Authorization': token ? `Bearer ${token}` : ''
-          }
-        })
-        const blob = response.data
+        const blob = await fetchBlob(url)
 
         if (containerRef.current) {
           containerRef.current.innerHTML = ''
@@ -57,7 +51,7 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({
         }
       } catch (err: unknown) {
         console.error('Failed to render docx:', err)
-        setError('无法加载或解析该 Word 文档。请确认文件完好或直接下载查看。')
+        setError(t('views.document.preview.docxParseError'))
       } finally {
         setLoading(false)
       }
@@ -128,7 +122,7 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({
       {loading && (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-900/80 z-10 py-20">
           <Loader2 className="h-8 w-8 animate-spin text-indigo-500 mb-2" />
-          <p className="text-xs text-zinc-400">正在解析 Word 文档，请稍候…</p>
+          <p className="text-xs text-zinc-400">{t('views.document.preview.docxLoading')}</p>
         </div>
       )}
 

@@ -219,7 +219,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
         <DialogHeader className="border-b border-zinc-800/60 pb-4 mb-6">
           <DialogTitle className="text-xl font-bold flex items-center gap-2 text-indigo-400">
             <Sparkles className="w-5 h-5" />
-            {isEdit ? '编辑测试用例' : '新建测试用例'}
+            {isEdit ? t('views.test.testCases.titleEdit') : t('views.test.testCases.titleCreate')}
           </DialogTitle>
         </DialogHeader>
 
@@ -228,10 +228,10 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div>
-                <Label htmlFor="title" className="text-sm font-semibold text-zinc-300">用例标题 <span className="text-red-500">*</span></Label>
+                <Label htmlFor="title" className="text-sm font-semibold text-zinc-300">{t('views.test.testCases.caseTitle')} <span className="text-red-500">*</span></Label>
                 <Input
                   id="title"
-                  placeholder="请输入清晰、具体的用例标题"
+                  placeholder={t('views.test.testCases.caseTitlePlaceholder')}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="mt-1.5 w-full bg-zinc-900/40 border-zinc-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-sm h-10"
@@ -240,10 +240,10 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
               </div>
 
               <div>
-                <Label htmlFor="description" className="text-sm font-semibold text-zinc-300">用例描述</Label>
+                <Label htmlFor="description" className="text-sm font-semibold text-zinc-300">{t('views.test.testCases.description')}</Label>
                 <textarea
                   id="description"
-                  placeholder="说明此用例的测试目的或背景"
+                  placeholder={t('views.test.testCases.descriptionPlaceholder')}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="mt-1.5 w-full h-24 bg-zinc-900/40 border border-zinc-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-sm p-3 resize-none focus:outline-none"
@@ -251,10 +251,10 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
               </div>
 
               <div>
-                <Label htmlFor="preconditions" className="text-sm font-semibold text-zinc-300">前置条件</Label>
+                <Label htmlFor="preconditions" className="text-sm font-semibold text-zinc-300">{t('views.test.testCases.preconditions')}</Label>
                 <textarea
                   id="preconditions"
-                  placeholder="测试执行前需满足的状态，例如：1. 用户已登录\n2. 账户余额充足"
+                  placeholder={t('views.test.testCases.preconditionsPlaceholder')}
                   value={preconditions}
                   onChange={(e) => setPreconditions(e.target.value)}
                   className="mt-1.5 w-full h-20 bg-zinc-900/40 border border-zinc-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-sm p-3 resize-none focus:outline-none"
@@ -265,7 +265,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="type" className="text-sm font-semibold text-zinc-300">用例类型</Label>
+                  <Label htmlFor="type" className="text-sm font-semibold text-zinc-300">{t('views.test.testCases.type')}</Label>
                   <select
                     id="type"
                     value={type}
@@ -275,19 +275,19 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
                     }}
                     className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 text-sm text-zinc-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none h-10"
                   >
-                    <option value={TestCaseType.FUNCTIONAL}>功能测试</option>
-                    <option value={TestCaseType.UI}>UI 界面测试</option>
-                    <option value={TestCaseType.PERFORMANCE}>性能测试</option>
-                    <option value={TestCaseType.SECURITY}>安全测试</option>
-                    <option value={TestCaseType.INTEGRATION}>接口集成测试</option>
-                    <option value={TestCaseType.REGRESSION}>回归测试</option>
-                    <option value={TestCaseType.ACCEPTANCE}>验收测试</option>
-                    <option value={TestCaseType.UNIT}>单元测试</option>
+                    <option value={TestCaseType.FUNCTIONAL}>{t('views.test.testCases.typeFunctional')}</option>
+                    <option value={TestCaseType.UI}>{t('views.test.testCases.typeUi')}</option>
+                    <option value={TestCaseType.PERFORMANCE}>{t('views.test.testCases.typePerformance')}</option>
+                    <option value={TestCaseType.SECURITY}>{t('views.test.testCases.typeSecurity')}</option>
+                    <option value={TestCaseType.INTEGRATION}>{t('views.test.testCases.typeIntegration')}</option>
+                    <option value={TestCaseType.REGRESSION}>{t('views.test.testCases.typeRegression')}</option>
+                    <option value={TestCaseType.ACCEPTANCE}>{t('views.test.testCases.typeAcceptance')}</option>
+                    <option value={TestCaseType.UNIT}>{t('views.test.testCases.typeUnit')}</option>
                   </select>
                 </div>
 
                 <div>
-                  <Label htmlFor="priority" className="text-sm font-semibold text-zinc-300">优先级</Label>
+                  <Label htmlFor="priority" className="text-sm font-semibold text-zinc-300">{t('views.test.testCases.priority')}</Label>
                   <select
                     id="priority"
                     value={priority}
@@ -297,23 +297,23 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
                     }}
                     className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 text-sm text-zinc-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none h-10"
                   >
-                    <option value={TestCasePriority.LOW}>Low 低</option>
-                    <option value={TestCasePriority.MEDIUM}>Medium 中</option>
-                    <option value={TestCasePriority.HIGH}>High 高</option>
-                    <option value={TestCasePriority.URGENT}>Urgent 紧急</option>
+                    <option value={TestCasePriority.LOW}>{t('views.test.testCases.priorityLow')}</option>
+                    <option value={TestCasePriority.MEDIUM}>{t('views.test.testCases.priorityMedium')}</option>
+                    <option value={TestCasePriority.HIGH}>{t('views.test.testCases.priorityHigh')}</option>
+                    <option value={TestCasePriority.URGENT}>{t('views.test.testCases.priorityUrgent')}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="assignee" className="text-sm font-semibold text-zinc-300">指派执行人</Label>
+                <Label htmlFor="assignee" className="text-sm font-semibold text-zinc-300">{t('views.test.testCases.assignee')}</Label>
                 <select
                   id="assignee"
                   value={assigneeId || ''}
                   onChange={(e) => setAssigneeId(e.target.value ? Number(e.target.value) : undefined)}
                   className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 text-sm text-zinc-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none h-10"
                 >
-                  <option value="">待指派</option>
+                  <option value="">{t('views.test.testCases.unassigned')}</option>
                   {members.map((member) => (
                     <option key={member.id} value={member.id}>
                       {member.name}
@@ -323,10 +323,10 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
               </div>
 
               <div>
-                <Label htmlFor="testData" className="text-sm font-semibold text-zinc-300">测试数据</Label>
+                <Label htmlFor="testData" className="text-sm font-semibold text-zinc-300">{t('views.test.testCases.testData')}</Label>
                 <textarea
                   id="testData"
-                  placeholder="测试过程中所需的特定入参、测试账号或配置文件，如：\nusername=test1, password=123"
+                  placeholder={t('views.test.testCases.testDataPlaceholder')}
                   value={testData}
                   onChange={(e) => setTestData(e.target.value)}
                   className="mt-1.5 w-full h-20 bg-zinc-900/40 border border-zinc-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-sm p-3 resize-none focus:outline-none"
@@ -334,7 +334,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
               </div>
 
               <div>
-                <Label htmlFor="tags" className="text-sm font-semibold text-zinc-300">用例标签 (按回车添加)</Label>
+                <Label htmlFor="tags" className="text-sm font-semibold text-zinc-300">{t('views.test.testCases.tags')}</Label>
                 <div className="mt-1.5 flex flex-wrap gap-2 p-2 border border-zinc-800 bg-zinc-900/40 rounded-lg focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all duration-200">
                   {tags.map((tag) => (
                     <span
@@ -353,7 +353,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
                   ))}
                   <input
                     type="text"
-                    placeholder="例如: 烟雾测试, 主流程"
+                    placeholder={t('views.test.testCases.tagsPlaceholder')}
                     value={tagInput}
                     onChange={(e) => setTagInput(e.target.value)}
                     onKeyDown={handleAddTag}
@@ -367,7 +367,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
           {/* Section 2: Step Editor */}
           <div className="border-t border-zinc-800/60 pt-6">
             <div className="flex items-center justify-between mb-4">
-              <Label className="text-base font-bold text-zinc-200">结构化测试步骤 (至少填写 1 步)</Label>
+              <Label className="text-base font-bold text-zinc-200">{t('views.test.testCases.stepsTitle')}</Label>
               <Button
                 type="button"
                 variant="outline"
@@ -376,7 +376,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
                 className="bg-indigo-950/40 hover:bg-indigo-900/60 border-indigo-900/50 hover:border-indigo-800/80 text-indigo-300 text-xs flex items-center gap-1 rounded-lg"
               >
                 <Plus className="w-3.5 h-3.5" />
-                添加步骤
+                {t('views.test.testCases.addStep')}
               </Button>
             </div>
 
@@ -412,9 +412,9 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
 
                   <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-xs font-semibold text-zinc-400">步骤操作描述 <span className="text-red-500">*</span></Label>
+                      <Label className="text-xs font-semibold text-zinc-400">{t('views.test.testCases.stepAction')} <span className="text-red-500">*</span></Label>
                       <textarea
-                        placeholder={`请输入步骤 ${step.stepNumber} 的操作方法，如：“点击登录，输入账号 test”`}
+                        placeholder={t('views.test.testCases.stepActionPlaceholder', { num: step.stepNumber })}
                         value={step.description}
                         onChange={(e) => updateStep(idx, 'description', e.target.value)}
                         className="mt-1 w-full h-16 bg-zinc-950/40 border border-zinc-850 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-xs p-2 resize-none focus:outline-none"
@@ -422,9 +422,9 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
                       />
                     </div>
                     <div>
-                      <Label className="text-xs font-semibold text-zinc-400">预期输出结果 <span className="text-red-500">*</span></Label>
+                      <Label className="text-xs font-semibold text-zinc-400">{t('views.test.testCases.stepExpected')} <span className="text-red-500">*</span></Label>
                       <textarea
-                        placeholder={`请输入步骤 ${step.stepNumber} 的预期结果，如：“页面提示登录成功，跳转至主页”`}
+                        placeholder={t('views.test.testCases.stepExpectedPlaceholder', { num: step.stepNumber })}
                         value={step.expectedResult}
                         onChange={(e) => updateStep(idx, 'expectedResult', e.target.value)}
                         className="mt-1 w-full h-16 bg-zinc-950/40 border border-zinc-850 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-xs p-2 resize-none focus:outline-none"
@@ -457,14 +457,14 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
               onClick={onClose}
               className="text-zinc-400 hover:text-zinc-200 border border-transparent hover:bg-zinc-900 rounded-lg"
             >
-              取消
+              {t('views.test.testCases.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={isSaving}
               className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 px-6 rounded-lg transition-all active:scale-95 duration-150"
             >
-              {isSaving ? '保存中...' : '保存'}
+              {isSaving ? t('views.test.testCases.saving') : t('views.test.testCases.save')}
             </Button>
           </DialogFooter>
         </form>

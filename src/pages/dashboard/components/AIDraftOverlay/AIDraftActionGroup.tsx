@@ -5,8 +5,7 @@ import { useCopilotStore } from '@/stores/useCopilotStore'
 import { toast } from 'sonner'
 
 export const AIDraftActionGroup = () => {
-  const { t, i18n } = useTranslation()
-  const locale = i18n.language
+  const { t } = useTranslation()
 
   const agentStore = useCopilotStore()
   const isThinking = agentStore.copilotState === 'thinking'
@@ -24,17 +23,13 @@ export const AIDraftActionGroup = () => {
 
   const handleReject = () => {
     agentStore.resetCopilot()
-    toast.info(locale === 'zh-CN' ? '草稿已丢弃且暂存区已清空。' : 'Draft discarded and staging area cleared.')
+    toast.info(t('views.dashboard.aiDraftActionGroup.discardToast'))
   }
 
   const handleApply = () => {
     try {
       agentStore.applyDraftToProduction()
-      toast.success(
-        locale === 'zh-CN'
-          ? '授权发布成功！草稿方案已同步写入生产看板中。'
-          : 'Authorization complete! Successfully merged draft to production.'
-      )
+      toast.success(t('views.dashboard.aiDraftActionGroup.applyToast'))
     } catch (error) {
       showAgentDemoWarning(error)
     }

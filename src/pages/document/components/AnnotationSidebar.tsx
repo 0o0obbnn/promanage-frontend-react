@@ -8,6 +8,7 @@ import type { DocumentComment } from '@/types/document'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { format } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
+import { useTranslation } from 'react-i18next'
 
 
 interface AnnotationSidebarProps {
@@ -34,23 +35,24 @@ interface AnnotationSidebarProps {
 
 /** Status badge for annotation */
 const AnnotationStatusBadge: React.FC<{ status: DocumentComment['status'] }> = ({ status }) => {
+  const { t } = useTranslation()
   if (status === 'ACCEPTED') {
     return (
       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-        已采纳
+        {t('views.document.annotation.accepted')}
       </span>
     )
   }
   if (status === 'REJECTED') {
     return (
       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">
-        已驳回
+        {t('views.document.annotation.rejected')}
       </span>
     )
   }
   return (
     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
-      待处理
+      {t('views.document.annotation.pending')}
     </span>
   )
 }
@@ -130,6 +132,7 @@ const AnnotationCard: React.FC<{
   onUndoAccept: (id: number) => Promise<void>
   onDelete: (id: number) => Promise<void>
 }> = ({ comment, currentUserId, canModify, onAccept, onUndoAccept, onDelete }) => {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -184,7 +187,7 @@ const AnnotationCard: React.FC<{
     }
   }
 
-  const authorName = comment.author?.name || comment.authorName || '未知用户'
+  const authorName = comment.author?.name || comment.authorName || t('views.document.annotation.unknownUser')
   const authorAvatar = comment.author?.avatar || comment.authorAvatar
 
   return (
@@ -247,7 +250,7 @@ const AnnotationCard: React.FC<{
             <button
               type="button"
               onClick={handleAnchorJump}
-              title="点击跳转到文档定位点"
+              title={t('views.document.annotation.anchorJumpHint')}
               className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-zinc-400 hover:text-amber-300 font-mono cursor-pointer transition-colors"
             >
               📍 {comment.annotationAnchor}
@@ -268,7 +271,7 @@ const AnnotationCard: React.FC<{
                     disabled={isLoading}
                   >
                     <Check className="h-3 w-3" />
-                    采纳
+                    {t('views.document.common.accept')}
                   </Button>
                 ) : (
                   <Button
@@ -279,7 +282,7 @@ const AnnotationCard: React.FC<{
                     disabled={isLoading}
                   >
                     <RotateCcw className="h-3 w-3" />
-                    撤销采纳
+                    {t('views.document.common.undoAccept')}
                   </Button>
                 )}
               </>
@@ -291,7 +294,7 @@ const AnnotationCard: React.FC<{
                 className="ml-auto p-1.5 text-zinc-400 hover:text-red-400 hover:bg-zinc-800/40 rounded transition-all opacity-0 group-hover:opacity-100"
                 onClick={handleDelete}
                 disabled={isLoading}
-                title="删除"
+                title={t('views.document.common.delete')}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -301,7 +304,7 @@ const AnnotationCard: React.FC<{
       )}
       <ConfirmDialog
         open={confirmOpen}
-        message="确定要删除此评论吗？"
+        message={t('views.document.annotation.deleteConfirm')}
         variant="danger"
         onConfirm={confirmDelete}
         onCancel={() => setConfirmOpen(false)}
@@ -317,6 +320,7 @@ const AddAnnotationForm: React.FC<{
   onSubmit: (data: { originalText: string; suggestedText: string; content?: string; annotationAnchor?: string }) => Promise<void>
   onCancel: () => void
 }> = ({ initialOriginalText = '', initialAnchor = '', onSubmit, onCancel }) => {
+  const { t } = useTranslation()
   const [originalText, setOriginalText] = useState(initialOriginalText)
   const [suggestedText, setSuggestedText] = useState('')
   const [note, setNote] = useState('')
@@ -350,39 +354,39 @@ const AddAnnotationForm: React.FC<{
     <form onSubmit={handleSubmit} className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-3">
       <p className="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
         <Lightbulb className="h-3.5 w-3.5" />
-        新增批注建议
+        {t('views.document.annotation.formTitle')}
       </p>
       {initialAnchor && (
         <div className="text-[10px] text-zinc-400 font-mono bg-zinc-950/40 px-2 py-1 rounded border border-zinc-800/40">
-          定位点: {initialAnchor}
+          {t('views.document.annotation.anchorLabel', { anchor: initialAnchor })}
         </div>
       )}
       <div className="space-y-1">
-        <label className="text-[11px] text-zinc-400 font-medium">原始文本（文档中被标注的内容）</label>
+        <label className="text-[11px] text-zinc-400 font-medium">{t('views.document.annotation.originalTextLabel')}</label>
         <Input
           value={originalText}
           onChange={(e) => setOriginalText(e.target.value)}
-          placeholder="输入文档中要修改的原始文字…"
+          placeholder={t('views.document.annotation.originalTextPlaceholder')}
           className="h-8 text-sm bg-zinc-950/40 border-zinc-800 text-zinc-200 placeholder:text-zinc-555 focus-visible:ring-amber-500/30 focus-visible:border-amber-500"
           required
         />
       </div>
       <div className="space-y-1">
-        <label className="text-[11px] text-zinc-400 font-medium">建议修改为</label>
+        <label className="text-[11px] text-zinc-400 font-medium">{t('views.document.annotation.suggestedLabel')}</label>
         <Input
           value={suggestedText}
           onChange={(e) => setSuggestedText(e.target.value)}
-          placeholder="输入建议替换内容…"
+          placeholder={t('views.document.annotation.suggestedPlaceholder')}
           className="h-8 text-sm bg-zinc-950/40 border-zinc-800 text-zinc-200 placeholder:text-zinc-555 focus-visible:ring-amber-500/30 focus-visible:border-amber-500"
           required
         />
       </div>
       <div className="space-y-1">
-        <label className="text-[11px] text-zinc-400 font-medium">备注说明（可选）</label>
+        <label className="text-[11px] text-zinc-400 font-medium">{t('views.document.annotation.noteLabel')}</label>
         <textarea
           value={note}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNote(e.target.value)}
-          placeholder="说明修改原因或背景…"
+          placeholder={t('views.document.annotation.notePlaceholder')}
           className="flex min-h-[60px] w-full rounded-md border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-sm placeholder:text-zinc-555 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500/30 disabled:cursor-not-allowed disabled:opacity-50 min-h-16 text-sm resize-none text-zinc-200"
           rows={2}
         />
@@ -399,7 +403,7 @@ const AddAnnotationForm: React.FC<{
           className="h-7 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40"
           onClick={onCancel}
         >
-          取消
+          {t('views.document.common.cancel')}
         </Button>
         <Button
           type="submit"
@@ -407,7 +411,7 @@ const AddAnnotationForm: React.FC<{
           className="h-7 text-xs bg-amber-600 hover:bg-amber-700 text-white"
           disabled={isSubmitting || !originalText.trim() || !suggestedText.trim()}
         >
-          {isSubmitting ? '提交中…' : '提交批注'}
+          {isSubmitting ? t('views.document.annotation.submitLoading') : t('views.document.annotation.submitAnnotation')}
         </Button>
       </div>
     </form>
@@ -436,6 +440,7 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
   isSubmittingComment,
 }) => {
   const { userInfo } = useAuthStore()
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'annotation' | 'comment'>('annotation')
   const [commentText, setCommentText] = useState('')
   const [showAnnotationForm, setShowAnnotationForm] = useState(false)
@@ -479,7 +484,7 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
           )}
         >
           <Lightbulb className="h-3.5 w-3.5" />
-          批注建议
+          {t('views.document.annotation.tabAnnotation')}
           {pendingCount > 0 && (
             <span className="inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full text-[10px] bg-amber-500 text-white font-bold">
               {pendingCount}
@@ -496,7 +501,7 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
           )}
         >
           <MessageSquare className="h-3.5 w-3.5" />
-          讨论
+          {t('views.document.annotation.tabComment')}
           {normalComments.length > 0 && (
             <span className="inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full text-[10px] bg-indigo-500 text-white font-bold">
               {normalComments.length}
@@ -511,8 +516,8 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
           {/* Stats bar */}
           <div className="flex items-center justify-between px-3 py-2 bg-zinc-900/20 border-b border-zinc-800 shrink-0">
             <div className="flex gap-3 text-[11px] text-zinc-400">
-              <span className="text-amber-400 font-medium">{pendingCount} 待处理</span>
-              <span className="text-emerald-400 font-medium">{acceptedCount} 已采纳</span>
+              <span className="text-amber-400 font-medium">{t('views.document.annotation.pendingCount', { count: pendingCount })}</span>
+              <span className="text-emerald-400 font-medium">{t('views.document.annotation.acceptedCount', { count: acceptedCount })}</span>
             </div>
             <Button
               size="sm"
@@ -521,7 +526,7 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
               onClick={() => setShowAnnotationForm((v) => !v)}
             >
               <Lightbulb className="h-3 w-3 mr-1" />
-              新增批注
+              {t('views.document.annotation.addAnnotation')}
             </Button>
           </div>
 
@@ -548,8 +553,8 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
             {annotations.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <Lightbulb className="h-8 w-8 text-zinc-700 mb-2" />
-                <p className="text-sm text-zinc-400">暂无批注建议</p>
-                <p className="text-xs text-zinc-400 mt-1">点击"新增批注"提出修改建议</p>
+                <p className="text-sm text-zinc-400">{t('views.document.annotation.emptyAnnotation')}</p>
+                <p className="text-xs text-zinc-400 mt-1">{t('views.document.annotation.emptyAnnotationHint')}</p>
               </div>
             ) : (
               annotations.map((annotation) => (
@@ -576,8 +581,8 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
             {normalComments.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <MessageSquare className="h-8 w-8 text-zinc-700 mb-2" />
-                <p className="text-sm text-zinc-400">暂无讨论</p>
-                <p className="text-xs text-zinc-400 mt-1">在下方发表您的看法</p>
+                <p className="text-sm text-zinc-400">{t('views.document.annotation.emptyComment')}</p>
+                <p className="text-xs text-zinc-400 mt-1">{t('views.document.annotation.emptyCommentHint')}</p>
               </div>
             ) : (
               normalComments.map((comment) => (
@@ -599,7 +604,7 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
             <textarea
               value={commentText}
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setCommentText(e.target.value)}
-              placeholder="发表看法…（Shift+Enter 换行）"
+              placeholder={t('views.document.annotation.commentPlaceholder')}
               className="flex min-h-[80px] w-full rounded-md border border-zinc-800 bg-zinc-950/40 text-zinc-200 px-3 py-2 text-sm shadow-sm placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-50 min-h-20 text-sm resize-none"
               rows={3}
               onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -616,7 +621,7 @@ export const AnnotationSidebar: React.FC<AnnotationSidebarProps> = ({
                 className="h-7 text-xs bg-indigo-600 hover:bg-indigo-700 text-white"
                 disabled={!commentText.trim() || isSubmittingComment}
               >
-                发表
+                {t('views.document.annotation.publish')}
               </Button>
             </div>
           </form>

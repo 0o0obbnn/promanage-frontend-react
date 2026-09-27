@@ -63,7 +63,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res)
       } catch (e) {
         console.error('Fetch workspaces failed:', e)
-        return err('获取工作空间列表失败')
+        return err(e instanceof Error ? e.message : '获取工作空间列表失败')
       } finally {
         decrementLoading()
       }
@@ -77,7 +77,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res)
       } catch (e) {
         console.error('Fetch active workspace failed:', e)
-        return err('获取工作空间详情失败')
+        return err(e instanceof Error ? e.message : '获取工作空间详情失败')
       } finally {
         decrementLoading()
       }
@@ -92,7 +92,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res || [])
       } catch (e) {
         console.error('Fetch personalized cards failed:', e)
-        return err('获取个性化卡片失败')
+        return err(e instanceof Error ? e.message : '获取个性化卡片失败')
       } finally {
         decrementLoading()
       }
@@ -110,7 +110,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res)
       } catch (e) {
         console.error('Save card order failed:', e)
-        return err('保存卡片顺序失败')
+        return err(e instanceof Error ? e.message : '保存卡片顺序失败')
       }
     },
 
@@ -122,7 +122,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res)
       } catch (e) {
         console.error('Fetch dashboard data failed:', e)
-        return err('获取仪表盘数据失败')
+        return err(e instanceof Error ? e.message : '获取仪表盘数据失败')
       } finally {
         decrementLoading()
       }
@@ -136,7 +136,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res)
       } catch (e) {
         console.error('Fetch pending actions failed:', e)
-        return err('获取待处理事项失败')
+        return err(e instanceof Error ? e.message : '获取待处理事项失败')
       } finally {
         decrementLoading()
       }
@@ -150,7 +150,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res)
       } catch (e) {
         console.error('Fetch recent documents failed:', e)
-        return err('获取最近文档失败')
+        return err(e instanceof Error ? e.message : '获取最近文档失败')
       } finally {
         decrementLoading()
       }
@@ -164,7 +164,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res)
       } catch (e) {
         console.error('Fetch activity stream failed:', e)
-        return err('获取动态流失败')
+        return err(e instanceof Error ? e.message : '获取动态流失败')
       } finally {
         decrementLoading()
       }
@@ -181,7 +181,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res.list || [])
       } catch (e) {
         console.error('Fetch my change requests failed:', e)
-        return err('获取我的变更请求失败')
+        return err(e instanceof Error ? e.message : '获取我的变更请求失败')
       } finally {
         decrementLoading()
       }
@@ -195,7 +195,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => {
         return ok(res)
       } catch (e) {
         console.error('Fetch subscription feed failed:', e)
-        return err('获取订阅动态流失败')
+        return err(e instanceof Error ? e.message : '获取订阅动态流失败')
       } finally {
         decrementLoading()
       }

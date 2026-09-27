@@ -129,13 +129,13 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md bg-zinc-950 border border-zinc-800 text-zinc-100">
         <DialogHeader>
-          <DialogTitle className="text-zinc-100">添加项目成员</DialogTitle>
+          <DialogTitle className="text-zinc-100">{t('views.project.members.addMemberTitle')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           {/* User Selection */}
           <div className="space-y-1.5 relative">
-            <Label className="text-zinc-300">选择用户</Label>
+            <Label className="text-zinc-300">{t('views.project.members.selectUserLabel')}</Label>
             
             {/* Custom searchable input */}
             <div className="flex gap-2">
@@ -145,8 +145,8 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                 onChange={(e) => handleUserSearch(e.target.value)}
                 placeholder={
                   selectedUserId
-                    ? users.find(u => u.id === selectedUserId)?.realName || users.find(u => u.id === selectedUserId)?.username || '已选择用户'
-                    : "输入用户名/姓名进行检索"
+                    ? users.find(u => u.id === selectedUserId)?.realName || users.find(u => u.id === selectedUserId)?.username || t('views.project.members.userSelected')
+                    : t('views.project.members.searchUserPlaceholder')
                 }
                 className="w-full rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
@@ -160,7 +160,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                   }}
                   className="border-zinc-800 hover:bg-zinc-900 text-zinc-400 text-xs shrink-0"
                 >
-                  清除
+                  {t('views.project.members.clear')}
                 </Button>
               )}
             </div>
@@ -169,9 +169,9 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
             {!selectedUserId && searchQuery && (
               <div className="absolute z-10 w-full mt-1 bg-zinc-900 border border-zinc-800 rounded-md shadow-lg max-h-48 overflow-y-auto">
                 {userLoading ? (
-                  <div className="p-3 text-zinc-400 text-xs text-center">正在搜索...</div>
+                  <div className="p-3 text-zinc-400 text-xs text-center">{t('views.project.members.searching')}</div>
                 ) : users.length === 0 ? (
-                  <div className="p-3 text-zinc-400 text-xs text-center">未检索到匹配用户</div>
+                  <div className="p-3 text-zinc-400 text-xs text-center">{t('views.project.members.noMatchingUsers')}</div>
                 ) : (
                   users.map((u) => {
                     const initials = (u.realName || u.username || 'U').slice(0, 2).toUpperCase()
@@ -210,9 +210,9 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
             {!selectedUserId && !searchQuery && (
               <div className="border border-zinc-850 bg-zinc-900/40 rounded-lg p-2 max-h-36 overflow-y-auto space-y-1">
                 {userLoading ? (
-                  <div className="text-center text-zinc-400 text-xs py-4">加载中...</div>
+                  <div className="text-center text-zinc-400 text-xs py-4">{t('views.project.members.loading')}</div>
                 ) : users.length === 0 ? (
-                  <div className="text-center text-zinc-400 text-xs py-4">没有可添加的用户</div>
+                  <div className="text-center text-zinc-400 text-xs py-4">{t('views.project.members.noUsersToAdd')}</div>
                 ) : (
                   users.slice(0, 10).map((u) => {
                     const initials = (u.realName || u.username || 'U').slice(0, 2).toUpperCase()
@@ -261,7 +261,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
                           {u?.realName || u?.username}
                         </p>
                         <p className="text-xs text-zinc-400 font-mono mt-1 truncate">
-                          {u?.email || '没有提供邮箱'}
+                          {u?.email || t('views.project.members.noEmail')}
                         </p>
                       </div>
                     </>
@@ -273,9 +273,9 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
 
           {/* Role Selection */}
           <div className="space-y-1.5">
-            <Label htmlFor="role-select" className="text-zinc-300">项目角色</Label>
+            <Label htmlFor="role-select" className="text-zinc-300">{t('views.project.members.roleLabel')}</Label>
             {rolesLoading ? (
-              <p className="text-xs text-zinc-400">正在加载角色列表...</p>
+              <p className="text-xs text-zinc-400">{t('views.project.members.loadingRoles')}</p>
             ) : (
               <select
                 id="role-select"
@@ -292,20 +292,20 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
             )}
             {selectedRoleId && roles.length > 0 && (
               <p className="text-[10px] text-zinc-400 font-mono italic px-1">
-                {roles.find(r => r.id === selectedRoleId)?.description || '没有描述'}
+                {roles.find(r => r.id === selectedRoleId)?.description || t('views.project.members.noDescription')}
               </p>
             )}
           </div>
 
           {/* Remark / Description */}
           <div className="space-y-1.5">
-            <Label htmlFor="member-remark" className="text-zinc-300">备注（可选）</Label>
+            <Label htmlFor="member-remark" className="text-zinc-300">{t('views.project.members.remarkLabel')}</Label>
             <input
               id="member-remark"
               type="text"
               value={remark}
               onChange={(e) => setRemark(e.target.value)}
-              placeholder="例如：协助该项目的某某模块设计"
+              placeholder={t('views.project.members.remarkPlaceholder')}
               className="w-full rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -317,14 +317,14 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
               onClick={() => onOpenChange(false)}
               className="border-zinc-800 hover:bg-zinc-900 text-zinc-300"
             >
-              取消
+              {t('views.project.members.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={loading || !selectedUserId}
               className="bg-indigo-600 hover:bg-indigo-500 text-white"
             >
-              {loading ? '添加中...' : '确认添加'}
+              {loading ? t('views.project.members.adding') : t('views.project.members.confirmAdd')}
             </Button>
           </DialogFooter>
         </form>

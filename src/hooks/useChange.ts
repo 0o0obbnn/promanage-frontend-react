@@ -22,7 +22,7 @@ import type { PageResult } from '@/types/global'
 /**
  * Query key factory for change requests
  */
-export const changeKeys = {
+const changeKeys = {
   all: ['changes'],
   lists: () => ['changes', 'list'],
   list: (params: ChangeQueryParams | undefined) => ['changes', 'list', params],

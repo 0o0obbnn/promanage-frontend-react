@@ -33,8 +33,7 @@ import { AIDraftOverlay } from '../components/AIDraftOverlay/AIDraftOverlay'
 import { AIDraftButton } from '../components/AIDraftOverlay/AIDraftButton'
 
 export const ProductManagerWorkbench = () => {
-  const { i18n } = useTranslation()
-  const locale = i18n.language
+  const { t } = useTranslation()
 
   const aiDraftEnabled = useFeatureFlag('AI_DRAFT')
   const agentStore = useCopilotStore()
@@ -71,7 +70,7 @@ export const ProductManagerWorkbench = () => {
       const res = await getPmFeedbackAggregate()
       setData(res)
     } catch {
-      toast.error(locale === 'zh-CN' ? '获取产品反馈数据失败' : 'Failed to fetch PM feedback aggregate')
+      toast.error(t('views.dashboard.productManagerWorkbench.fetchFailed'))
     } finally {
       setLoading(false)
     }
@@ -103,10 +102,9 @@ export const ProductManagerWorkbench = () => {
     try {
       await new Promise((resolve) => setTimeout(resolve, 800))
       useCopilotStore.setState({
-        dailyPulseBrief:
-          'Demo 模式：简报已基于模拟数据刷新。今天项目整体健康度为 96%，AI 在前端沙箱内演示回归 a11y 对比度用例。'
+        dailyPulseBrief: t('views.dashboard.productManagerWorkbench.demoBriefContent')
       })
-      toast.success(locale === 'zh-CN' ? 'Demo 模式：晨间简报刷新预览完成' : 'Demo: Refreshed morning brief')
+      toast.success(t('views.dashboard.productManagerWorkbench.demoBriefRefreshed'))
     } finally {
       setRefreshingBrief(false)
     }
@@ -118,17 +116,9 @@ export const ProductManagerWorkbench = () => {
     try {
       await new Promise((resolve) => setTimeout(resolve, 800))
       if (decision === 'rollout') {
-        toast.success(
-          locale === 'zh-CN'
-            ? `Demo 模式：实验推全审批链路预览完成。已记录模拟 Trace: PRD_EXP_ROLLOUT_${id}`
-            : `Demo: Experiment rollout complete. Recorded Trace: PRD_EXP_ROLLOUT_${id}`
-        )
+        toast.success(t('views.dashboard.productManagerWorkbench.demoRollout', { id }))
       } else {
-        toast.warning(
-          locale === 'zh-CN'
-            ? `Demo 模式：实验中止链路预览完成。已记录模拟 Trace: PRD_EXP_ABORT_${id}`
-            : `Demo: Experiment aborted. Recorded Trace: PRD_EXP_ABORT_${id}`
-        )
+        toast.warning(t('views.dashboard.productManagerWorkbench.demoAbort', { id }))
       }
       if (data) {
         setData({
@@ -144,12 +134,8 @@ export const ProductManagerWorkbench = () => {
   const handleFeedbackContext = async (topic: string) => {
     if (!ensureAgentDemoMode()) return
     try {
-      toast.info(
-        locale === 'zh-CN'
-          ? `Demo 模式：正在为主题 [${topic}] 准备 AI 需求拆解`
-          : `Demo: Preparing AI requirement split for [${topic}]`
-      )
-      await agentStore.runRequirementSplit(topic, `需求分解: ${topic}`)
+      toast.info(t('views.dashboard.productManagerWorkbench.demoReqSplit', { topic }))
+      await agentStore.runRequirementSplit(topic, t('views.dashboard.productManagerWorkbench.reqSplitTopic', { topic }))
     } catch (error) {
       showAgentDemoWarning(error)
     }
@@ -158,7 +144,7 @@ export const ProductManagerWorkbench = () => {
   const handleWeeklyReport = async () => {
     if (!ensureAgentDemoMode()) return
     try {
-      toast.info(locale === 'zh-CN' ? 'Demo 模式：正在生成周报草稿预览' : 'Demo: Generating weekly report draft...')
+      toast.info(t('views.dashboard.productManagerWorkbench.demoWeeklyReport'))
       await agentStore.runWeeklyReport()
     } catch (error) {
       showAgentDemoWarning(error)
@@ -168,8 +154,8 @@ export const ProductManagerWorkbench = () => {
   const handleWhatIfSimulation = async () => {
     if (!ensureAgentDemoMode()) return
     try {
-      toast.info(locale === 'zh-CN' ? 'Demo 模式：正在请求 CPM 甘特关键路径排期预览' : 'Demo: Requesting CPM simulation...')
-      await agentStore.runWhatIfSimulation('what-if-sim', '核心支付接口延期模拟')
+      toast.info(t('views.dashboard.productManagerWorkbench.demoWhatIf'))
+      await agentStore.runWhatIfSimulation('what-if-sim', t('views.dashboard.productManagerWorkbench.whatIfSimPayload'))
     } catch (error) {
       showAgentDemoWarning(error)
     }
@@ -189,7 +175,7 @@ export const ProductManagerWorkbench = () => {
         <div className="flex flex-col items-center justify-center min-h-[40vh] gap-3">
           <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
           <span className="text-xs font-mono text-indigo-400">
-            {locale === 'zh-CN' ? '正在载入产品分析与竞品大盘...' : 'Resolving product aggregates and radar feeds...'}
+            {t('views.dashboard.productManagerWorkbench.loading')}
           </span>
         </div>
       ) : data ? (
@@ -198,25 +184,25 @@ export const ProductManagerWorkbench = () => {
           <header className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-indigo-500/20 pb-4 gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-[10px] font-mono text-indigo-400 tracking-wider">
-                PRODUCT WORKBENCH // {locale === 'zh-CN' ? '产品大盘' : 'PRODUCT RADAR'}
+                PRODUCT WORKBENCH // {t('views.dashboard.productManagerWorkbench.badge')}
               </span>
               <h1 className="text-2xl font-semibold font-serif mt-2 bg-gradient-to-r from-zinc-100 via-indigo-300 to-zinc-400 bg-clip-text text-transparent">
-                {locale === 'zh-CN' ? `你好，${userName} · PROMANAGE 竞品雷达与反馈智脑` : `Hello, ${userName} · Competitor Radar & AI Brain`}
+                {t('views.dashboard.productManagerWorkbench.greeting', { name: userName })}
               </h1>
               <span className="text-[10px] font-mono text-zinc-400 mt-1 block">OPERATOR_ME // {currentDate}</span>
             </div>
             <div className="flex gap-2 flex-wrap text-xs">
               <div className="flex items-center gap-1.5 py-1 px-3 bg-zinc-900 border border-zinc-800 rounded-full text-zinc-400">
                 <FileText size={12} />
-                <span>PRD 草稿: 12 个</span>
+                <span>{t('views.dashboard.productManagerWorkbench.prdDrafts')}</span>
               </div>
               <div className="flex items-center gap-1.5 py-1 px-3 bg-zinc-900 border border-zinc-800 rounded-full text-zinc-400">
                 <Rocket size={12} />
-                <span>发布就绪: 4 个</span>
+                <span>{t('views.dashboard.productManagerWorkbench.releaseReady')}</span>
               </div>
               <div className="flex items-center gap-1.5 py-1 px-3 bg-indigo-500/10 border border-indigo-500/20 rounded-full text-indigo-400 font-semibold">
                 <TrendingUp size={12} />
-                <span>NPS 满意度: 47</span>
+                <span>{t('views.dashboard.productManagerWorkbench.npsScore')}</span>
               </div>
             </div>
           </header>
@@ -229,7 +215,7 @@ export const ProductManagerWorkbench = () => {
                 <Zap size={14} className="animate-pulse" />
               </span>
               <div>
-                <span className="text-[10px] font-mono text-indigo-300 tracking-wider uppercase block font-semibold">// COPILOT MORNING BRIEF · 智脑晨间简报</span>
+                <span className="text-[10px] font-mono text-indigo-300 tracking-wider uppercase block font-semibold">{t('views.dashboard.productManagerWorkbench.morningBriefLabel')}</span>
                 <p className="text-xs text-zinc-300 mt-1 leading-relaxed">{agentStore.dailyPulseBrief}</p>
               </div>
             </div>
@@ -240,7 +226,7 @@ export const ProductManagerWorkbench = () => {
                 className="flex items-center gap-1.5 py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-[10px] font-semibold border-none cursor-pointer transition-all disabled:opacity-50"
               >
                 {refreshingBrief ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
-                <span>{locale === 'zh-CN' ? '重新分析' : 'RE-ANALYZE'}</span>
+                <span>{t('views.dashboard.productManagerWorkbench.reAnalyze')}</span>
               </button>
               <span className="text-[10px] font-mono border border-indigo-500/30 text-indigo-400 bg-indigo-500/10 py-1 px-2 rounded font-semibold">Insight Engine</span>
             </div>
@@ -256,7 +242,7 @@ export const ProductManagerWorkbench = () => {
                 title={
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="text-rose-500" size={16} />
-                    <span className="text-zinc-100 font-serif text-sm font-semibold">{locale === 'zh-CN' ? '反模式指标与瓶颈警报 (Anti-Patterns)' : 'Anti-Patterns'}</span>
+                    <span className="text-zinc-100 font-serif text-sm font-semibold">{t('views.dashboard.productManagerWorkbench.antiPatterns')}</span>
                   </div>
                 }
               >
@@ -279,7 +265,7 @@ export const ProductManagerWorkbench = () => {
                 title={
                   <div className="flex items-center gap-2">
                     <Smile className="text-indigo-400" size={16} />
-                    <span className="text-zinc-100 font-serif text-sm font-semibold">{locale === 'zh-CN' ? '需求痛点与反馈聚合 (Feedback Aggregate)' : 'Feedback pain points'}</span>
+                    <span className="text-zinc-100 font-serif text-sm font-semibold">{t('views.dashboard.productManagerWorkbench.feedbackAggregate')}</span>
                   </div>
                 }
               >
@@ -295,20 +281,20 @@ export const ProductManagerWorkbench = () => {
                             {topic.sentiment}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono text-zinc-400">{topic.feedbackCount} feedbacks</span>
+                        <span className="text-[10px] font-mono text-zinc-400">{t('views.dashboard.productManagerWorkbench.feedbackCount', { count: topic.feedbackCount })}</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => handleFeedbackContext(topic.topic)}
                           className="py-1 px-2.5 rounded bg-zinc-850 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 font-mono text-[10px] font-semibold border border-zinc-800 transition-all cursor-pointer"
                         >
-                          {locale === 'zh-CN' ? '需求分解' : 'SPLIT'}
+                          {t('views.dashboard.productManagerWorkbench.split')}
                         </button>
                         <button
                           onClick={() => handleAction('writePrd', topic.topic)}
                           className="py-1 px-3 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-[10px] font-bold border-none transition-all cursor-pointer shadow-md shadow-indigo-600/10 hover:shadow-indigo-600/20"
                         >
-                          {locale === 'zh-CN' ? '编写 PRD' : 'WRITE PRD'}
+                          {t('views.dashboard.productManagerWorkbench.writePrd')}
                         </button>
                       </div>
                     </div>
@@ -321,7 +307,7 @@ export const ProductManagerWorkbench = () => {
                 title={
                   <div className="flex items-center gap-2">
                     <Calendar className="text-indigo-400" size={16} />
-                    <span className="text-zinc-100 font-serif text-sm font-semibold">{locale === 'zh-CN' ? 'Q2 规划路线图 (Roadmap Tags)' : 'Q2 Roadmap'}</span>
+                    <span className="text-zinc-100 font-serif text-sm font-semibold">{t('views.dashboard.productManagerWorkbench.roadmapTitle')}</span>
                   </div>
                 }
               >
@@ -350,13 +336,13 @@ export const ProductManagerWorkbench = () => {
                 title={
                   <div className="flex items-center gap-2">
                     <Star className="text-indigo-400" size={16} />
-                    <span className="text-zinc-100 font-serif text-sm font-semibold">{locale === 'zh-CN' ? '实验决策面板 (Experiments)' : 'Experiments'}</span>
+                    <span className="text-zinc-100 font-serif text-sm font-semibold">{t('views.dashboard.productManagerWorkbench.experiments')}</span>
                   </div>
                 }
               >
                 <div className="space-y-4 mt-2">
                   {data.experimentDecisions.length === 0 ? (
-                    <div className="text-xs font-mono text-zinc-400 py-6 text-center">No active experiments pending decision.</div>
+                    <div className="text-xs font-mono text-zinc-400 py-6 text-center">{t('views.dashboard.productManagerWorkbench.noExperiments')}</div>
                   ) : (
                     data.experimentDecisions.map((exp) => (
                       <div key={exp.id} className="p-4 bg-zinc-950/40 border border-zinc-850 rounded-xl space-y-3">
@@ -366,14 +352,14 @@ export const ProductManagerWorkbench = () => {
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-[10px] font-mono text-zinc-400">
                           <div>
-                            关键指标: <span className="text-zinc-300 font-semibold">{exp.metric.name}</span>
+                            {t('views.dashboard.productManagerWorkbench.keyMetric')}: <span className="text-zinc-300 font-semibold">{exp.metric.name}</span>
                           </div>
                           <div className="text-right">
-                            提升: <span className="text-emerald-400 font-bold">+{exp.metric.delta * 100}%</span>
+                            {t('views.dashboard.productManagerWorkbench.lift')}: <span className="text-emerald-400 font-bold">+{exp.metric.delta * 100}%</span>
                           </div>
                         </div>
                         <div className="text-[10px] font-mono text-zinc-400">
-                          置信区间 (95% CI): [{(exp.metric.ci95[0] * 100).toFixed(1)}%, {(exp.metric.ci95[1] * 100).toFixed(1)}%]
+                          {t('views.dashboard.productManagerWorkbench.ciRange')}: [{(exp.metric.ci95[0] * 100).toFixed(1)}%, {(exp.metric.ci95[1] * 100).toFixed(1)}%]
                         </div>
                         <div className="flex justify-end gap-2 pt-1">
                           <button
@@ -382,7 +368,7 @@ export const ProductManagerWorkbench = () => {
                             className="flex items-center gap-1 py-1 px-2.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-mono text-[10px] font-semibold border border-rose-500/20 transition-all cursor-pointer disabled:opacity-50 bg-transparent"
                           >
                             <X size={10} />
-                            <span>中止废弃</span>
+                            <span>{t('views.dashboard.productManagerWorkbench.abortBtn')}</span>
                           </button>
                           <button
                             onClick={() => handleExperimentDecision(exp.id, 'rollout')}
@@ -390,7 +376,7 @@ export const ProductManagerWorkbench = () => {
                             className="flex items-center gap-1 py-1 px-3 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-[10px] font-bold border-none transition-all cursor-pointer disabled:opacity-50 shadow-md shadow-indigo-600/10 hover:shadow-indigo-600/20"
                           >
                             <Check size={10} />
-                            <span>一键推全</span>
+                            <span>{t('views.dashboard.productManagerWorkbench.rolloutBtn')}</span>
                           </button>
                         </div>
                       </div>
@@ -404,7 +390,7 @@ export const ProductManagerWorkbench = () => {
                 title={
                   <div className="flex items-center gap-2">
                     <FileText className="text-indigo-400" size={16} />
-                    <span className="text-zinc-100 font-serif text-sm font-semibold">{locale === 'zh-CN' ? '我的 PRD 草稿夹 (My Drafts)' : 'My Drafts'}</span>
+                    <span className="text-zinc-100 font-serif text-sm font-semibold">{t('views.dashboard.productManagerWorkbench.myDrafts')}</span>
                   </div>
                 }
               >
@@ -430,7 +416,7 @@ export const ProductManagerWorkbench = () => {
                 title={
                   <div className="flex items-center gap-2">
                     <Star className="text-indigo-400" size={16} />
-                    <span className="text-zinc-100 font-serif text-sm font-semibold">{locale === 'zh-CN' ? '竞品动态脉搏 (Competitor Radar)' : 'Competitor Radar'}</span>
+                    <span className="text-zinc-100 font-serif text-sm font-semibold">{t('views.dashboard.productManagerWorkbench.competitorRadar')}</span>
                   </div>
                 }
               >
@@ -462,49 +448,49 @@ export const ProductManagerWorkbench = () => {
 
           {/* PM Action Command Dock */}
           <footer className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-zinc-900 border border-zinc-800 rounded-2xl shadow-xl">
-            <div className="shrink-0 text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">// PM_COMMAND_DOCK · 智脑控制底座</div>
+            <div className="shrink-0 text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">// PM_COMMAND_DOCK · {t('views.dashboard.productManagerWorkbench.commandDock')}</div>
             <div className="flex flex-wrap gap-2 shrink-0">
               <button
                 onClick={() => handleAction('newPrd')}
                 className="flex items-center gap-1.5 py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs font-bold border-none cursor-pointer transition-all shadow-md shadow-indigo-600/10 hover:shadow-indigo-600/20"
               >
                 <Plus size={14} />
-                <span>NEW_PRD / 新建文档</span>
+                <span>{t('views.dashboard.productManagerWorkbench.newPrd')}</span>
               </button>
               <button
                 onClick={() => handleAction('quickPreview')}
                 className="flex items-center gap-1.5 py-2 px-4 rounded-xl border border-zinc-800 hover:border-zinc-700 hover:text-zinc-200 text-zinc-400 font-mono text-xs font-medium cursor-pointer transition-all bg-transparent"
               >
                 <Eye size={14} />
-                <span>PREVIEW / 快速预览</span>
+                <span>{t('views.dashboard.productManagerWorkbench.quickPreview')}</span>
               </button>
               <button
                 onClick={handleWhatIfSimulation}
                 className="flex items-center gap-1.5 py-2 px-4 rounded-xl border border-zinc-800 hover:border-zinc-700 hover:text-zinc-200 text-zinc-400 font-mono text-xs font-medium cursor-pointer transition-all bg-transparent"
               >
                 <Calendar size={14} />
-                <span>WHAT_IF / 排期模拟</span>
+                <span>{t('views.dashboard.productManagerWorkbench.whatIfSim')}</span>
               </button>
               <button
                 onClick={handleWeeklyReport}
                 className="flex items-center gap-1.5 py-2 px-4 rounded-xl border border-zinc-800 hover:border-zinc-700 hover:text-zinc-200 text-zinc-400 font-mono text-xs font-medium cursor-pointer transition-all bg-transparent"
               >
                 <Send size={14} />
-                <span>WEEKLY / 一键生成周报</span>
+                <span>{t('views.dashboard.productManagerWorkbench.weeklyReport')}</span>
               </button>
               <button
                 onClick={() => handleAction('qaBot')}
                 className="flex items-center gap-1.5 py-2 px-4 rounded-xl border border-zinc-800 hover:border-zinc-700 hover:text-zinc-200 text-zinc-400 font-mono text-xs font-medium cursor-pointer transition-all bg-transparent"
               >
                 <Bot size={14} />
-                <span>QA_BOT / 测试脑图</span>
+                <span>{t('views.dashboard.productManagerWorkbench.qaBot')}</span>
               </button>
             </div>
           </footer>
         </div>
       ) : (
         <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="text-zinc-400 font-mono text-xs">No product manager data available...</div>
+          <div className="text-zinc-400 font-mono text-xs">{t('views.dashboard.productManagerWorkbench.noData')}</div>
         </div>
       )}
       {aiDraftEnabled && (

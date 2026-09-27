@@ -16,11 +16,11 @@ import { toast } from 'sonner'
 import dayjs from 'dayjs'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 
-const MOCK_VENDOR_DATA: VendorScope = {
+const buildMockData = (t: (k: string, o?: Record<string, unknown>) => string): VendorScope => ({
   contracts: [
     {
       id: 1,
-      name: '云架构基础设施服务委托合同',
+      name: t('views.dashboard.extVendorWorkbench.mockContractName'),
       status: 'active',
       amount: 450000,
       currency: 'CNY'
@@ -30,44 +30,43 @@ const MOCK_VENDOR_DATA: VendorScope = {
     {
       id: 1,
       contractId: 1,
-      title: '云架构升级 - 阶段 1 架构规划与迁移设计书',
+      title: t('views.dashboard.extVendorWorkbench.mockDeliverable1'),
       state: 'approved',
       dueAt: '2026-05-30T00:00:00Z'
     },
     {
       id: 2,
       contractId: 1,
-      title: '云架构升级 - 阶段 2 Terraform IaC 配置脚本',
+      title: t('views.dashboard.extVendorWorkbench.mockDeliverable2'),
       state: 'submitted',
       dueAt: '2026-06-20T00:00:00Z'
     }
   ],
   paymentSchedule: [
     {
-      milestone: '首付款 (交付设计审批完毕)',
+      milestone: t('views.dashboard.extVendorWorkbench.mockMilestone1'),
       amount: 135000,
       expectedDate: '2026-06-05',
       status: 'paid'
     },
     {
-      milestone: '阶段交付款 (IaC 脚本与沙盒部署完成)',
+      milestone: t('views.dashboard.extVendorWorkbench.mockMilestone2'),
       amount: 180000,
       expectedDate: '2026-06-25',
       status: 'pending'
     },
     {
-      milestone: '结项款 (正式生产环境切换与测试报告)',
+      milestone: t('views.dashboard.extVendorWorkbench.mockMilestone3'),
       amount: 135000,
       expectedDate: '2026-07-15',
       status: 'pending'
     }
   ],
   auditTrail: []
-}
+})
 
 export const ExtVendorWorkbench = () => {
-  const { i18n } = useTranslation()
-  const locale = i18n.language
+  const { t, i18n } = useTranslation()
 
   const [loading, setLoading] = useState(true)
   const [showAmounts, setShowAmounts] = useState(false)
@@ -81,11 +80,11 @@ export const ExtVendorWorkbench = () => {
       if (res && res.contracts && res.contracts.length > 0) {
         setData(res)
       } else {
-        setData(MOCK_VENDOR_DATA)
+        setData(buildMockData(t))
       }
     } catch {
       console.warn('Backend API getVendorScope failed, loading offline mock data.')
-      setData(MOCK_VENDOR_DATA)
+      setData(buildMockData(t))
     } finally {
       setLoading(false)
     }
@@ -93,10 +92,11 @@ export const ExtVendorWorkbench = () => {
 
   useEffect(() => {
     fetchData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-once fetch
   }, [])
 
   const formatCurrency = (val: number, currency: string) => {
-    return new Intl.NumberFormat(locale === 'zh-CN' ? 'zh-CN' : 'en-US', {
+    return new Intl.NumberFormat(i18n.language === 'zh-CN' ? 'zh-CN' : 'en-US', {
       style: 'currency',
       currency
     }).format(val)
@@ -110,14 +110,10 @@ export const ExtVendorWorkbench = () => {
     toast.promise(
       new Promise((resolve) => setTimeout(resolve, 600)),
       {
-        loading: locale === 'zh-CN'
-          ? '正在向合规安全沙箱申请零信任解密授权...'
-          : 'Applying for zero-trust decryption authorization from safety sandbox...',
+        loading: t('views.dashboard.extVendorWorkbench.decryptLoading'),
         success: () => {
           setShowAmounts(true)
-          return locale === 'zh-CN'
-            ? 'MFA 审计日志已记录！已授予 10 分钟临时 NDA 敏感数据明文查看权限。'
-            : 'MFA audit log recorded! Granted 10 mins temporary NDA decryption token.'
+          return t('views.dashboard.extVendorWorkbench.decryptSuccess')
         },
         error: 'Failed to decrypt sensitive data.'
       }
@@ -128,18 +124,14 @@ export const ExtVendorWorkbench = () => {
     toast.promise(
       new Promise((resolve) => setTimeout(resolve, 1000)),
       {
-        loading: locale === 'zh-CN'
-          ? '正在安全加固通道中上传交付物 zip 并计算 SHA256...'
-          : 'Uploading deliverables ZIP and computing SHA-256 signature...',
+        loading: t('views.dashboard.extVendorWorkbench.uploadLoading'),
         success: () => {
           if (data) {
             const newId = data.deliverables.length + 1
             const newDeliverable = {
               id: newId,
               contractId: 1,
-              title: locale === 'zh-CN'
-                ? `云架构升级 - 阶段 ${newId} 交付设计文档`
-                : `Cloud Architecture Upgrade - Stage ${newId} Design Document`,
+              title: t('views.dashboard.extVendorWorkbench.newDeliverableTitle', { id: newId }),
               state: 'submitted' as const,
               dueAt: dayjs().add(30, 'day').toISOString()
             }
@@ -148,9 +140,7 @@ export const ExtVendorWorkbench = () => {
               deliverables: [...data.deliverables, newDeliverable]
             })
           }
-          return locale === 'zh-CN'
-            ? '上传成功！流水线已自动触发 E2E 云沙箱静态合规分析与回归测试。'
-            : 'Upload complete! Static compliance and E2E regression pipelines triggered.'
+          return t('views.dashboard.extVendorWorkbench.uploadSuccess')
         },
         error: 'Failed to upload deliverable.'
       }
@@ -163,10 +153,10 @@ export const ExtVendorWorkbench = () => {
       <header className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-zinc-800/80 pb-4 gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono text-emerald-400 tracking-wider">
-            EXTERNAL_VENDOR_CONSOLE // {locale === 'zh-CN' ? '外部合作伙伴系统' : 'VENDOR COLLABORATION PANEL'}
+            EXTERNAL_VENDOR_CONSOLE // {t('views.dashboard.extVendorWorkbench.badge')}
           </span>
           <h1 className="text-2xl font-semibold font-serif tracking-tight text-zinc-100 mt-2">
-            {locale === 'zh-CN' ? '供应商协同与交付看板' : 'Vendor Collaboration & Deliverables'}
+            {t('views.dashboard.extVendorWorkbench.title')}
           </h1>
         </div>
         <div className="flex items-center gap-2">
@@ -189,7 +179,7 @@ export const ExtVendorWorkbench = () => {
         <div className="flex flex-col items-center justify-center min-h-[40vh] gap-3">
           <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
           <span className="text-xs font-mono text-emerald-500">
-            {locale === 'zh-CN' ? '正在寻址合作伙伴协作网关...' : 'Resolving partner collaboration network gateway...'}
+            {t('views.dashboard.extVendorWorkbench.loading')}
           </span>
         </div>
       ) : data && data.contracts && data.contracts.length > 0 ? (
@@ -207,7 +197,7 @@ export const ExtVendorWorkbench = () => {
                     PURCHASE_CONTRACTS
                   </span>
                   <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
-                    {locale === 'zh-CN' ? '采销合同明细' : 'Purchase Contracts'}
+                    {t('views.dashboard.extVendorWorkbench.purchaseContracts')}
                   </h2>
                 </div>
                 <Briefcase className="text-zinc-400" size={18} />
@@ -225,11 +215,11 @@ export const ExtVendorWorkbench = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-mono">
                       <div className="flex items-center gap-2">
-                        <span className="text-zinc-400">{locale === 'zh-CN' ? '合同编号' : 'Contract ID'}:</span>
+                        <span className="text-zinc-400">{t('views.dashboard.extVendorWorkbench.contractId')}:</span>
                         <span className="text-zinc-300">CON-2026-00{c.id}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-zinc-400">{locale === 'zh-CN' ? '合同金额' : 'Amount'}:</span>
+                        <span className="text-zinc-400">{t('views.dashboard.extVendorWorkbench.contractAmount')}:</span>
                         <div className="flex items-center gap-2">
                           <span className="text-zinc-200 font-bold">
                             {showAmounts
@@ -242,7 +232,7 @@ export const ExtVendorWorkbench = () => {
                               className="inline-flex items-center gap-1 text-[10px] text-emerald-400 hover:text-emerald-300 font-mono font-semibold bg-emerald-500/5 hover:bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded transition-all cursor-pointer"
                             >
                               <Lock size={10} />
-                              <span>{locale === 'zh-CN' ? '解密金额' : 'Decrypt'}</span>
+                              <span>{t('views.dashboard.extVendorWorkbench.decrypt')}</span>
                             </button>
                           ) : (
                             <span className="px-1.5 py-0.5 rounded text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold uppercase tracking-wider scale-90">
@@ -268,7 +258,7 @@ export const ExtVendorWorkbench = () => {
                     PAYMENT_SCHEDULE
                   </span>
                   <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
-                    {locale === 'zh-CN' ? '付款排程与阶段里程碑' : 'Payment Schedule & Stages'}
+                    {t('views.dashboard.extVendorWorkbench.paymentSchedule')}
                   </h2>
                 </div>
                 <Coins className="text-zinc-400" size={18} />
@@ -278,10 +268,10 @@ export const ExtVendorWorkbench = () => {
                 <table className="w-full text-left border-collapse font-mono text-xs">
                   <thead>
                     <tr className="border-b border-zinc-800/60">
-                      <th className="py-3 px-2 text-zinc-400 font-medium">{locale === 'zh-CN' ? '里程碑节点' : 'Milestone'}</th>
-                      <th className="py-3 px-2 text-zinc-400 font-medium">{locale === 'zh-CN' ? '预计支付金额' : 'Expected Amount'}</th>
-                      <th className="py-3 px-2 text-zinc-400 font-medium">{locale === 'zh-CN' ? '预计支付日期' : 'Expected Date'}</th>
-                      <th className="py-3 px-2 text-zinc-400 font-medium">{locale === 'zh-CN' ? '状态' : 'Status'}</th>
+                      <th className="py-3 px-2 text-zinc-400 font-medium">{t('views.dashboard.extVendorWorkbench.milestoneNode')}</th>
+                      <th className="py-3 px-2 text-zinc-400 font-medium">{t('views.dashboard.extVendorWorkbench.expectedAmount')}</th>
+                      <th className="py-3 px-2 text-zinc-400 font-medium">{t('views.dashboard.extVendorWorkbench.expectedDate')}</th>
+                      <th className="py-3 px-2 text-zinc-400 font-medium">{t('views.dashboard.extVendorWorkbench.status')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -301,8 +291,8 @@ export const ExtVendorWorkbench = () => {
                             }`}
                           >
                             {p.status === 'paid'
-                              ? (locale === 'zh-CN' ? '已付' : 'PAID')
-                              : (locale === 'zh-CN' ? '待付' : 'PENDING')}
+                              ? t('views.dashboard.extVendorWorkbench.paid')
+                              : t('views.dashboard.extVendorWorkbench.pending')}
                           </span>
                         </td>
                       </tr>
@@ -325,7 +315,7 @@ export const ExtVendorWorkbench = () => {
                     DELIVERABLES_LOG
                   </span>
                   <h2 className="font-semibold text-zinc-100 font-serif text-base mt-1">
-                    {locale === 'zh-CN' ? '交付物管理' : 'Deliverables Management'}
+                    {t('views.dashboard.extVendorWorkbench.deliverables')}
                   </h2>
                 </div>
                 <FileText className="text-zinc-400" size={18} />
@@ -333,9 +323,7 @@ export const ExtVendorWorkbench = () => {
 
               <div className="space-y-4">
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  {locale === 'zh-CN'
-                    ? '请按合同约定上传交付成果，平台将自动触发测试流水与监理审计审核流程。'
-                    : 'Please upload deliverables per contract schedule. The platform automatically triggers testing and supervision workflows.'}
+                  {t('views.dashboard.extVendorWorkbench.deliverablesDesc')}
                 </p>
 
                 <div className="space-y-2.5 max-h-[50vh] overflow-y-auto pr-1">
@@ -347,7 +335,7 @@ export const ExtVendorWorkbench = () => {
                       <div className="space-y-1">
                         <span className="font-semibold text-zinc-300 block leading-snug">{d.title}</span>
                         <span className="text-[10px] font-mono text-zinc-400 block">
-                          {locale === 'zh-CN' ? '截止日期' : 'Due'}: {formatDate(d.dueAt)}
+                          {t('views.dashboard.extVendorWorkbench.dueDate')}: {formatDate(d.dueAt)}
                         </span>
                       </div>
                       <span
@@ -374,7 +362,7 @@ export const ExtVendorWorkbench = () => {
                   >
                     <Upload size={14} />
                     <span>
-                      {locale === 'zh-CN' ? '上传并提测新的交付成果' : 'Upload & Test New Deliverable'}
+                      {t('views.dashboard.extVendorWorkbench.uploadDeliverable')}
                     </span>
                   </button>
                 </div>
@@ -386,20 +374,16 @@ export const ExtVendorWorkbench = () => {
         <div className="flex flex-col items-center justify-center min-h-[40vh] bg-zinc-900/20 border border-zinc-800 rounded-2xl p-8 text-center">
           <AlertCircle className="w-8 h-8 text-zinc-400 mb-2 animate-pulse" />
           <span className="text-xs font-mono text-zinc-400">
-            {locale === 'zh-CN' ? '该外部供应商协同功能正在开发中（后端接口暂未发布）' : 'Vendor features under construction (Backend API offline)'}
+            {t('views.dashboard.extVendorWorkbench.noData')}
           </span>
         </div>
       )}
 
       <ConfirmDialog
         open={confirmUnlock}
-        title={locale === 'zh-CN' ? '确认解密合同金额' : 'Confirm Decrypt'}
-        message={
-          locale === 'zh-CN'
-            ? '确定要申请 NDA 敏感数据明文查看权限吗？该操作将记录 MFA 审计日志，并授予 10 分钟临时明文查看权限。'
-            : 'Apply for NDA decryption authorization? An MFA audit log will be recorded and a 10-minute temporary plaintext viewing token will be granted.'
-        }
-        confirmText={locale === 'zh-CN' ? '确认解密' : 'Decrypt'}
+        title={t('views.dashboard.extVendorWorkbench.confirmDecryptTitle')}
+        message={t('views.dashboard.extVendorWorkbench.confirmDecryptMsg')}
+        confirmText={t('views.dashboard.extVendorWorkbench.confirmDecryptBtn')}
         onConfirm={() => {
           setConfirmUnlock(false)
           handleRequestAmountUnlock()

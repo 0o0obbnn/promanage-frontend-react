@@ -8,8 +8,7 @@ import { AIDraftPromptInput } from './AIDraftPromptInput'
 import { AIDraftActionGroup } from './AIDraftActionGroup'
 
 export const AIDraftOverlay = () => {
-  const { t, i18n } = useTranslation()
-  const locale = i18n.language
+  const { t } = useTranslation()
 
   const agentStore = useCopilotStore()
   const chatEndRef = useRef<HTMLDivElement>(null)
@@ -113,7 +112,7 @@ export const AIDraftOverlay = () => {
                 </div>
                 <div className="bg-indigo-500/5 border border-indigo-500/10 text-zinc-400 text-xs p-3 rounded-2xl rounded-tl-none leading-relaxed">
                   <span className="font-bold text-indigo-400 block mb-1">
-                    {locale === 'zh-CN' ? 'AI 协同官' : 'AI Copilot'}
+                    {t('views.dashboard.aiDraftOverlay.aiCopilot')}
                   </span>
                   {t('views.dashboard.aiDraft.assistantGreetings')}
                 </div>

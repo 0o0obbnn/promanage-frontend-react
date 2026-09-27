@@ -38,9 +38,6 @@ import {
 import { PageResultSchema } from '@/lib/pagination'
 import type { PageResult } from '@/types/global'
 
-interface QueryError {
-  message?: string
-}
 
 // ── TestCase Hooks ──
 
@@ -88,9 +85,6 @@ export function useCreateTestCase() {
       queryClient.invalidateQueries({ queryKey: ['test-cases'] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', data.projectId] })
       toast.success('测试用例创建成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`测试用例创建失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -144,9 +138,6 @@ export function useUpdateTestCase(id: number, projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['test-case', id] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', projectId] })
       toast.success('测试用例更新成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`测试用例更新失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -163,9 +154,6 @@ export function useDeleteTestCase(projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['test-case', id] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', projectId] })
       toast.success('测试用例删除成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`测试用例删除失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -181,9 +169,6 @@ export function useBatchDeleteTestCase(projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['test-cases'] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', projectId] })
       toast.success('批量删除用例成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`批量删除用例失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -200,9 +185,6 @@ export function useCopyTestCase(projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['test-cases'] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', projectId] })
       toast.success('复制用例成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`复制用例失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -218,9 +200,6 @@ export function useBatchCopyTestCase(projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['test-cases'] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', projectId] })
       toast.success('批量复制用例成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`批量复制用例失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -238,9 +217,6 @@ export function useImportTestCases(projectId: number) {
       if (res.errors && res.errors.length > 0) {
         console.error('Import Errors:', res.errors)
       }
-    },
-    onError: (err: QueryError) => {
-      toast.error(`导入测试用例失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -273,9 +249,6 @@ export function useExecuteTestCase(projectId: number) {
       } else {
         toast.warning(`测试用例执行完成，结果为：${data.status}`)
       }
-    },
-    onError: (err: QueryError) => {
-      toast.error(`用例执行提交失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -310,18 +283,6 @@ export function useTestPlans(projectId: number, enabled = true) {
   })
 }
 
-export function useTestPlanDetail(id: number, enabled = true) {
-  return useQuery({
-    queryKey: ['test-plan', id],
-    queryFn: async (): Promise<TestPlan> => {
-      const raw = await testApi.getTestPlanDetail(id)
-      const parsed = TestPlanDtoSchema.parse(raw)
-      return adaptTestPlan(parsed)
-    },
-    enabled: !!id && enabled,
-  })
-}
-
 export function useCreateTestPlan(projectId: number) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -341,9 +302,6 @@ export function useCreateTestPlan(projectId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['test-plans', projectId] })
       toast.success('测试计划创建成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`测试计划创建失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -368,9 +326,6 @@ export function useUpdateTestPlan(id: number, projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['test-plans', projectId] })
       queryClient.invalidateQueries({ queryKey: ['test-plan', id] })
       toast.success('测试计划更新成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`测试计划更新失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -386,9 +341,6 @@ export function useDeleteTestPlan(projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['test-plans', projectId] })
       queryClient.invalidateQueries({ queryKey: ['test-plan', id] })
       toast.success('测试计划删除成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`测试计划删除失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -439,9 +391,6 @@ export function useCreateBug(projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['bugs'] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', projectId] })
       toast.success('缺陷创建成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`缺陷创建失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -487,9 +436,6 @@ export function useUpdateBug(id: number, projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['bug', id] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', projectId] })
       toast.success('缺陷更新成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`缺陷更新失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -508,9 +454,6 @@ export function useUpdateBugStatus(id: number, projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['bug', data.id] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', projectId] })
       toast.success('缺陷状态更新成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`缺陷状态更新失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -527,9 +470,6 @@ export function useDeleteBug(projectId: number) {
       queryClient.invalidateQueries({ queryKey: ['bug', id] })
       queryClient.invalidateQueries({ queryKey: ['test-statistics', projectId] })
       toast.success('缺陷删除成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`缺陷删除失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -558,9 +498,6 @@ export function useAddBugComment(bugId: number) {
       queryClient.invalidateQueries({ queryKey: ['bug-comments', bugId] })
       queryClient.invalidateQueries({ queryKey: ['bug', bugId] })
       toast.success('评论发表成功')
-    },
-    onError: (err: QueryError) => {
-      toast.error(`评论发表失败: ${err.message || '未知错误'}`)
     }
   })
 }
@@ -574,29 +511,6 @@ export function useTestStatistics(projectId: number, enabled = true) {
       const raw = await testApi.getTestStatistics(projectId)
       const parsed = TestStatisticsDtoSchema.parse(raw)
       return adaptTestStatistics(parsed)
-    },
-    enabled: !!projectId && enabled,
-  })
-}
-
-// ── Shared Tags & Modules Hooks ──
-
-export function useTestTags(projectId?: number) {
-  return useQuery({
-    queryKey: ['test-tags', projectId],
-    queryFn: async (): Promise<string[]> => {
-      const raw = await testApi.getTestTags(projectId)
-      return z.array(z.string()).parse(raw)
-    },
-  })
-}
-
-export function useTestModules(projectId: number, enabled = true) {
-  return useQuery({
-    queryKey: ['test-modules', projectId],
-    queryFn: async (): Promise<{ id: number; name: string }[]> => {
-      const raw = await testApi.getTestModules(projectId)
-      return z.array(z.object({ id: z.number(), name: z.string() })).parse(raw)
     },
     enabled: !!projectId && enabled,
   })

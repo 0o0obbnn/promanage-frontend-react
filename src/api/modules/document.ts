@@ -221,7 +221,7 @@ export function undoAcceptAnnotation(commentId: number) {
  * 获取文件夹树
  */
 export function getFolderTree(projectId?: number) {
-  return get<DocumentFolder[]>('/api/v1/documents/folders', { params: { projectId } })
+  return get<DocumentFolder[]>('/api/v1/documents/folders/tree', { params: { projectId } })
 }
 
 /**

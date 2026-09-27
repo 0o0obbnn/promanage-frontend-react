@@ -90,22 +90,6 @@ export interface DocumentQueryParams {
 }
 
 /**
- * 文档上传参数
- */
-export interface DocumentUploadParams {
-  projectId: number
-  folderId?: number
-  title?: string
-  description?: string
-  tags?: string[]
-  categoryId?: number
-  priority?: number
-  contentType?: 'markdown' | 'html' | 'rich_text'
-  isTemplate?: boolean
-  status?: DocumentStatus
-}
-
-/**
  * 文档版本接口
  */
 export interface DocumentVersion {
@@ -185,11 +169,6 @@ export interface DocumentStats {
   recentUploads: Document[]
   popularDocuments: Document[]
 }
-
-/**
- * 视图模式
- */
-export type ViewMode = 'list' | 'grid' | 'tree'
 
 /**
  * 创建文档请求参数

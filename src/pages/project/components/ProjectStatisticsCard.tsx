@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ProjectStatistics } from '@/types/project'
 import { Activity, Users } from 'lucide-react'
 
@@ -11,6 +12,7 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
   statistics = null,
   loading = false
 }) => {
+  const { t } = useTranslation()
   const completionRate = React.useMemo(() => {
     if (!statistics || statistics.totalTasks === 0) {
       return 0
@@ -28,7 +30,7 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
     return (
       <div className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-5 flex flex-col items-center justify-center min-h-[200px]">
         <div className="w-6 h-6 border-2 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
-        <p className="text-xs text-zinc-400 font-mono mt-3">统计数据加载中...</p>
+        <p className="text-xs text-zinc-400 font-mono mt-3">{t('views.project.stats.loading')}</p>
       </div>
     )
   }
@@ -36,7 +38,7 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
   if (!statistics) {
     return (
       <div className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-5 text-center min-h-[160px] flex flex-col justify-center">
-        <p className="text-zinc-400 text-xs font-mono">暂无统计数据</p>
+        <p className="text-zinc-400 text-xs font-mono">{t('views.project.stats.noData')}</p>
       </div>
     )
   }
@@ -48,7 +50,7 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
     >
       <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 border-b border-zinc-850 pb-3">
         <Activity size={16} className="text-zinc-400" />
-        项目统计
+        {t('views.project.stats.title')}
       </h3>
 
       {/* Task Stats Section */}
@@ -58,25 +60,25 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
         </h4>
         <div className="grid grid-cols-2 gap-3.5">
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">总任务数</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">{t('views.project.stats.totalTasks')}</span>
             <span className="text-lg font-bold font-mono text-indigo-400 tabular-nums">
               {statistics.totalTasks}
             </span>
           </div>
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">已完成</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">{t('views.project.stats.completed')}</span>
             <span className="text-lg font-bold font-mono text-green-400 tabular-nums">
               {statistics.completedTasks}
             </span>
           </div>
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">进行中</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">{t('views.project.stats.inProgress')}</span>
             <span className="text-lg font-bold font-mono text-amber-500 tabular-nums">
               {statistics.inProgressTasks}
             </span>
           </div>
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">待办</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">{t('views.project.stats.todo')}</span>
             <span className="text-lg font-bold font-mono text-zinc-400 tabular-nums">
               {statistics.todoTasks || 0}
             </span>
@@ -86,7 +88,7 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
         {/* Task Completion Progress */}
         <div className="space-y-1.5 pt-2">
           <div className="flex justify-between items-center text-xs">
-            <span className="text-zinc-400 text-[11px] font-mono">任务完成率</span>
+            <span className="text-zinc-400 text-[11px] font-mono">{t('views.project.stats.completionRate')}</span>
             <span className="text-zinc-100 font-semibold font-mono tracking-wider tabular-nums">
               {completionRate}%
             </span>
@@ -109,13 +111,13 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
         </h4>
         <div className="grid grid-cols-2 gap-3.5">
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">总文档数</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">{t('views.project.stats.totalDocuments')}</span>
             <span className="text-lg font-bold font-mono text-indigo-400 tabular-nums">
               {statistics.totalDocuments}
             </span>
           </div>
           <div className="flex flex-col gap-1 p-2.5 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">最近更新</span>
+            <span className="text-[9px] font-mono text-zinc-400 tracking-wider">{t('views.project.stats.recentUpdate')}</span>
             <span className="text-lg font-bold font-mono text-green-400 tabular-nums">
               {statistics.recentDocuments || 0}
             </span>
@@ -136,10 +138,10 @@ export const ProjectStatisticsCard: React.FC<ProjectStatisticsCardProps> = ({
           </div>
           <div>
             <span className="text-[9px] font-mono text-zinc-400 tracking-wider uppercase block select-none">
-              团队总人数
+              {t('views.project.stats.teamTotal')}
             </span>
             <span className="text-lg font-bold font-mono text-zinc-100 tabular-nums leading-none">
-              {statistics.totalMembers} 人
+              {statistics.totalMembers} {t('views.project.stats.peopleUnit')}
             </span>
           </div>
         </div>

@@ -32,6 +32,7 @@ import { Pagination } from '@/components/common/Pagination'
 import { usePagination } from '@/lib/pagination'
 import type { FileType, DocumentStatus } from '@/types/document'
 import { format } from 'date-fns'
+import { useTranslation } from 'react-i18next'
 
 interface ConfirmState {
   open: boolean
@@ -42,6 +43,7 @@ interface ConfirmState {
 
 export const DocumentCenter = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   // Filter & UI states
   const [selectedStatus, setSelectedStatus] = useState<DocumentStatus | 'ALL'>('ALL')
@@ -88,7 +90,7 @@ export const DocumentCenter = () => {
     e.stopPropagation()
     setConfirmState({
       open: true,
-      message: '您确定要删除这篇文档吗？删除后将无法恢复。',
+      message: t('views.document.list.confirmDelete'),
       action: () => { void deleteMutation.mutateAsync({ id, projectId: projId }) },
       variant: 'danger',
     })
@@ -125,24 +127,24 @@ export const DocumentCenter = () => {
         <div>
           <h1 className="text-2xl font-bold text-zinc-100 flex items-center gap-2.5">
             <FileText size={24} className="text-indigo-400" />
-            文档中心
+            {t('views.document.list.title')}
           </h1>
-          <p className="text-xs text-zinc-455 mt-1">项目知识库，支持 Markdown 在线编辑及本地二进制文件版本管理</p>
+          <p className="text-xs text-zinc-455 mt-1">{t('views.document.list.subtitle')}</p>
         </div>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
-          <span className="text-xs font-semibold text-zinc-400">总文档数量</span>
+          <span className="text-xs font-semibold text-zinc-400">{t('views.document.list.statTotal')}</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-zinc-100">{stats?.totalCount ?? 0}</span>
-            <span className="text-[10px] text-zinc-400">篇文件</span>
+            <span className="text-[10px] text-zinc-400">{t('views.document.list.statTotalUnit')}</span>
           </div>
         </div>
 
         <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
-          <span className="text-xs font-semibold text-zinc-400">知识库总体积</span>
+          <span className="text-xs font-semibold text-zinc-400">{t('views.document.list.statSize')}</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-indigo-400">
               {formatBytes(stats?.totalSize ?? 0).split(' ')[0]}
@@ -154,20 +156,20 @@ export const DocumentCenter = () => {
         </div>
 
         <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
-          <span className="text-xs font-semibold text-zinc-400">PDF 文档数量</span>
+          <span className="text-xs font-semibold text-zinc-400">{t('views.document.list.statPdf')}</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-cyan-400">{pdfCount}</span>
-            <span className="text-[10px] text-zinc-400">份 PDF</span>
+            <span className="text-[10px] text-zinc-400">{t('views.document.list.statPdfUnit')}</span>
           </div>
         </div>
 
         <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-xl p-4 flex flex-col justify-between" style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.03)' }}>
-          <span className="text-xs font-semibold text-zinc-400">最近上传更新</span>
+          <span className="text-xs font-semibold text-zinc-400">{t('views.document.list.statRecent')}</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-3xl font-bold font-mono tracking-tight text-emerald-400">
               {stats?.recentUploads?.length ?? 0}
             </span>
-            <span className="text-[10px] text-zinc-400">篇新增</span>
+            <span className="text-[10px] text-zinc-400">{t('views.document.list.statRecentUnit')}</span>
           </div>
         </div>
       </div>
@@ -181,14 +183,14 @@ export const DocumentCenter = () => {
             <Input
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              placeholder="搜索文档名称/标签/说明..."
+              placeholder={t('views.document.list.searchPlaceholder')}
               className="pl-9 bg-zinc-900 border-zinc-850 focus-visible:ring-indigo-500"
             />
           </div>
 
           {/* Project filter */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400">项目</span>
+            <span className="text-xs text-zinc-400">{t('views.document.list.filterProject')}</span>
             <select
               value={selectedProjectId}
               onChange={(e) => {
@@ -198,7 +200,7 @@ export const DocumentCenter = () => {
               }}
               className="rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="ALL">全部项目</option>
+              <option value="ALL">{t('views.document.list.allProjects')}</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
@@ -207,7 +209,7 @@ export const DocumentCenter = () => {
 
           {/* Type filter */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400">类型</span>
+            <span className="text-xs text-zinc-400">{t('views.document.list.filterType')}</span>
             <select
               value={selectedType}
               onChange={(e) => {
@@ -218,22 +220,22 @@ export const DocumentCenter = () => {
               }}
               className="rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="ALL">全部类型</option>
-              <option value="PDF">PDF 文档</option>
-              <option value="WORD">Word 文档</option>
-              <option value="EXCEL">Excel 表格</option>
-              <option value="PPT">PPT 演示</option>
-              <option value="IMAGE">图片文件</option>
-              <option value="VIDEO">视频媒体</option>
-              <option value="AUDIO">音频媒体</option>
-              <option value="ZIP">压缩包</option>
-              <option value="OTHER">其他</option>
+              <option value="ALL">{t('views.document.list.allTypes')}</option>
+              <option value="PDF">{t('views.document.list.typePdf')}</option>
+              <option value="WORD">{t('views.document.list.typeWord')}</option>
+              <option value="EXCEL">{t('views.document.list.typeExcel')}</option>
+              <option value="PPT">{t('views.document.list.typePpt')}</option>
+              <option value="IMAGE">{t('views.document.list.typeImage')}</option>
+              <option value="VIDEO">{t('views.document.list.typeVideo')}</option>
+              <option value="AUDIO">{t('views.document.list.typeAudio')}</option>
+              <option value="ZIP">{t('views.document.list.typeZip')}</option>
+              <option value="OTHER">{t('views.document.list.typeOther')}</option>
             </select>
           </div>
 
           {/* Status filter */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-400">状态</span>
+            <span className="text-xs text-zinc-400">{t('views.document.list.filterStatus')}</span>
             <select
               value={selectedStatus}
               onChange={(e) => {
@@ -244,13 +246,13 @@ export const DocumentCenter = () => {
               }}
               className="rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              <option value="ALL">全部状态</option>
-              <option value="DRAFT">草稿</option>
-              <option value="UNDER_REVIEW">评审中</option>
-              <option value="APPROVED">已通过</option>
-              <option value="PUBLISHED">已发布</option>
-              <option value="ARCHIVED">已归档</option>
-              <option value="DEPRECATED">已弃用</option>
+              <option value="ALL">{t('views.document.list.allStatuses')}</option>
+              <option value="DRAFT">{t('views.document.list.statusDraft')}</option>
+              <option value="UNDER_REVIEW">{t('views.document.list.statusReview')}</option>
+              <option value="APPROVED">{t('views.document.list.statusApproved')}</option>
+              <option value="PUBLISHED">{t('views.document.list.statusPublished')}</option>
+              <option value="ARCHIVED">{t('views.document.list.statusArchived')}</option>
+              <option value="DEPRECATED">{t('views.document.list.statusDeprecated')}</option>
             </select>
           </div>
         </div>
@@ -265,7 +267,7 @@ export const DocumentCenter = () => {
               className={`h-7 w-7 rounded-sm p-0 ${
                 viewMode === 'grid' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-400 hover:text-zinc-300'
               }`}
-              title="网格视图"
+              title={t('views.document.list.viewGrid')}
             >
               <LayoutGrid size={15} />
             </Button>
@@ -276,7 +278,7 @@ export const DocumentCenter = () => {
               className={`h-7 w-7 rounded-sm p-0 ${
                 viewMode === 'list' ? 'bg-zinc-800 text-indigo-400' : 'text-zinc-400 hover:text-zinc-300'
               }`}
-              title="列表视图"
+              title={t('views.document.list.viewList')}
             >
               <List size={15} />
             </Button>
@@ -290,7 +292,7 @@ export const DocumentCenter = () => {
               className="border-zinc-800 bg-transparent text-zinc-300 hover:bg-zinc-900 hover:text-white gap-1.5"
             >
               <Upload size={14} />
-              上传文件
+              {t('views.document.list.btnUpload')}
             </Button>
           </Can>
 
@@ -301,7 +303,7 @@ export const DocumentCenter = () => {
               className="bg-indigo-650 hover:bg-indigo-700 text-white gap-1.5"
             >
               <Plus size={16} />
-              新建 MD 文档
+              {t('views.document.list.btnNewMd')}
             </Button>
           </Can>
         </div>
@@ -324,9 +326,9 @@ export const DocumentCenter = () => {
       ) : !documentPage || documentPage.list.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 bg-zinc-900/10 border border-dashed border-zinc-800 rounded-xl">
           <FileText size={48} className="text-zinc-650 mb-4 animate-pulse" />
-          <h3 className="text-sm font-semibold text-zinc-350 mb-1">暂无项目文档</h3>
+          <h3 className="text-sm font-semibold text-zinc-350 mb-1">{t('views.document.list.emptyTitle')}</h3>
           <p className="text-xs text-zinc-400 mb-6 max-w-sm text-center leading-relaxed">
-            没有找到与过滤条件相匹配的文档，点击下方按钮开始创建。
+            {t('views.document.list.emptyDesc')}
           </p>
           <div className="flex gap-4">
             <Can permission="document:create" fallback={null}>
@@ -334,7 +336,7 @@ export const DocumentCenter = () => {
                 onClick={() => setUploadOpen(true)}
                 className="bg-zinc-850 border border-zinc-750 text-zinc-350 hover:bg-zinc-800 transition-colors"
               >
-                上传文件
+                {t('views.document.list.btnUpload')}
               </Button>
             </Can>
             <Can permission="document:create" fallback={null}>
@@ -342,7 +344,7 @@ export const DocumentCenter = () => {
                 onClick={() => setFormOpen(true)}
                 className="bg-indigo-650 hover:bg-indigo-700 text-white transition-colors"
               >
-                新建 MD 文档
+                {t('views.document.list.btnNewMd')}
               </Button>
             </Can>
           </div>
@@ -374,7 +376,7 @@ export const DocumentCenter = () => {
                   {doc.name}
                 </h3>
                 <p className="text-xs text-zinc-450 line-clamp-2 leading-relaxed mb-4 min-h-[32px] font-sans">
-                  {doc.description || '暂无描述说明'}
+                  {doc.description || t('views.document.common.noDescription')}
                 </p>
 
                 {/* Tags */}
@@ -395,7 +397,7 @@ export const DocumentCenter = () => {
               <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between">
                 <div className="min-w-0 pr-2">
                   <p className="text-[9px] text-zinc-400 font-mono">
-                    大小: {formatBytes(doc.size)} | V{doc.version}
+                    {t('views.document.list.cardSize')}: {formatBytes(doc.size)} | V{doc.version}
                   </p>
                   <p className="text-[9px] text-zinc-550 font-mono mt-0.5">
                     {formatDateTime(doc.updatedAt)}
@@ -426,13 +428,13 @@ export const DocumentCenter = () => {
               <thead>
                 <tr className="border-b border-zinc-850 bg-zinc-900/60 text-xs font-semibold text-zinc-400 select-none">
                   <th className="py-3 px-4 w-12"></th>
-                  <th className="py-3 px-4">文档名称</th>
-                  <th className="py-3 px-4 w-32">状态</th>
-                  <th className="py-3 px-4 w-28 font-mono">文件大小</th>
-                  <th className="py-3 px-4 w-24 font-mono">当前版本</th>
-                  <th className="py-3 px-4 w-32">更新人</th>
-                  <th className="py-3 px-4 w-40 font-mono">更新时间</th>
-                  <th className="py-3 px-4 w-24 text-right">操作</th>
+                  <th className="py-3 px-4">{t('views.document.list.colName')}</th>
+                  <th className="py-3 px-4 w-32">{t('views.document.list.colStatus')}</th>
+                  <th className="py-3 px-4 w-28 font-mono">{t('views.document.list.colSize')}</th>
+                  <th className="py-3 px-4 w-24 font-mono">{t('views.document.list.colVersion')}</th>
+                  <th className="py-3 px-4 w-32">{t('views.document.list.colUpdater')}</th>
+                  <th className="py-3 px-4 w-40 font-mono">{t('views.document.list.colUpdatedAt')}</th>
+                  <th className="py-3 px-4 w-24 text-right">{t('views.document.list.colActions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-850 text-sm text-zinc-300">
@@ -493,7 +495,7 @@ export const DocumentCenter = () => {
                             download
                             onClick={(e) => e.stopPropagation()}
                             className="p-1 hover:bg-zinc-800 rounded text-zinc-400 hover:text-zinc-200 transition-colors"
-                            title="下载文件"
+                            title={t('views.document.list.downloadFile')}
                           >
                             <Download size={14} />
                           </a>
@@ -504,7 +506,7 @@ export const DocumentCenter = () => {
                             size="icon"
                             onClick={(e) => handleDelete(e, doc.id, doc.projectId)}
                             className="h-6 w-6 p-0 hover:bg-zinc-800 text-zinc-400 hover:text-pink-400 transition-colors"
-                            title="删除文档"
+                            title={t('views.document.list.deleteDocument')}
                           >
                             <Trash2 size={14} />
                           </Button>

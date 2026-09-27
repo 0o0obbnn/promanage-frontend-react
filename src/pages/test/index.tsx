@@ -125,7 +125,7 @@ export function TestCenter() {
   const [schemeEnv, setSchemeEnv] = useState<'testing' | 'staging' | 'uat' | 'prod'>('testing')
   const [schemeConcurrency, setSchemeConcurrency] = useState<number>(4)
   const [schemeRetry, setSchemeRetry] = useState<boolean>(true)
-  const [schemeStrategyDesc, setSchemeStrategyDesc] = useState<string>('对所有修改模块进行100%全量功能回归，性能用例于低峰期并发执行。')
+  const [schemeStrategyDesc, setSchemeStrategyDesc] = useState<string>(t('views.test.index.schemeStrategyDefault'))
 
   // Results states
   const [historyCaseId, setHistoryCaseId] = useState<number | null>(null)
@@ -205,7 +205,7 @@ export function TestCenter() {
     }> = {}
 
     testCases.forEach(tc => {
-      const modName = tc.moduleName || '未分类模块'
+      const modName = tc.moduleName || t('views.test.index.uncategorizedModule')
       if (!groups[modName]) {
         groups[modName] = {
           moduleName: modName,
@@ -234,7 +234,7 @@ export function TestCenter() {
         passRate
       }
     })
-  }, [testCases])
+  }, [testCases, t])
 
   const handleExportSchemeMarkdown = () => {
     if (schemes.length === 0) {
@@ -242,27 +242,27 @@ export function TestCenter() {
       return
     }
 
-    const mdContent = `# 项目测试方案报告
+    const mdContent = `# ${t('views.test.index.headerTitle')}
 
-## 1. 基本信息
-- **导出环境**: ${schemeEnv.toUpperCase()}
-- **用例总数**: ${testCases.length} 个
-- **模块总数**: ${schemes.length} 个
-- **并发策略**: ${schemeConcurrency} 线程
-- **重试机制**: ${schemeRetry ? '失败重试 (3次)' : '不重试'}
-- **策略说明**: ${schemeStrategyDesc}
+## 1. ${t('views.test.index.coverageSummary')}
+- **${t('views.test.index.envLabel', { env: schemeEnv.toUpperCase() })}**
+- **${t('views.test.index.statCaseTotal')}**: ${testCases.length}
+- **${t('views.test.index.schemeModules', { count: schemes.length })}**
+- **${t('views.test.index.strategyConcurrency')}**: ${schemeConcurrency}
+- **${t('views.test.index.strategyRetry')}**: ${schemeRetry ? t('views.test.index.retryEnabled') : t('views.test.index.retryDisabled')}
+- **${t('views.test.index.strategyDescLabel')}**: ${schemeStrategyDesc}
 
-## 2. 模块覆盖详情
+## 2. ${t('views.test.index.schemeModules', { count: schemes.length })}
 ${schemes.map(s => `
-### 模块: ${s.moduleName}
-- **用例总数**: ${s.total} 个
-- **通过率**: ${s.passRate}% (通过 ${s.passed} / 失败 ${s.failed})
-- **关联缺陷数**: ${s.linkedBugsCount}
-- **覆盖类型**: ${s.types.join(', ')}
+### ${s.moduleName}
+- **${t('views.test.index.statCaseTotal')}**: ${s.total}
+- **${t('views.test.index.schemePassRate')}**: ${s.passRate}% (${t('views.test.index.statCasePassed')} ${s.passed} / ${t('views.test.index.statCaseFailed')} ${s.failed})
+- **${t('views.test.index.schemeLinkedBug', { count: s.linkedBugsCount })}**
+- **${t('views.test.index.colType')}**: ${s.types.join(', ')}
 `).join('\n')}
 
 ---
-*报告由 ProManage 测试中心系统自动生成*`
+*ProManage ${t('views.test.index.headerTitle')}*`
 
     const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' })
     const link = document.createElement('a')
@@ -336,7 +336,7 @@ ${schemes.map(s => `
       return
     }
 
-    const headers = ['ID', '标题', '描述', '类型', '优先级', '状态', '前置条件', '测试数据']
+    const headers = ['ID', t('views.test.index.colTitle'), t('views.test.index.colDescription'), t('views.test.index.colType'), t('views.test.index.colPriority'), t('views.test.index.colStatus'), t('views.test.index.colPreconditions'), t('views.test.index.colTestData')]
     const rows = testCases.map(c => [
       c.id,
       c.title,
@@ -388,7 +388,7 @@ ${schemes.map(s => `
     e.stopPropagation()
     setConfirmState({
       open: true,
-      message: '您确定要删除此测试用例吗？删除后将无法恢复。',
+      message: t('views.test.index.confirmDeleteCase'),
       action: () => { void deleteCaseMutation.mutateAsync(id) },
       variant: 'danger',
     })
@@ -404,7 +404,7 @@ ${schemes.map(s => `
     if (selectedCaseIds.length === 0) return
     setConfirmState({
       open: true,
-      message: `您确定要批量删除这 ${selectedCaseIds.length} 个测试用例吗？删除后将无法恢复。`,
+      message: t('views.test.index.confirmBatchDeleteCase', { count: selectedCaseIds.length }),
       action: () => {
         batchDeleteCaseMutation.mutateAsync(selectedCaseIds).then(() => setSelectedCaseIds([]))
       },
@@ -423,7 +423,7 @@ ${schemes.map(s => `
     e.stopPropagation()
     setConfirmState({
       open: true,
-      message: '您确定要删除这个测试计划吗？删除后将无法恢复。',
+      message: t('views.test.index.confirmDeletePlan'),
       action: () => { void deletePlanMutation.mutateAsync(id) },
       variant: 'danger',
     })
@@ -508,19 +508,19 @@ ${schemes.map(s => `
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-5">
         <div>
           <h1 className="text-2xl font-bold text-zinc-100 flex items-center gap-2">
-            测试中心
+            {t('views.test.index.headerTitle')}
             <span className="text-xs font-normal text-indigo-400 bg-indigo-950/40 border border-indigo-900/60 px-2 py-0.5 rounded-full">
               Test Center
             </span>
           </h1>
           <p className="text-sm text-zinc-400 mt-1">
-            设计测试用例、执行测试任务、创建测试计划及缺陷闭环追溯
+            {t('views.test.index.headerSubtitle')}
           </p>
         </div>
 
         {/* Project Selector dropdown */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-zinc-400 font-semibold whitespace-nowrap">当前项目:</span>
+          <span className="text-xs text-zinc-400 font-semibold whitespace-nowrap">{t('views.test.index.currentProject')}</span>
           <select
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value ? Number(e.target.value) : '')}
@@ -540,12 +540,12 @@ ${schemes.map(s => `
         {/* Card 1 */}
         <div className="bg-zinc-900/30 backdrop-blur-md border border-zinc-800/60 rounded-xl p-5 shadow-xl flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-xs text-zinc-400 font-semibold">用例总数</span>
+            <span className="text-xs text-zinc-400 font-semibold">{t('views.test.index.statCaseTotal')}</span>
             <h3 className="text-2xl font-bold text-zinc-100">
               {statsSummary.testCaseStats.total}
             </h3>
             <div className="text-[10px] text-zinc-400">
-              通过 {statsSummary.testCaseStats.passed} | 失败 {statsSummary.testCaseStats.failed}
+              {t('views.test.index.statCasePassed')} {statsSummary.testCaseStats.passed} | {t('views.test.index.statCaseFailed')} {statsSummary.testCaseStats.failed}
             </div>
           </div>
           <div className="p-3 rounded-lg bg-indigo-950/40 border border-indigo-900/30 text-indigo-400">
@@ -556,7 +556,7 @@ ${schemes.map(s => `
         {/* Card 2 */}
         <div className="bg-zinc-900/30 backdrop-blur-md border border-zinc-800/60 rounded-xl p-5 shadow-xl flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-xs text-zinc-400 font-semibold">用例通过率</span>
+            <span className="text-xs text-zinc-400 font-semibold">{t('views.test.index.statPassRate')}</span>
             <h3 className="text-2xl font-bold text-emerald-400">
               {statsSummary.testCaseStats.passRate}%
             </h3>
@@ -575,12 +575,12 @@ ${schemes.map(s => `
         {/* Card 3 */}
         <div className="bg-zinc-900/30 backdrop-blur-md border border-zinc-800/60 rounded-xl p-5 shadow-xl flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-xs text-zinc-400 font-semibold">遗留 Bug 数</span>
+            <span className="text-xs text-zinc-400 font-semibold">{t('views.test.index.statBugTotal')}</span>
             <h3 className="text-2xl font-bold text-rose-400">
               {statsSummary.bugStats.total}
             </h3>
             <div className="text-[10px] text-zinc-400">
-              活跃 {statsSummary.bugStats.open + statsSummary.bugStats.inProgress} | 已解决 {statsSummary.bugStats.resolved}
+              {t('views.test.index.statBugActive')} {statsSummary.bugStats.open + statsSummary.bugStats.inProgress} | {t('views.test.index.statBugResolved')} {statsSummary.bugStats.resolved}
             </div>
           </div>
           <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-900/30 text-rose-400">
@@ -591,12 +591,12 @@ ${schemes.map(s => `
         {/* Card 4 */}
         <div className="bg-zinc-900/30 backdrop-blur-md border border-zinc-800/60 rounded-xl p-5 shadow-xl flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-xs text-zinc-400 font-semibold">计划执行率</span>
+            <span className="text-xs text-zinc-400 font-semibold">{t('views.test.index.statPlanRate')}</span>
             <h3 className="text-2xl font-bold text-zinc-100">
-              {statsSummary.testPlanStats.total} <span className="text-xs text-zinc-400 font-normal">个计划</span>
+              {statsSummary.testPlanStats.total} <span className="text-xs text-zinc-400 font-normal">{t('views.test.index.statPlanUnit')}</span>
             </h3>
             <div className="text-[10px] text-zinc-400">
-              已完成 {statsSummary.testPlanStats.completed} | 进行中 {statsSummary.testPlanStats.inProgress}
+              {t('views.test.index.statPlanCompleted')} {statsSummary.testPlanStats.completed} | {t('views.test.index.statPlanInProgress')} {statsSummary.testPlanStats.inProgress}
             </div>
           </div>
           <div className="p-3 rounded-lg bg-indigo-950/40 border border-indigo-900/30 text-indigo-400">
@@ -613,7 +613,7 @@ ${schemes.map(s => `
             activeTab === 'schemes' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-zinc-400 hover:text-zinc-300'
           }`}
         >
-          测试方案
+          {t('views.test.index.tabSchemes')}
         </button>
         <button
           onClick={() => setActiveTab('plans')}
@@ -621,7 +621,7 @@ ${schemes.map(s => `
             activeTab === 'plans' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-zinc-400 hover:text-zinc-300'
           }`}
         >
-          测试计划
+          {t('views.test.index.tabPlans')}
         </button>
         <button
           onClick={() => setActiveTab('cases')}
@@ -629,7 +629,7 @@ ${schemes.map(s => `
             activeTab === 'cases' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-zinc-400 hover:text-zinc-300'
           }`}
         >
-          测试用例
+          {t('views.test.index.tabCases')}
         </button>
         <button
           onClick={() => setActiveTab('results')}
@@ -637,7 +637,7 @@ ${schemes.map(s => `
             activeTab === 'results' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-zinc-400 hover:text-zinc-300'
           }`}
         >
-          测试报告
+          {t('views.test.index.tabResults')}
         </button>
         <button
           onClick={() => setActiveTab('bugs')}
@@ -645,7 +645,7 @@ ${schemes.map(s => `
             activeTab === 'bugs' ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-zinc-400 hover:text-zinc-300'
           }`}
         >
-          测试缺陷
+          {t('views.test.index.tabBugs')}
         </button>
       </div>
 
@@ -661,7 +661,7 @@ ${schemes.map(s => `
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-2.5" />
                 <Input
-                  placeholder="搜索用例标题/模块..."
+                  placeholder={t('views.test.index.searchPlaceholder')}
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
                   className="w-full bg-zinc-900/40 border-zinc-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-sm pl-9"
@@ -684,16 +684,16 @@ ${schemes.map(s => `
               {/* Batch Actions */}
               {selectedCaseIds.length > 0 && (
                 <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-lg text-xs animate-in fade-in duration-200">
-                  <span className="text-zinc-400">已选 {selectedCaseIds.length} 项:</span>
-                  <Can permission="testcase:create" fallback={<span className="text-zinc-400">无权限</span>}>
+                  <span className="text-zinc-400">{t('views.test.index.selectedCount', { count: selectedCaseIds.length })}</span>
+                  <Can permission="testcase:create" fallback={<span className="text-zinc-400">{t('views.test.index.noPermission')}</span>}>
                     <button onClick={handleBatchCopy} className="text-indigo-400 hover:text-indigo-300 font-semibold">
-                      批量复制
+                      {t('views.test.index.batchCopy')}
                     </button>
                   </Can>
                   <span className="text-zinc-700">|</span>
-                  <Can permission="testcase:delete" fallback={<span className="text-zinc-400">无权限</span>}>
+                  <Can permission="testcase:delete" fallback={<span className="text-zinc-400">{t('views.test.index.noPermission')}</span>}>
                     <button onClick={handleBatchDelete} className="text-rose-400 hover:text-rose-300 font-semibold">
-                      批量删除
+                      {t('views.test.index.batchDelete')}
                     </button>
                   </Can>
                 </div>
@@ -715,7 +715,7 @@ ${schemes.map(s => `
                     className="bg-zinc-900/40 hover:bg-zinc-900 border-zinc-800 hover:border-zinc-700 text-zinc-300 text-sm flex items-center gap-1.5 rounded-lg"
                   >
                     <Upload className="w-4 h-4" />
-                    导入用例
+                    {t('views.test.index.importCases')}
                   </Button>
                 </Can>
               </div>
@@ -726,7 +726,7 @@ ${schemes.map(s => `
                 className="bg-zinc-900/40 hover:bg-zinc-900 border-zinc-800 hover:border-zinc-700 text-zinc-300 text-sm flex items-center gap-1.5 rounded-lg"
               >
                 <Download className="w-4 h-4" />
-                导出用例
+                {t('views.test.index.exportCases')}
               </Button>
 
               <Can permission="testcase:create" fallback={null}>
@@ -738,7 +738,7 @@ ${schemes.map(s => `
                   className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 text-sm flex items-center gap-1 rounded-lg"
                 >
                   <Plus className="w-4 h-4" />
-                  新建用例
+                  {t('views.test.index.newCase')}
                 </Button>
               </Can>
             </div>
@@ -749,48 +749,48 @@ ${schemes.map(s => `
           {showFilters && (
             <div className="bg-zinc-900/35 border border-zinc-800/80 p-4 rounded-xl grid grid-cols-1 md:grid-cols-3 gap-4 animate-in slide-in-from-top-2 duration-200">
               <div>
-                <Label className="text-xs text-zinc-400">用例类型</Label>
+                <Label className="text-xs text-zinc-400">{t('views.test.index.filterType')}</Label>
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(FILTER_TYPE_MAP[e.target.value] ?? 'ALL')}
                   className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300 outline-none"
                 >
-                  <option value="ALL">全部类型</option>
-                  <option value={TestCaseType.FUNCTIONAL}>功能测试</option>
-                  <option value={TestCaseType.UI}>UI 界面测试</option>
-                  <option value={TestCaseType.PERFORMANCE}>性能测试</option>
-                  <option value={TestCaseType.SECURITY}>安全测试</option>
+                  <option value="ALL">{t('views.test.index.filterAllTypes')}</option>
+                  <option value={TestCaseType.FUNCTIONAL}>{t('views.test.index.typeFunctional')}</option>
+                  <option value={TestCaseType.UI}>{t('views.test.index.typeUi')}</option>
+                  <option value={TestCaseType.PERFORMANCE}>{t('views.test.index.typePerformance')}</option>
+                  <option value={TestCaseType.SECURITY}>{t('views.test.index.typeSecurity')}</option>
                 </select>
               </div>
 
               <div>
-                <Label className="text-xs text-zinc-400">优先级</Label>
+                <Label className="text-xs text-zinc-400">{t('views.test.index.filterPriority')}</Label>
                 <select
                   value={filterPriority}
                   onChange={(e) => setFilterPriority(FILTER_PRIORITY_MAP[e.target.value] ?? 'ALL')}
                   className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300 outline-none"
                 >
-                  <option value="ALL">全部优先级</option>
-                  <option value={TestCasePriority.LOW}>Low 低</option>
-                  <option value={TestCasePriority.MEDIUM}>Medium 中</option>
-                  <option value={TestCasePriority.HIGH}>High 高</option>
-                  <option value={TestCasePriority.URGENT}>Urgent 紧急</option>
+                  <option value="ALL">{t('views.test.index.filterAllPriorities')}</option>
+                  <option value={TestCasePriority.LOW}>{t('views.test.index.priorityLow')}</option>
+                  <option value={TestCasePriority.MEDIUM}>{t('views.test.index.priorityMedium')}</option>
+                  <option value={TestCasePriority.HIGH}>{t('views.test.index.priorityHigh')}</option>
+                  <option value={TestCasePriority.URGENT}>{t('views.test.index.priorityUrgent')}</option>
                 </select>
               </div>
 
               <div>
-                <Label className="text-xs text-zinc-400">执行状态</Label>
+                <Label className="text-xs text-zinc-400">{t('views.test.index.filterStatus')}</Label>
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(FILTER_STATUS_MAP[e.target.value] ?? 'ALL')}
                   className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300 outline-none"
                 >
-                  <option value="ALL">全部状态</option>
-                  <option value={TestCaseStatus.DRAFT}>DRAFT 草稿</option>
-                  <option value={TestCaseStatus.READY}>READY 待执行</option>
-                  <option value={TestCaseStatus.PASSED}>PASSED 通过</option>
-                  <option value={TestCaseStatus.FAILED}>FAILED 失败</option>
-                  <option value={TestCaseStatus.BLOCKED}>BLOCKED 阻塞</option>
+                  <option value="ALL">{t('views.test.index.filterAllStatus')}</option>
+                  <option value={TestCaseStatus.DRAFT}>{t('views.test.index.statusDraft')}</option>
+                  <option value={TestCaseStatus.READY}>{t('views.test.index.statusReady')}</option>
+                  <option value={TestCaseStatus.PASSED}>{t('views.test.index.statusPassed')}</option>
+                  <option value={TestCaseStatus.FAILED}>{t('views.test.index.statusFailed')}</option>
+                  <option value={TestCaseStatus.BLOCKED}>{t('views.test.index.statusBlocked')}</option>
                 </select>
               </div>
             </div>
@@ -799,11 +799,11 @@ ${schemes.map(s => `
           {/* Test Case Table List */}
           <div className="bg-zinc-900/20 border border-zinc-850 rounded-xl overflow-hidden shadow-xl">
             {isCasesLoading ? (
-              <p className="text-center text-zinc-400 text-sm py-12">正在加载测试用例...</p>
+              <p className="text-center text-zinc-400 text-sm py-12">{t('views.test.index.loadingCases')}</p>
             ) : testCases.length === 0 ? (
               <div className="text-center py-16 text-zinc-400">
                 <FileText className="w-10 h-10 mx-auto mb-3 text-zinc-700" />
-                <p className="text-sm">暂无测试用例，开始新建一个吧！</p>
+                <p className="text-sm">{t('views.test.index.emptyCases')}</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -819,12 +819,12 @@ ${schemes.map(s => `
                         />
                       </th>
                       <th className="py-4 px-3 w-16">ID</th>
-                      <th className="py-4 px-3">用例标题</th>
-                      <th className="py-4 px-3 w-32">优先级</th>
-                      <th className="py-4 px-3 w-32">执行状态</th>
-                      <th className="py-4 px-3 w-28">类型</th>
-                      <th className="py-4 px-3 w-40">负责人</th>
-                      <th className="py-4 px-4 w-44 text-right">操作</th>
+                      <th className="py-4 px-3">{t('views.test.index.colTitle')}</th>
+                      <th className="py-4 px-3 w-32">{t('views.test.index.colPriority')}</th>
+                      <th className="py-4 px-3 w-32">{t('views.test.index.colStatus')}</th>
+                      <th className="py-4 px-3 w-28">{t('views.test.index.colType')}</th>
+                      <th className="py-4 px-3 w-40">{t('views.test.index.colAssignee')}</th>
+                      <th className="py-4 px-4 w-44 text-right">{t('views.test.index.colAction')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-850 text-sm text-zinc-300">
@@ -895,7 +895,7 @@ ${schemes.map(s => `
                                 className="h-8 px-2.5 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-950/30 rounded-md text-xs"
                               >
                                 <Play className="w-3.5 h-3.5 mr-0.5 fill-indigo-400/20" />
-                                执行
+                                {t('views.test.index.actionExecute')}
                               </Button>
                             </Can>
                             <Can permission="testcase:update" fallback={null}>
@@ -906,7 +906,7 @@ ${schemes.map(s => `
                                 onClick={(e) => handleEditCase(e, tc)}
                                 className="h-8 px-2.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-md text-xs"
                               >
-                                编辑
+                                {t('views.test.index.actionEdit')}
                               </Button>
                             </Can>
                             <Can permission="testcase:create" fallback={null}>
@@ -947,7 +947,7 @@ ${schemes.map(s => `
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-bold text-zinc-200">
-              测试计划列表 ({testPlans.length})
+              {t('views.test.index.plansTitle', { count: testPlans.length })}
             </h3>
             <Button
               onClick={() => {
@@ -957,16 +957,16 @@ ${schemes.map(s => `
               className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 text-sm flex items-center gap-1 rounded-lg"
             >
               <Plus className="w-4 h-4" />
-              创建计划
+              {t('views.test.index.createPlan')}
             </Button>
           </div>
 
           {isPlansLoading ? (
-            <p className="text-center text-zinc-400 text-sm py-12">正在加载测试计划...</p>
+            <p className="text-center text-zinc-400 text-sm py-12">{t('views.test.index.loadingPlans')}</p>
           ) : testPlans.length === 0 ? (
             <div className="text-center py-16 text-zinc-400 border border-dashed border-zinc-800 rounded-xl bg-zinc-950/20">
               <Calendar className="w-10 h-10 mx-auto mb-3 text-zinc-700" />
-              <p className="text-sm">暂无测试计划，赶快规划一个吧！</p>
+              <p className="text-sm">{t('views.test.index.emptyPlans')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -986,9 +986,9 @@ ${schemes.map(s => `
                           plan.status === 'in_progress' ? 'text-indigo-400 bg-indigo-950/30 border-indigo-900/50' :
                           'text-zinc-400 bg-zinc-800/30 border-zinc-700/50'
                         }`}>
-                          {plan.status === 'completed' ? '已完成' :
-                           plan.status === 'in_progress' ? '进行中' :
-                           plan.status === 'cancelled' ? '已取消' : '规划中'}
+                          {plan.status === 'completed' ? t('views.test.index.planStatusCompleted') :
+                           plan.status === 'in_progress' ? t('views.test.index.planStatusInProgress') :
+                           plan.status === 'cancelled' ? t('views.test.index.planStatusCancelled') : t('views.test.index.planStatusPlanning')}
                         </span>
                       </div>
                       
@@ -1010,13 +1010,13 @@ ${schemes.map(s => `
                     </div>
 
                     <p className="text-zinc-400 text-xs leading-relaxed line-clamp-2">
-                      {plan.description || '暂无详细描述'}
+                      {plan.description || t('views.test.index.planNoDesc')}
                     </p>
 
                     {/* Progress Bar */}
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-[10px] text-zinc-400 font-semibold">
-                        <span>测试执行进度</span>
+                        <span>{t('views.test.index.planExecProgress')}</span>
                         <span className="text-indigo-400">{plan.progress}%</span>
                       </div>
                       <div className="w-full bg-zinc-850 h-2 rounded-full overflow-hidden">
@@ -1031,19 +1031,19 @@ ${schemes.map(s => `
                     <div className="grid grid-cols-4 gap-2 pt-2 text-center text-[10px] font-semibold">
                       <div className="bg-emerald-950/25 border border-emerald-900/40 p-1.5 rounded-lg text-emerald-300">
                         <div>{plan.passedCount}</div>
-                        <div className="text-zinc-400 scale-90">通过</div>
+                        <div className="text-zinc-400 scale-90">{t('views.test.index.planPassed')}</div>
                       </div>
                       <div className="bg-rose-950/25 border border-rose-900/40 p-1.5 rounded-lg text-rose-300">
                         <div>{plan.failedCount}</div>
-                        <div className="text-zinc-400 scale-90">失败</div>
+                        <div className="text-zinc-400 scale-90">{t('views.test.index.planFailed')}</div>
                       </div>
                       <div className="bg-amber-950/25 border border-amber-900/40 p-1.5 rounded-lg text-amber-300">
                         <div>{plan.blockedCount}</div>
-                        <div className="text-zinc-400 scale-90">阻塞</div>
+                        <div className="text-zinc-400 scale-90">{t('views.test.index.planBlocked')}</div>
                       </div>
                       <div className="bg-zinc-900/40 border border-zinc-850 p-1.5 rounded-lg text-zinc-400">
                         <div>{plan.testCaseCount}</div>
-                        <div className="text-zinc-400 scale-90">用例数</div>
+                        <div className="text-zinc-400 scale-90">{t('views.test.index.planCaseCount')}</div>
                       </div>
                     </div>
                   </div>
@@ -1052,11 +1052,11 @@ ${schemes.map(s => `
                   <div className="border-t border-zinc-850/60 pt-4 mt-4 flex items-center justify-between text-xs text-zinc-400">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5" />
-                      {plan.startDate.substring(5, 10)} 至 {plan.endDate.substring(5, 10)}
+                      {t('views.test.index.planDateRange', { start: plan.startDate.substring(5, 10), end: plan.endDate.substring(5, 10) })}
                     </span>
                     <span className="flex items-center gap-1">
                       <Users className="w-3.5 h-3.5" />
-                      {plan.members?.length ?? 0} 人参与
+                      {t('views.test.index.planMembers', { count: plan.members?.length ?? 0 })}
                     </span>
                   </div>
                 </div>
@@ -1074,10 +1074,10 @@ ${schemes.map(s => `
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-850 pb-4">
             <div>
               <h3 className="text-lg font-bold text-zinc-200 flex items-center gap-2">
-                测试方案设计与覆盖度分析
+                {t('views.test.index.schemesTitle')}
               </h3>
               <p className="text-xs text-zinc-400 mt-1">
-                根据测试用例库按模块与测试类型动态生成的方案，支持参数配置和文档导出
+                {t('views.test.index.schemesSubtitle')}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -1091,10 +1091,10 @@ ${schemes.map(s => `
                 }}
                 className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none"
               >
-                <option value="testing">Testing (开发测试环境)</option>
-                <option value="staging">Staging (预发布环境)</option>
-                <option value="uat">UAT (用户验收环境)</option>
-                <option value="prod">Production (生产镜像环境)</option>
+                <option value="testing">{t('views.test.index.envTesting')}</option>
+                <option value="staging">{t('views.test.index.envStaging')}</option>
+                <option value="uat">{t('views.test.index.envUat')}</option>
+                <option value="prod">{t('views.test.index.envProd')}</option>
               </select>
               <Button
                 variant="outline"
@@ -1103,7 +1103,7 @@ ${schemes.map(s => `
                 className="bg-zinc-900/40 hover:bg-zinc-900 border-zinc-800 text-zinc-300 text-xs flex items-center gap-1.5 rounded-lg"
               >
                 <Download className="w-3.5 h-3.5" />
-                导出方案 (Markdown)
+                {t('views.test.index.exportSchemeMd')}
               </Button>
             </div>
           </div>
@@ -1111,13 +1111,13 @@ ${schemes.map(s => `
           {schemes.length === 0 ? (
             <div className="text-center py-16 text-zinc-400 border border-dashed border-zinc-800 rounded-xl bg-zinc-950/20">
               <Layers className="w-10 h-10 mx-auto mb-3 text-zinc-700" />
-              <p className="text-sm">暂无模块用例，无法生成方案。</p>
+              <p className="text-sm">{t('views.test.index.emptySchemes')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Left Modules List */}
               <div className="lg:col-span-2 space-y-4">
-                <h4 className="text-sm font-semibold text-zinc-400">方案模块构成 ({schemes.length})</h4>
+                <h4 className="text-sm font-semibold text-zinc-400">{t('views.test.index.schemeModules', { count: schemes.length })}</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {schemes.map((scheme, idx) => (
                     <div
@@ -1128,7 +1128,7 @@ ${schemes.map(s => `
                         <div className="flex items-start justify-between">
                           <h5 className="font-bold text-zinc-200 text-base">{scheme.moduleName}</h5>
                           <span className="text-xs text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded border border-zinc-750 font-normal">
-                            {scheme.total} 个用例
+                            {t('views.test.index.schemeCaseCount', { count: scheme.total })}
                           </span>
                         </div>
                         <div className="flex flex-wrap gap-1">
@@ -1142,7 +1142,7 @@ ${schemes.map(s => `
 
                       <div className="space-y-2">
                         <div className="flex justify-between text-[10px] text-zinc-400 font-semibold">
-                          <span>通过率</span>
+                          <span>{t('views.test.index.schemePassRate')}</span>
                           <span className="text-emerald-400">{scheme.passRate}%</span>
                         </div>
                         <div className="w-full bg-zinc-850 h-1.5 rounded-full overflow-hidden">
@@ -1156,10 +1156,10 @@ ${schemes.map(s => `
                       <div className="border-t border-zinc-850/60 pt-3 mt-1 flex items-center justify-between text-xs text-zinc-400">
                         <span className="flex items-center gap-1">
                           <AlertCircle className="w-3.5 h-3.5 text-zinc-650" />
-                          关联 Bug: {scheme.linkedBugsCount}
+                          {t('views.test.index.schemeLinkedBug', { count: scheme.linkedBugsCount })}
                         </span>
                         <span className="text-[10px] text-zinc-400">
-                          策略: 自动回归
+                          {t('views.test.index.schemeStrategyAuto')}
                         </span>
                       </div>
                     </div>
@@ -1171,12 +1171,12 @@ ${schemes.map(s => `
               <div className="bg-zinc-900/20 border border-zinc-800 rounded-xl p-5 space-y-5">
                 <h4 className="text-sm font-bold text-zinc-200 flex items-center gap-1.5">
                   <Settings2 className="w-4 h-4 text-indigo-400" />
-                  执行策略配置
+                  {t('views.test.index.strategyConfigTitle')}
                 </h4>
 
                 <div className="space-y-4 text-xs">
                   <div className="space-y-2">
-                    <Label className="text-zinc-400">并发线程数</Label>
+                    <Label className="text-zinc-400">{t('views.test.index.strategyConcurrency')}</Label>
                     <div className="flex items-center gap-2">
                       <input
                         type="range"
@@ -1192,7 +1192,7 @@ ${schemes.map(s => `
 
                   <div className="flex items-center justify-between py-2 border-y border-zinc-850">
                     <Label className="text-zinc-400 cursor-pointer" htmlFor="retry-toggle">
-                      失败用例自动重试 (3次)
+                      {t('views.test.index.strategyRetry')}
                     </Label>
                     <input
                       id="retry-toggle"
@@ -1204,7 +1204,7 @@ ${schemes.map(s => `
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-zinc-400">执行策略说明</Label>
+                    <Label className="text-zinc-400">{t('views.test.index.strategyDescLabel')}</Label>
                     <textarea
                       value={schemeStrategyDesc}
                       onChange={(e) => setSchemeStrategyDesc(e.target.value)}
@@ -1215,10 +1215,16 @@ ${schemes.map(s => `
                   <div className="bg-zinc-900/60 rounded-lg p-3.5 border border-zinc-850 space-y-2">
                     <div className="flex items-center gap-1.5 text-zinc-300 font-semibold">
                       <Info className="w-3.5 h-3.5 text-indigo-400" />
-                      覆盖摘要
+                      {t('views.test.index.coverageSummary')}
                     </div>
                     <p className="text-[11px] text-zinc-400 leading-relaxed">
-                      当前方案在 <span className="text-zinc-300 font-semibold">{schemeEnv.toUpperCase()}</span> 环境下，共覆盖了 <span className="text-zinc-300 font-semibold">{schemes.length}</span> 个模块及 <span className="text-zinc-300 font-semibold">{testCases.length}</span> 个测试用例。执行策略为：{schemeConcurrency}线程并发执行，且{schemeRetry ? '开启' : '关闭'}失败自动重试机制。
+                      {t('views.test.index.coverageSummaryText', {
+                        env: schemeEnv.toUpperCase(),
+                        modules: schemes.length,
+                        cases: testCases.length,
+                        concurrency: schemeConcurrency,
+                        retry: schemeRetry ? t('views.test.index.retryEnabled') : t('views.test.index.retryDisabled')
+                      })}
                     </p>
                   </div>
                 </div>
@@ -1234,21 +1240,21 @@ ${schemes.map(s => `
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-850 pb-4">
             <div>
               <h3 className="text-lg font-bold text-zinc-200">
-                测试结果与执行历史
+                {t('views.test.index.resultsTitle')}
               </h3>
               <p className="text-xs text-zinc-400 mt-1">
-                扁平化追踪每个用例的执行记录、最终状态及完整执行轨迹
+                {t('views.test.index.resultsSubtitle')}
               </p>
             </div>
           </div>
 
           <div className="bg-zinc-900/20 border border-zinc-850 rounded-xl overflow-hidden shadow-xl">
             {isCasesLoading ? (
-              <p className="text-center text-zinc-400 text-sm py-12">正在加载测试结果...</p>
+              <p className="text-center text-zinc-400 text-sm py-12">{t('views.test.index.loadingResults')}</p>
             ) : testCases.length === 0 ? (
               <div className="text-center py-16 text-zinc-400">
                 <Activity className="w-10 h-10 mx-auto mb-3 text-zinc-700" />
-                <p className="text-sm">暂无测试用例，无法展示结果数据。</p>
+                <p className="text-sm">{t('views.test.index.emptyResults')}</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -1256,14 +1262,14 @@ ${schemes.map(s => `
                   <thead>
                     <tr className="border-b border-zinc-850 bg-zinc-900/40 text-xs font-semibold text-zinc-400 uppercase tracking-wider">
                       <th className="py-4 px-4 w-16 text-center">ID</th>
-                      <th className="py-4 px-3">用例标题</th>
-                      <th className="py-4 px-3 w-36">模块</th>
-                      <th className="py-4 px-3 w-28 text-center">执行总次数</th>
-                      <th className="py-4 px-3 w-24 text-center text-emerald-400">通过数</th>
-                      <th className="py-4 px-3 w-24 text-center text-rose-400">失败数</th>
-                      <th className="py-4 px-3 w-32 text-center">最新状态</th>
-                      <th className="py-4 px-3 w-44">最后执行时间</th>
-                      <th className="py-4 px-4 w-44 text-right">操作</th>
+                      <th className="py-4 px-3">{t('views.test.index.colTitle')}</th>
+                      <th className="py-4 px-3 w-36">{t('views.test.index.colModule')}</th>
+                      <th className="py-4 px-3 w-28 text-center">{t('views.test.index.colExecCount')}</th>
+                      <th className="py-4 px-3 w-24 text-center text-emerald-400">{t('views.test.index.colPassedCount')}</th>
+                      <th className="py-4 px-3 w-24 text-center text-rose-400">{t('views.test.index.colFailedCount')}</th>
+                      <th className="py-4 px-3 w-32 text-center">{t('views.test.index.colLatestStatus')}</th>
+                      <th className="py-4 px-3 w-44">{t('views.test.index.colLastExecTime')}</th>
+                      <th className="py-4 px-4 w-44 text-right">{t('views.test.index.colAction')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-850 text-sm text-zinc-300">
@@ -1310,7 +1316,7 @@ ${schemes.map(s => `
                             className="h-8 px-2.5 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-950/30 rounded-md text-xs"
                           >
                             <Play className="w-3.5 h-3.5 mr-0.5 fill-indigo-400/20" />
-                            快捷执行
+                            {t('views.test.index.quickExecute')}
                           </Button>
                           <Button
                             type="button"
@@ -1323,7 +1329,7 @@ ${schemes.map(s => `
                             className="h-8 px-2.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-md text-xs"
                           >
                             <Clock className="w-3.5 h-3.5 mr-0.5" />
-                            执行历史
+                            {t('views.test.index.execHistory')}
                           </Button>
                         </td>
                       </tr>
@@ -1399,10 +1405,10 @@ ${schemes.map(s => `
             <div>
               <h3 className="text-base font-bold text-zinc-100 flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-indigo-400" />
-                用例 #{historyCaseId} 执行记录
+                {t('views.test.index.historyTitle', { id: historyCaseId })}
               </h3>
               <p className="text-xs text-zinc-400 mt-0.5">
-                查看该测试用例的历史执行日志及结果细节
+                {t('views.test.index.historySubtitle')}
               </p>
             </div>
             <Button
@@ -1414,18 +1420,18 @@ ${schemes.map(s => `
               }}
               className="text-zinc-400 hover:text-zinc-200"
             >
-              关闭
+              {t('views.test.index.close')}
             </Button>
           </div>
 
           {/* Body */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {isExecutionsLoading ? (
-              <p className="text-center text-zinc-400 text-sm py-12">正在加载历史记录...</p>
+              <p className="text-center text-zinc-400 text-sm py-12">{t('views.test.index.loadingHistory')}</p>
             ) : executions.length === 0 ? (
               <div className="text-center py-16 text-zinc-400">
                 <Activity className="w-8 h-8 mx-auto mb-3 text-zinc-700" />
-                <p className="text-xs">该用例暂未执行过，点击列表中的 “快捷执行” 即可录入结果。</p>
+                <p className="text-xs">{t('views.test.index.emptyHistory')}</p>
               </div>
             ) : (
               <div className="relative border-l border-zinc-850 ml-3.5 pl-6 space-y-6">
@@ -1444,7 +1450,7 @@ ${schemes.map(s => `
                     <div className="bg-zinc-900/40 border border-zinc-850 rounded-xl p-4 space-y-3 hover:border-zinc-800 transition-colors">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-zinc-300 flex items-center gap-1">
-                          执行者: {exec.executor?.name || '未知'}
+                          {t('views.test.index.executor', { name: exec.executor?.name || t('views.test.index.executorUnknown') })}
                         </span>
                         <span className="text-zinc-400 font-mono">
                           {new Date(exec.executedAt).toLocaleString()}
@@ -1454,11 +1460,11 @@ ${schemes.map(s => `
                       {exec.environment && (
                         <div className="text-[10px] text-zinc-400 flex items-center gap-1">
                           <span className="bg-zinc-800/80 px-1.5 py-0.5 rounded border border-zinc-750">
-                            环境: {exec.environment}
+                            {t('views.test.index.envLabel', { env: exec.environment })}
                           </span>
                           {exec.duration !== undefined && (
                             <span className="bg-zinc-800/80 px-1.5 py-0.5 rounded border border-zinc-750">
-                              耗时: {exec.duration}ms
+                              {t('views.test.index.durationLabel', { duration: exec.duration })}
                             </span>
                           )}
                         </div>
@@ -1466,7 +1472,7 @@ ${schemes.map(s => `
 
                       {exec.notes && (
                         <p className="text-xs text-zinc-400 bg-zinc-950/40 p-2.5 rounded-lg border border-zinc-850 leading-relaxed">
-                          <span className="font-semibold text-zinc-400 mr-1">执行备注:</span>
+                          <span className="font-semibold text-zinc-400 mr-1">{t('views.test.index.execNotesLabel')}</span>
                           {exec.notes}
                         </p>
                       )}
@@ -1475,7 +1481,7 @@ ${schemes.map(s => `
                       {exec.attachments && exec.attachments.length > 0 && (
                         <div className="space-y-1.5 pt-1">
                           <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
-                            验证截图
+                            {t('views.test.index.screenshots')}
                           </span>
                           <div className="flex flex-wrap gap-2">
                             {exec.attachments.map((att) => (
@@ -1496,16 +1502,16 @@ ${schemes.map(s => `
                       {exec.steps && exec.steps.length > 0 && (
                         <div className="border-t border-zinc-850/60 pt-2.5 space-y-2">
                           <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                            步骤详情
+                            {t('views.test.index.stepDetails')}
                           </span>
                           <div className="space-y-1.5">
                             {exec.steps.map((s, sIdx) => (
                               <div key={sIdx} className="flex items-start justify-between gap-4 text-xs text-zinc-400 bg-zinc-950/20 p-2 rounded border border-zinc-900">
-                                <span className="font-mono text-zinc-650">步骤 #{s.stepId}</span>
+                                <span className="font-mono text-zinc-650">{t('views.test.index.stepLabel', { id: s.stepId })}</span>
                                 <div className="flex items-center gap-2">
                                   {s.actualResult && (
                                     <span className="text-[10px] text-zinc-400 italic">
-                                      实际: {s.actualResult}
+                                      {t('views.test.index.actualLabel', { result: s.actualResult })}
                                     </span>
                                   )}
                                   <span className={`text-[10px] font-bold ${
@@ -1525,7 +1531,7 @@ ${schemes.map(s => `
                       {exec.bugIds && exec.bugIds.length > 0 && (
                         <div className="flex items-center gap-1.5 text-xs text-rose-400 bg-rose-950/10 border border-rose-900/30 p-2 rounded-lg">
                           <Bug className="w-3.5 h-3.5" />
-                          <span>已关联缺陷 ID: {exec.bugIds.join(', ')}</span>
+                          <span>{t('views.test.index.linkedBugs', { ids: exec.bugIds.join(', ') })}</span>
                         </div>
                       )}
                     </div>
@@ -1557,12 +1563,12 @@ ${schemes.map(s => `
             <div className="overflow-auto max-h-[80vh] flex items-center justify-center rounded-lg">
               <AuthImage
                 src={previewUrl}
-                alt="截图大图预览"
+                alt={t('views.test.index.previewAlt')}
                 className="max-w-full max-h-full object-contain"
               />
             </div>
             <div className="text-center py-2 text-xs text-zinc-400">
-              按 ESC 键或点击背景任意位置关闭
+              {t('views.test.index.lightboxHint')}
             </div>
           </div>
         </div>

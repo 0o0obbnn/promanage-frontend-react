@@ -14,13 +14,14 @@ import { Label } from '@/components/ui/label'
 import { useProjects } from '@/hooks/useProject'
 import { useCreateDocument, useUpdateDocument } from '@/hooks/useDocument'
 import type { Document } from '@/types/document'
+import { useTranslation } from 'react-i18next'
 
 interface DocumentFormModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   projectId?: number
   folderId?: number
-  document?: Document // 如果有此参数，则为编辑模式
+  document?: Document // edit mode when provided
   onSuccess?: () => void
 }
 
@@ -34,6 +35,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
 }) => {
   const { data: projectsData } = useProjects()
   const projects = React.useMemo(() => projectsData?.list || [], [projectsData])
+  const { t } = useTranslation()
   
   const createMutation = useCreateDocument(projectId || 0)
   const updateMutation = useUpdateDocument()
@@ -43,7 +45,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [tagsInput, setTagsInput] = useState('')
-  const [priority, setPriority] = useState<number>(2) // 1-低, 2-中, 3-高
+  const [priority, setPriority] = useState<number>(2) // 1-low, 2-medium, 3-high
   const [description, setDescription] = useState('')
   const [isTemplate, setIsTemplate] = useState(false)
   const [changelog, setChangelog] = useState('')
@@ -85,24 +87,24 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
     const newErrors: Record<string, string> = {}
 
     if (!selectedProjectId) {
-      newErrors.projectId = '请选择项目'
+      newErrors.projectId = t('views.document.form.errProjectId')
     }
     if (!title.trim()) {
-      newErrors.title = '请输入文档标题'
+      newErrors.title = t('views.document.form.errTitle')
     } else if (title.length < 2 || title.length > 100) {
-      newErrors.title = '文档标题长度在 2-100 个字符之间'
+      newErrors.title = t('views.document.form.errTitleLength')
     }
 
     if (!isBinary) {
       if (!content.trim()) {
-        newErrors.content = '请输入文档内容'
+        newErrors.content = t('views.document.form.errContent')
       }
 
       // 编辑模式下如果内容发生变更，校验变更说明
       if (document) {
         const isContentChanged = content.trim() !== (document.description || '').trim()
         if (isContentChanged && !changelog.trim()) {
-          newErrors.changelog = '文档内容已修改，请输入变更说明 (changelog)'
+          newErrors.changelog = t('views.document.form.errChangelog')
         }
       }
     }
@@ -157,7 +159,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       }
       onOpenChange(false)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : '保存文档失败')
+      toast.error(err instanceof Error ? err.message : t('views.document.form.saveFailed'))
     }
   }
 
@@ -168,7 +170,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
       <DialogContent className="max-w-4xl bg-zinc-950 border border-zinc-800 text-zinc-100 max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-zinc-100">
-            {document ? (isBinary ? '编辑文档信息' : '编辑 Markdown 文档') : '创建 Markdown 文档'}
+            {document ? (isBinary ? t('views.document.form.titleEditInfo') : t('views.document.form.titleEditMd')) : t('views.document.form.titleCreate')}
           </DialogTitle>
         </DialogHeader>
 
@@ -176,7 +178,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           <div className="grid grid-cols-2 gap-4">
             {/* Project Selection */}
             <div className="space-y-1.5">
-              <Label htmlFor="doc-project-id" className="text-zinc-300">关联项目</Label>
+              <Label htmlFor="doc-project-id" className="text-zinc-300">{t('views.document.form.project')}</Label>
               <select
                 id="doc-project-id"
                 value={selectedProjectId}
@@ -184,7 +186,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
                 disabled={!!projectId || !!document}
                 className="w-full rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
               >
-                <option value={0} disabled>请选择项目</option>
+                <option value={0} disabled>{t('views.document.form.selectProject')}</option>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
@@ -194,12 +196,12 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
 
             {/* Document Title */}
             <div className="space-y-1.5">
-              <Label htmlFor="doc-title" className="text-zinc-300">文档标题</Label>
+              <Label htmlFor="doc-title" className="text-zinc-300">{t('views.document.form.docTitle')}</Label>
               <Input
                 id="doc-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="如: 系统架构设计说明书"
+                placeholder={t('views.document.form.titlePlaceholder')}
                 className="bg-zinc-900 border-zinc-850 focus-visible:ring-indigo-500"
                 maxLength={100}
               />
@@ -210,27 +212,27 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           <div className="grid grid-cols-3 gap-4">
             {/* Priority */}
             <div className="space-y-1.5">
-              <Label htmlFor="doc-priority" className="text-zinc-300">优先级</Label>
+              <Label htmlFor="doc-priority" className="text-zinc-300">{t('views.document.form.priority')}</Label>
               <select
                 id="doc-priority"
                 value={priority}
                 onChange={(e) => setPriority(Number(e.target.value))}
                 className="w-full rounded-md border border-zinc-850 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value={1}>低</option>
-                <option value={2}>中</option>
-                <option value={3}>高</option>
+                <option value={1}>{t('views.document.form.priorityLow')}</option>
+                <option value={2}>{t('views.document.form.priorityMedium')}</option>
+                <option value={3}>{t('views.document.form.priorityHigh')}</option>
               </select>
             </div>
 
             {/* Tags */}
             <div className="space-y-1.5 col-span-2">
-              <Label htmlFor="doc-tags" className="text-zinc-300">标签 (逗号分隔)</Label>
+              <Label htmlFor="doc-tags" className="text-zinc-300">{t('views.document.form.tagsLabel')}</Label>
               <Input
                 id="doc-tags"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                placeholder="如: 架构, 核心, V1.0"
+                placeholder={t('views.document.form.tagsPlaceholder')}
                 className="bg-zinc-900 border-zinc-850 focus-visible:ring-indigo-500"
               />
             </div>
@@ -238,12 +240,12 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
 
           {/* Description */}
           <div className="space-y-1.5">
-            <Label htmlFor="doc-desc" className="text-zinc-300">简短说明 (可选)</Label>
+            <Label htmlFor="doc-desc" className="text-zinc-300">{t('views.document.form.summaryLabel')}</Label>
             <Input
               id="doc-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="请输入对此文档的简短摘要或说明..."
+              placeholder={t('views.document.form.summaryPlaceholder')}
               className="bg-zinc-900 border-zinc-850 focus-visible:ring-indigo-500"
             />
           </div>
@@ -251,12 +253,12 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           {/* Changelog (编辑模式且内容修改时必填) */}
           {document && !isBinary && (
             <div className="space-y-1.5">
-              <Label htmlFor="doc-changelog" className="text-zinc-300 font-semibold">变更说明 (内容修改时必填)</Label>
+              <Label htmlFor="doc-changelog" className="text-zinc-300 font-semibold">{t('views.document.form.changelogLabel')}</Label>
               <Input
                 id="doc-changelog"
                 value={changelog}
                 onChange={(e) => setChangelog(e.target.value)}
-                placeholder="如: 修复了第3章节中的排版错误，更新了架构说明"
+                placeholder={t('views.document.form.changelogPlaceholder')}
                 className="bg-zinc-900 border-zinc-850 focus-visible:ring-indigo-500"
               />
               {errors.changelog && <p className="text-xs text-pink-500 font-mono">{errors.changelog}</p>}
@@ -266,7 +268,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
           {/* Markdown Editor */}
           {!isBinary && (
             <div className="space-y-1.5" data-color-mode="dark">
-              <Label className="text-zinc-300">文档内容 (支持 Markdown 语法)</Label>
+              <Label className="text-zinc-300">{t('views.document.form.contentLabel')}</Label>
               <div className="border border-zinc-850 rounded-md overflow-hidden bg-zinc-900">
                 <MDEditor
                   value={content}
@@ -290,7 +292,7 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
                 className="rounded border-zinc-800 bg-zinc-900 text-indigo-600 focus:ring-indigo-500"
               />
               <Label htmlFor="doc-is-template" className="text-zinc-300 select-none cursor-pointer">
-                设为公共文档模板 (其他成员创建时可复用格式)
+                {t('views.document.form.templateLabel')}
               </Label>
             </div>
           )}
@@ -302,14 +304,14 @@ export const DocumentFormModal: React.FC<DocumentFormModalProps> = ({
               onClick={() => onOpenChange(false)}
               className="bg-transparent border-zinc-800 text-zinc-300 hover:bg-zinc-900"
             >
-              取消
+              {t('views.document.common.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={isPending}
               className="bg-indigo-650 hover:bg-indigo-700 text-white transition-colors"
             >
-              {isPending ? '保存中...' : '保存文档'}
+              {isPending ? t('views.document.form.saving') : t('views.document.form.save')}
             </Button>
           </DialogFooter>
         </form>

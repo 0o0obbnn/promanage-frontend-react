@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import type { ProjectActivity } from '@/types/project'
 import { formatDistanceToNow } from 'date-fns'
 import { zhCN } from 'date-fns/locale'
@@ -14,6 +15,7 @@ export const ProjectActivityTimeline: React.FC<ProjectActivityTimelineProps> = (
   activities = [],
   loading = false
 }) => {
+  const { t } = useTranslation()
   const getActivityIcon = (type: string) => {
     switch (type) {
       case 'create':
@@ -48,20 +50,21 @@ export const ProjectActivityTimeline: React.FC<ProjectActivityTimelineProps> = (
   }
 
   const getActivityText = (type: string): string => {
-    const textMap: Record<string, string> = {
-      create: '创建了项目',
-      update: '更新了项目信息',
-      delete: '删除了项目',
-      member_add: '添加了成员',
-      member_remove: '移除了成员',
-      task_create: '创建了任务',
-      task_update: '更新了任务',
-      task_complete: '完成了任务',
-      document_create: '创建了文档',
-      document_update: '更新了文档',
-      comment_add: '添加了评论',
+    const keyMap: Record<string, string> = {
+      create: 'createProject',
+      update: 'updateProject',
+      delete: 'deleteProject',
+      member_add: 'memberAdd',
+      member_remove: 'memberRemove',
+      task_create: 'taskCreate',
+      task_update: 'taskUpdate',
+      task_complete: 'taskComplete',
+      document_create: 'documentCreate',
+      document_update: 'documentUpdate',
+      comment_add: 'commentAdd',
     }
-    return textMap[type] ?? '执行了操作'
+    const key = keyMap[type]
+    return key ? t(`views.project.activity.${key}`) : t('views.project.activity.executeAction')
   }
 
   const formatTime = (dateStr: string): string => {
@@ -79,7 +82,7 @@ export const ProjectActivityTimeline: React.FC<ProjectActivityTimelineProps> = (
     return (
       <div className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl p-5 flex flex-col items-center justify-center min-h-[160px]">
         <div className="w-6 h-6 border-2 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin" />
-        <p className="text-xs text-zinc-400 font-mono mt-3">活动加载中...</p>
+        <p className="text-xs text-zinc-400 font-mono mt-3">{t('views.project.activity.loading')}</p>
       </div>
     )
   }
@@ -90,12 +93,12 @@ export const ProjectActivityTimeline: React.FC<ProjectActivityTimelineProps> = (
       style={{ boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
     >
       <h3 className="text-sm font-semibold text-zinc-200 border-b border-zinc-850 pb-4 mb-4 select-none">
-        最近活动
+        {t('views.project.activity.recentActivity')}
       </h3>
 
       {activities.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-zinc-400 text-xs font-mono">暂无活动记录</p>
+          <p className="text-zinc-400 text-xs font-mono">{t('views.project.activity.noActivities')}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-6 relative pl-3.5 border-l border-zinc-850/80 ml-2 py-1.5">

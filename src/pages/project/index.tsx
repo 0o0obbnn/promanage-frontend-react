@@ -1,7 +1,8 @@
+import { useAuthStore } from "@/stores/useAuthStore"
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Plus, LayoutGrid, Kanban } from 'lucide-react'
-import { useEffectiveRole } from '@/hooks/useEffectiveRole'
 import { useProjects, useCreateProject, useUpdateProject } from '@/hooks/useProject'
 import { Can } from '@/components/common/Can'
 import { projectApi } from '@/api/modules/project'
@@ -30,11 +31,12 @@ import {
 
 export const ProjectList = () => {
   const navigate = useNavigate()
-  const effectiveRole = useEffectiveRole()
-
+  const { t } = useTranslation()
+  
+  const { hasPermission } = useAuthStore();
   const isExecOrAdmin = React.useMemo(() => {
-    return ['EXECUTIVE', 'SUPER_ADMIN'].includes(effectiveRole)
-  }, [effectiveRole])
+    return hasPermission('project:portfolio')
+  }, [hasPermission])
 
   // View state
   const [currentView, setCurrentView] = useState<'list' | 'portfolio'>('list')
@@ -129,7 +131,7 @@ export const ProjectList = () => {
     <div className="flex-1 flex flex-col gap-1">
       {/* Telemetry Dashboard Metrics Banner */}
       <TelemetryStrip
-        label="PROJECT_OVERVIEW · 项目总览"
+        label={`PROJECT_OVERVIEW · ${t('views.project.list.overview')}`}
         live={true}
         actions={
           <div className="flex items-center gap-3.5">
@@ -174,7 +176,7 @@ export const ProjectList = () => {
                         : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
                     }`}
                   >
-                    {filter === 'all' ? '全部' : filter === 'active' ? '进行中' : '已完成'}
+                    {filter === 'all' ? t('views.project.common.all') : filter === 'active' ? t('views.project.common.active') : t('views.project.common.completed')}
                   </button>
                 ))}
               </div>
@@ -187,7 +189,7 @@ export const ProjectList = () => {
                   className="bg-indigo-600 hover:bg-indigo-500 text-white gap-1.5 text-xs py-1.5 h-8 cursor-pointer"
                 >
                   <Plus size={14} />
-                  新建项目
+                  {t('views.project.list.newProject')}
                 </Button>
               </Can>
             )}
@@ -204,7 +206,7 @@ export const ProjectList = () => {
       {isListLoading || (currentView === 'portfolio' && isPortfolioLoading) ? (
         <div className="flex-1 flex flex-col items-center justify-center py-24">
           <div className="w-10 h-10 border-4 border-indigo-500/25 border-t-indigo-500 rounded-full animate-spin" />
-          <p className="text-zinc-400 font-mono text-xs mt-4">数据加密传输中...</p>
+          <p className="text-zinc-400 font-mono text-xs mt-4">{t('views.project.list.dataLoading')}</p>
         </div>
       ) : currentView === 'portfolio' ? (
         <ExecPortfolioView
@@ -213,14 +215,14 @@ export const ProjectList = () => {
         />
       ) : allProjects.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center py-20 border border-dashed border-zinc-850 rounded-xl bg-zinc-900/10">
-          <p className="text-zinc-400 text-sm font-mono mb-4">当前组织暂无任何项目</p>
+          <p className="text-zinc-400 text-sm font-mono mb-4">{t('views.project.list.noProjects')}</p>
           <Can permission="project:create">
           <Button
             onClick={handleCreateProject}
             className="bg-indigo-600 hover:bg-indigo-500 text-white gap-1.5 text-xs"
           >
             <Plus size={14} />
-            创建第一个项目
+            {t('views.project.list.createFirst')}
           </Button>
           </Can>
         </div>
@@ -229,7 +231,7 @@ export const ProjectList = () => {
           {/* Left Grid: Bento Cards Grid */}
           <div className="lg:col-span-8 flex flex-col gap-6">
             <h2 className="text-xs font-mono font-semibold tracking-widest text-zinc-400 select-none uppercase">
-              项目健康度矩阵 PROJECT_HEALTH_MATRIX
+              {t('views.project.list.healthMatrix')} PROJECT_HEALTH_MATRIX
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4">

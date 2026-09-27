@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import * as userApi from '@/api/modules/user'
 import { Input } from '@/components/ui/input'
 
@@ -12,7 +13,9 @@ interface UserPickerProps {
  * 用户搜索选择器：通过 userApi.searchUsers 按用户名/姓名搜索，
  * 在下拉列表中选择目标用户。可复用于其他需要用户选择的模块。
  */
-export function UserPicker({ onSelect, placeholder = '搜索用户名/姓名...' }: UserPickerProps) {
+export function UserPicker({ onSelect, placeholder }: UserPickerProps) {
+  const { t } = useTranslation()
+  const resolvedPlaceholder = placeholder ?? t('views.notification.userSearchPlaceholder')
   const [keyword, setKeyword] = useState('')
   const [focused, setFocused] = useState(false)
 
@@ -29,7 +32,7 @@ export function UserPicker({ onSelect, placeholder = '搜索用户名/姓名...'
         onChange={(e) => setKeyword(e.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => setTimeout(() => setFocused(false), 200)}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         className="bg-zinc-900 border-zinc-800 text-zinc-100 text-sm"
       />
       {focused && users.length > 0 && (

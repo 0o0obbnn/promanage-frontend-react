@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import axios from 'axios'
 import { Loader2, AlertCircle } from 'lucide-react'
-import { getToken } from '@/utils/auth'
+import { useTranslation } from 'react-i18next'
+import { fetchBlob } from '@/api/request'
 
 interface ImagePreviewProps {
   url: string
@@ -9,6 +9,7 @@ interface ImagePreviewProps {
 }
 
 export const ImagePreview: React.FC<ImagePreviewProps> = ({ url, name }) => {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [objectUrl, setObjectUrl] = useState<string | null>(null)
@@ -22,19 +23,12 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({ url, name }) => {
       setLoading(true)
       setError(null)
       try {
-        const token = getToken()
-        const response = await axios.get(url, {
-          responseType: 'blob',
-          headers: {
-            'Authorization': token ? `Bearer ${token}` : ''
-          }
-        })
-        const blob = response.data
+        const blob = await fetchBlob(url)
         currentObjectUrl = URL.createObjectURL(blob)
         setObjectUrl(currentObjectUrl)
       } catch (err: unknown) {
         console.error('Failed to load image:', err)
-        setError('无法加载或预览该图片。请确认文件完好或直接下载查看。')
+        setError(t('views.document.preview.imageParseError'))
       } finally {
         setLoading(false)
       }
@@ -53,7 +47,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({ url, name }) => {
     return (
       <div className="flex flex-col items-center justify-center bg-zinc-950/20 border border-zinc-800 rounded-lg p-12 py-20">
         <Loader2 className="h-8 w-8 animate-spin text-indigo-500 mb-2" />
-        <p className="text-xs text-zinc-400">正在加载图片，请稍候…</p>
+        <p className="text-xs text-zinc-400">{t('views.document.preview.imageLoading')}</p>
       </div>
     )
   }

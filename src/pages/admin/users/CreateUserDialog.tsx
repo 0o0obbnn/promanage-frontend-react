@@ -67,79 +67,79 @@ export function CreateUserDialog({ open, onClose }: { open: boolean; onClose: ()
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>新建用户</DialogTitle>
-          <DialogDescription>创建一个新的系统用户账号</DialogDescription>
+          <DialogTitle>{t('views.admin.createUser.title')}</DialogTitle>
+          <DialogDescription>{t('views.admin.createUser.desc')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label className="text-xs text-zinc-400">用户名 *</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.createUser.labelUsername')}</Label>
             <Input
               value={form.username}
               onChange={(e) => setForm(prev => ({ ...prev, username: e.target.value }))}
-              placeholder="登录用户名"
+              placeholder={t('views.admin.createUser.placeholderUsername')}
               className="h-8 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">密码 *</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.createUser.labelPassword')}</Label>
             <Input
               type="password"
               value={form.password}
               onChange={(e) => setForm(prev => ({ ...prev, password: e.target.value }))}
-              placeholder="初始密码"
+              placeholder={t('views.admin.createUser.placeholderPassword')}
               className="h-8 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">姓名</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.createUser.labelName')}</Label>
             <Input
               value={form.realName}
               onChange={(e) => setForm(prev => ({ ...prev, realName: e.target.value }))}
-              placeholder="真实姓名"
+              placeholder={t('views.admin.createUser.placeholderName')}
               className="h-8 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">邮箱</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.createUser.labelEmail')}</Label>
             <Input
               value={form.email}
               onChange={(e) => setForm(prev => ({ ...prev, email: e.target.value }))}
-              placeholder="电子邮箱"
+              placeholder={t('views.admin.createUser.placeholderEmail')}
               className="h-8 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">手机</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.createUser.labelPhone')}</Label>
             <Input
               value={form.phone}
               onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
-              placeholder="手机号码"
+              placeholder={t('views.admin.createUser.placeholderPhone')}
               className="h-8 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">部门</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.createUser.labelDepartment')}</Label>
             <Input
               value={form.department}
               onChange={(e) => setForm(prev => ({ ...prev, department: e.target.value }))}
-              placeholder="所属部门"
+              placeholder={t('views.admin.createUser.placeholderDepartment')}
               className="h-8 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
           <div>
-            <Label className="text-xs text-zinc-400">职位</Label>
+            <Label className="text-xs text-zinc-400">{t('views.admin.createUser.labelPosition')}</Label>
             <Input
               value={form.position}
               onChange={(e) => setForm(prev => ({ ...prev, position: e.target.value }))}
-              placeholder="职位名称"
+              placeholder={t('views.admin.createUser.placeholderPosition')}
               className="h-8 bg-zinc-900 border-zinc-800 text-xs"
             />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="h-8 text-xs">取消</Button>
+          <Button variant="outline" onClick={onClose} className="h-8 text-xs">{t('views.admin.createUser.cancel')}</Button>
           <Button onClick={handleSubmit} disabled={createMutation.isPending} className="bg-indigo-600 hover:bg-indigo-500 text-white h-8 text-xs">
-            {createMutation.isPending ? '创建中...' : '创建'}
+            {createMutation.isPending ? t('views.admin.createUser.creating') : t('views.admin.createUser.create')}
           </Button>
         </DialogFooter>
       </DialogContent>

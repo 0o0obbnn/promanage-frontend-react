@@ -150,7 +150,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       formData.append('file', file)
       formData.append('projectId', String(activeProjectId))
       formData.append('title', file.name || 'bug-screenshot.png')
-      formData.append('description', '缺陷截图')
+      formData.append('description', t('views.test.bugs.bugScreenshot'))
       
       const res = await uploadDocument(formData)
       return res.url
@@ -213,10 +213,10 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
 
   // Kanban Columns configuration
   const kanbanColumns = [
-    { id: 'OPEN', label: '待处理 (Open)', bg: 'bg-zinc-900/40 border-zinc-800/80', text: 'text-zinc-400' },
-    { id: 'IN_PROGRESS', label: '修复中 (In Progress)', bg: 'bg-indigo-950/10 border-indigo-900/20', text: 'text-indigo-400' },
-    { id: 'RESOLVED', label: '已解决 (Resolved)', bg: 'bg-emerald-950/10 border-emerald-900/20', text: 'text-emerald-400' },
-    { id: 'CLOSED', label: '已关闭 (Closed)', bg: 'bg-zinc-950/40 border-zinc-900/40', text: 'text-zinc-400' }
+    { id: 'OPEN', label: t('views.test.bugs.kanbanColOpen'), bg: 'bg-zinc-900/40 border-zinc-800/80', text: 'text-zinc-400' },
+    { id: 'IN_PROGRESS', label: t('views.test.bugs.kanbanColInProgress'), bg: 'bg-indigo-950/10 border-indigo-900/20', text: 'text-indigo-400' },
+    { id: 'RESOLVED', label: t('views.test.bugs.kanbanColResolved'), bg: 'bg-emerald-950/10 border-emerald-900/20', text: 'text-emerald-400' },
+    { id: 'CLOSED', label: t('views.test.bugs.kanbanColClosed'), bg: 'bg-zinc-950/40 border-zinc-900/40', text: 'text-zinc-400' }
   ]
 
   // Group bugs by column
@@ -264,7 +264,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
     const originalCol = targetBug.status === BugStatus.REOPENED ? 'OPEN' : targetBug.status
     if (originalCol === colId) return
 
-    await applyBugStatusChange(bugId, targetBug.status, colId, '拖拽')
+    await applyBugStatusChange(bugId, targetBug.status, colId, 'drag')
     setDraggedBugId(null)
   }
 
@@ -273,7 +273,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
     bugId: number,
     fromStatus: string,
     toColId: string,
-    source: '拖拽' | '键盘'
+    source: 'drag' | 'keyboard'
   ) => {
     const targetBug = bugs.find(b => b.id === bugId)
     if (!targetBug) return
@@ -281,7 +281,11 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       await updateBugStatusMutation.mutateAsync({
         id: bugId,
         status: toColId,
-        comment: `通过缺陷看板${source}将状态由 ${fromStatus} 变更为 ${toColId}`
+        comment: t('views.test.bugs.statusChangeComment', {
+          source: source === 'drag' ? t('views.test.bugs.statusChangeDrag') : t('views.test.bugs.statusChangeKeyboard'),
+          from: fromStatus,
+          to: toColId
+        })
       }, {
         onSuccess: () => {
           // Temporarily override target mutation ID configuration in onSuccess invalidation
@@ -303,7 +307,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
     if (currentIndex === -1) return
     const targetIndex = currentIndex + direction
     if (targetIndex < 0 || targetIndex >= kanbanColumns.length) return
-    await applyBugStatusChange(bug.id, bug.status, kanbanColumns[targetIndex].id, '键盘')
+    await applyBugStatusChange(bug.id, bug.status, kanbanColumns[targetIndex].id, 'keyboard')
   }
 
   // Bug step inputs
@@ -333,7 +337,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
 
     let finalDescription = description.trim()
     if (descriptionScreenshots.length > 0) {
-      const screenshotMarkdown = descriptionScreenshots.map(url => `\n![验证截图](${url})`).join('')
+      const screenshotMarkdown = descriptionScreenshots.map(url => `\n![${t('views.test.bugs.screenshotMarkdown')}](${url})`).join('')
       finalDescription = finalDescription ? `${finalDescription}${screenshotMarkdown}` : screenshotMarkdown.trim()
     }
 
@@ -407,18 +411,18 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-5">
           <div>
             <h1 className="text-2xl font-bold text-zinc-100 flex items-center gap-2">
-              缺陷看板
+              {t('views.test.bugs.headerTitle')}
               <span className="text-xs font-normal text-rose-400 bg-rose-950/40 border border-rose-900/60 px-2 py-0.5 rounded-full">
                 Bug Kanban
               </span>
             </h1>
             <p className="text-sm text-zinc-400 mt-1">
-              追踪并解决项目中的系统缺陷，通过看板拖拽快速流转缺陷状态
+              {t('views.test.bugs.headerSubtitle')}
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-zinc-400 font-semibold whitespace-nowrap">当前项目:</span>
+            <span className="text-xs text-zinc-400 font-semibold whitespace-nowrap">{t('views.test.bugs.currentProject')}</span>
             <select
               value={selectedProjectId}
               onChange={(e) => setSelectedProjectId(e.target.value ? Number(e.target.value) : '')}
@@ -440,7 +444,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-2.5" />
             <Input
-              placeholder="搜索 Bug 标题或 ID..."
+              placeholder={t('views.test.bugs.searchPlaceholder')}
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
               className="w-full bg-zinc-900/40 border-zinc-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-sm pl-9"
@@ -471,7 +475,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
-              看板视图
+              {t('views.test.bugs.viewKanban')}
             </button>
             <button
               type="button"
@@ -483,7 +487,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
               }`}
             >
               <List className="w-3.5 h-3.5" />
-              列表视图
+              {t('views.test.bugs.viewList')}
             </button>
           </div>
 
@@ -492,7 +496,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
             className="bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/20 text-sm flex items-center gap-1 rounded-lg"
           >
             <Plus className="w-4 h-4" />
-            报告缺陷
+            {t('views.test.bugs.reportBug')}
           </Button>
         </div>
       </div>
@@ -501,33 +505,33 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       {showFilters && (
         <div className="bg-zinc-900/35 border border-zinc-800/80 p-4 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-4 animate-in slide-in-from-top-2 duration-200">
           <div>
-            <Label className="text-xs text-zinc-400">严重程度 (Severity)</Label>
+            <Label className="text-xs text-zinc-400">{t('views.test.bugs.filterSeverity')}</Label>
             <select
               value={filterSeverity}
               onChange={(e) => setFilterSeverity(FILTER_SEVERITY_MAP[e.target.value] ?? 'ALL')}
               className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300 outline-none"
             >
-              <option value="ALL">全部严重程度</option>
-              <option value={BugSeverity.BLOCKER}>BLOCKER 崩溃阻碍</option>
-              <option value={BugSeverity.CRITICAL}>CRITICAL 严重</option>
-              <option value={BugSeverity.MAJOR}>MAJOR 主要</option>
-              <option value={BugSeverity.MINOR}>MINOR 次要</option>
-              <option value={BugSeverity.TRIVIAL}>TRIVIAL 建议优化</option>
+              <option value="ALL">{t('views.test.bugs.filterAllSeverity')}</option>
+              <option value={BugSeverity.BLOCKER}>{t('views.test.bugs.filterSeverityBlocker')}</option>
+              <option value={BugSeverity.CRITICAL}>{t('views.test.bugs.filterSeverityCritical')}</option>
+              <option value={BugSeverity.MAJOR}>{t('views.test.bugs.filterSeverityMajor')}</option>
+              <option value={BugSeverity.MINOR}>{t('views.test.bugs.filterSeverityMinor')}</option>
+              <option value={BugSeverity.TRIVIAL}>{t('views.test.bugs.filterSeverityTrivial')}</option>
             </select>
           </div>
 
           <div>
-            <Label className="text-xs text-zinc-400">优先级 (Priority)</Label>
+            <Label className="text-xs text-zinc-400">{t('views.test.bugs.filterPriority')}</Label>
             <select
               value={filterPriority}
               onChange={(e) => setFilterPriority(FILTER_PRIORITY_MAP[e.target.value] ?? 'ALL')}
               className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300 outline-none"
             >
-              <option value="ALL">全部优先级</option>
-              <option value={TestCasePriority.LOW}>Low 低</option>
-              <option value={TestCasePriority.MEDIUM}>Medium 中</option>
-              <option value={TestCasePriority.HIGH}>High 高</option>
-              <option value={TestCasePriority.URGENT}>Urgent 紧急</option>
+              <option value="ALL">{t('views.test.bugs.filterAllPriority')}</option>
+              <option value={TestCasePriority.LOW}>{t('views.test.index.priorityLow')}</option>
+              <option value={TestCasePriority.MEDIUM}>{t('views.test.index.priorityMedium')}</option>
+              <option value={TestCasePriority.HIGH}>{t('views.test.index.priorityHigh')}</option>
+              <option value={TestCasePriority.URGENT}>{t('views.test.index.priorityUrgent')}</option>
             </select>
           </div>
         </div>
@@ -537,11 +541,11 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       {view === 'list' ? (
         <div className="bg-zinc-900/20 border border-zinc-850 rounded-xl overflow-hidden shadow-xl animate-in fade-in duration-200">
           {isBugsLoading ? (
-            <p className="text-center text-zinc-400 text-sm py-12">正在加载缺陷列表...</p>
+            <p className="text-center text-zinc-400 text-sm py-12">{t('views.test.bugs.loadingBugs')}</p>
           ) : bugs.length === 0 ? (
             <div className="text-center py-16 text-zinc-400">
               <Sparkles className="w-10 h-10 mx-auto mb-3 text-zinc-700" />
-              <p className="text-sm">暂无缺陷记录，开始报告一个吧！</p>
+              <p className="text-sm">{t('views.test.bugs.emptyBugs')}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -549,12 +553,12 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                 <thead>
                   <tr className="border-b border-zinc-850 bg-zinc-900/40 text-xs font-semibold text-zinc-400 uppercase tracking-wider">
                     <th className="py-4 px-4 w-24">ID</th>
-                    <th className="py-4 px-3">缺陷标题</th>
-                    <th className="py-4 px-3 w-32">严重程度</th>
-                    <th className="py-4 px-3 w-32">优先级</th>
-                    <th className="py-4 px-3 w-36">状态</th>
-                    <th className="py-4 px-3 w-40">负责人</th>
-                    <th className="py-4 px-4 w-44">创建时间</th>
+                    <th className="py-4 px-3">{t('views.test.bugs.colBugTitle')}</th>
+                    <th className="py-4 px-3 w-32">{t('views.test.bugs.colSeverity')}</th>
+                    <th className="py-4 px-3 w-32">{t('views.test.bugs.colPriority')}</th>
+                    <th className="py-4 px-3 w-36">{t('views.test.bugs.colStatus')}</th>
+                    <th className="py-4 px-3 w-40">{t('views.test.bugs.colAssignee')}</th>
+                    <th className="py-4 px-4 w-44">{t('views.test.bugs.colCreatedAt')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-850 text-sm text-zinc-300">
@@ -593,7 +597,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                       <td className="py-3.5 px-3 text-zinc-400">
                         <span className="flex items-center gap-1">
                           <User className="w-3.5 h-3.5 text-zinc-400" />
-                          {bug.assignee?.name ?? '未指派'}
+                          {bug.assignee?.name ?? t('views.test.bugs.unassigned')}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-xs text-zinc-400 font-mono">
@@ -635,10 +639,10 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                 {/* Column scrollable content */}
                 <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                   {isBugsLoading ? (
-                    <p className="text-center text-xs text-zinc-400 py-4">载入中...</p>
+                    <p className="text-center text-xs text-zinc-400 py-4">{t('views.test.bugs.loading')}</p>
                   ) : columnBugs.length === 0 ? (
                     <div className="text-center py-8 text-zinc-700 text-xs border border-dashed border-zinc-800/40 rounded-lg">
-                      拖入卡片放置此处
+                      {t('views.test.bugs.dropHere')}
                     </div>
                   ) : (
                     columnBugs.map((bug) => (
@@ -676,7 +680,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                         <div className="border-t border-zinc-900 mt-3 pt-3 flex items-center justify-between text-[10px] text-zinc-400">
                           <span className="flex items-center gap-1">
                             <User className="w-3 h-3" />
-                            {bug.assignee?.name ?? '未指派'}
+                            {bug.assignee?.name ?? t('views.test.bugs.unassigned')}
                           </span>
                           <span>
                             {bug.createdAt ? bug.createdAt.substring(5, 10) : ''}
@@ -689,7 +693,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                             <button
                               type="button"
                               className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                              aria-label="移到前一状态"
+                              aria-label={t('views.test.bugs.movePrevStatus')}
                               disabled={colIndex === 0}
                               onClick={(e) => {
                                 e.stopPropagation()
@@ -701,7 +705,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                             <button
                               type="button"
                               className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                              aria-label="移到后一状态"
+                              aria-label={t('views.test.bugs.moveNextStatus')}
                               disabled={colIndex === kanbanColumns.length - 1}
                               onClick={(e) => {
                                 e.stopPropagation()
@@ -728,7 +732,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
           <DialogHeader className="border-b border-zinc-800/60 pb-4 mb-6">
             <DialogTitle className="text-xl font-bold flex items-center gap-2 text-rose-400">
               <Sparkles className="w-5 h-5 text-rose-500" />
-              报告缺陷 Bug
+              {t('views.test.bugs.createTitle')}
             </DialogTitle>
           </DialogHeader>
 
@@ -736,10 +740,10 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="bug-title" className="text-sm font-semibold text-zinc-300">缺陷标题 <span className="text-red-500">*</span></Label>
+                  <Label htmlFor="bug-title" className="text-sm font-semibold text-zinc-300">{t('views.test.bugs.titleLabel')} <span className="text-red-500">*</span></Label>
                   <Input
                     id="bug-title"
-                    placeholder="例如：[用户认证] 点击微信登录发生崩溃闪退"
+                    placeholder={t('views.test.bugs.titlePlaceholder')}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     className="mt-1.5 w-full bg-zinc-900/40 border-zinc-800 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 rounded-lg text-sm h-10"
@@ -749,12 +753,12 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
 
                 <div>
                   <Label htmlFor="bug-desc" className="text-sm font-semibold text-zinc-300">
-                    缺陷详细描述 <span className="text-xs text-zinc-400 font-normal">(支持直接粘贴截图)</span> <span className="text-red-500">*</span>
+                    {t('views.test.bugs.descLabel')} <span className="text-xs text-zinc-400 font-normal">{t('views.test.bugs.descHint')}</span> <span className="text-red-500">*</span>
                   </Label>
                   <div className="flex flex-col gap-2">
                     <textarea
                       id="bug-desc"
-                      placeholder="说明缺陷产生的背景、可能触发的问题，可直接 Ctrl+V / Cmd+V 粘贴截图"
+                      placeholder={t('views.test.bugs.descPlaceholder')}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       onPaste={handlePasteDescription}
@@ -768,7 +772,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                           <div key={idx} className="relative group w-16 h-16 rounded-md border border-zinc-800 bg-zinc-900/50 overflow-hidden flex items-center justify-center select-none">
                             <AuthImage
                               src={url}
-                              alt={`截图-${idx}`}
+                              alt={t('views.test.bugs.screenshotAlt', { idx })}
                               className="w-full h-full object-cover cursor-zoom-in"
                               onClick={() => setPreviewUrl(url)}
                             />
@@ -787,10 +791,10 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                 </div>
 
                 <div>
-                  <Label htmlFor="bug-env" className="text-sm font-semibold text-zinc-300">测试环境环境信息</Label>
+                  <Label htmlFor="bug-env" className="text-sm font-semibold text-zinc-300">{t('views.test.bugs.envLabel')}</Label>
                   <textarea
                     id="bug-env"
-                    placeholder="例如：iPhone 13, iOS 15.2, 微信版本 8.0.1"
+                    placeholder={t('views.test.bugs.envPlaceholder')}
                     value={environment}
                     onChange={(e) => setEnvironment(e.target.value)}
                     className="mt-1.5 w-full h-20 bg-zinc-900/40 border border-zinc-800 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 rounded-lg text-sm p-3 resize-none focus:outline-none"
@@ -801,46 +805,46 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="bug-sev" className="text-sm font-semibold text-zinc-300">严重程度</Label>
+                    <Label htmlFor="bug-sev" className="text-sm font-semibold text-zinc-300">{t('views.test.bugs.severityLabel')}</Label>
                     <select
                       id="bug-sev"
                       value={severity}
                       onChange={(e) => setSeverity(SEVERITY_MAP[e.target.value] ?? BugSeverity.MAJOR)}
                       className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 text-sm text-zinc-100 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none h-10"
                     >
-                      <option value={BugSeverity.BLOCKER}>Blocker 崩溃阻碍</option>
-                      <option value={BugSeverity.CRITICAL}>Critical 严重</option>
-                      <option value={BugSeverity.MAJOR}>Major 主要</option>
-                      <option value={BugSeverity.MINOR}>Minor 次要</option>
-                      <option value={BugSeverity.TRIVIAL}>Trivial 优化建议</option>
+                      <option value={BugSeverity.BLOCKER}>{t('views.test.bugs.severityBlocker')}</option>
+                      <option value={BugSeverity.CRITICAL}>{t('views.test.bugs.severityCritical')}</option>
+                      <option value={BugSeverity.MAJOR}>{t('views.test.bugs.severityMajor')}</option>
+                      <option value={BugSeverity.MINOR}>{t('views.test.bugs.severityMinor')}</option>
+                      <option value={BugSeverity.TRIVIAL}>{t('views.test.bugs.severityTrivial')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <Label htmlFor="bug-pri" className="text-sm font-semibold text-zinc-300">优先级</Label>
+                    <Label htmlFor="bug-pri" className="text-sm font-semibold text-zinc-300">{t('views.test.bugs.priorityLabel')}</Label>
                     <select
                       id="bug-pri"
                       value={priority}
                       onChange={(e) => setPriority(PRIORITY_MAP[e.target.value] ?? TestCasePriority.MEDIUM)}
                       className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 text-sm text-zinc-100 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none h-10"
                     >
-                      <option value={TestCasePriority.LOW}>Low 低</option>
-                      <option value={TestCasePriority.MEDIUM}>Medium 中</option>
-                      <option value={TestCasePriority.HIGH}>High 高</option>
-                      <option value={TestCasePriority.URGENT}>Urgent 紧急</option>
+                      <option value={TestCasePriority.LOW}>{t('views.test.index.priorityLow')}</option>
+                      <option value={TestCasePriority.MEDIUM}>{t('views.test.index.priorityMedium')}</option>
+                      <option value={TestCasePriority.HIGH}>{t('views.test.index.priorityHigh')}</option>
+                      <option value={TestCasePriority.URGENT}>{t('views.test.index.priorityUrgent')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="bug-assignee" className="text-sm font-semibold text-zinc-300">指派负责人</Label>
+                  <Label htmlFor="bug-assignee" className="text-sm font-semibold text-zinc-300">{t('views.test.bugs.assigneeLabel')}</Label>
                   <select
                     id="bug-assignee"
                     value={assigneeId || ''}
                     onChange={(e) => setAssigneeId(e.target.value ? Number(e.target.value) : undefined)}
                     className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 text-sm text-zinc-100 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none h-10"
                   >
-                    <option value="">待指派</option>
+                    <option value="">{t('views.test.bugs.assigneePlaceholder')}</option>
                     {members.map((member) => (
                       <option key={member.id} value={member.id}>
                         {member.name}
@@ -851,20 +855,20 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="bug-expected" className="text-sm font-semibold text-zinc-300">预期结果</Label>
+                    <Label htmlFor="bug-expected" className="text-sm font-semibold text-zinc-300">{t('views.test.bugs.expectedLabel')}</Label>
                     <textarea
                       id="bug-expected"
-                      placeholder="如：“微信登录成功并授权跳转到主页”"
+                      placeholder={t('views.test.bugs.expectedPlaceholder')}
                       value={expectedBehavior}
                       onChange={(e) => setExpectedBehavior(e.target.value)}
                       className="mt-1.5 w-full h-20 bg-zinc-900/40 border border-zinc-800 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 rounded-lg text-sm p-2 resize-none focus:outline-none"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="bug-actual" className="text-sm font-semibold text-zinc-300">实际输出</Label>
+                    <Label htmlFor="bug-actual" className="text-sm font-semibold text-zinc-300">{t('views.test.bugs.actualLabel')}</Label>
                     <textarea
                       id="bug-actual"
-                      placeholder="如：“应用发生Crash并闪退到桌面”"
+                      placeholder={t('views.test.bugs.actualPlaceholder')}
                       value={actualBehavior}
                       onChange={(e) => setActualBehavior(e.target.value)}
                       className="mt-1.5 w-full h-20 bg-zinc-900/40 border border-zinc-800 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 rounded-lg text-sm p-2 resize-none focus:outline-none"
@@ -877,7 +881,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
             {/* Reproduction steps checklist editor */}
             <div className="border-t border-zinc-800/60 pt-6">
               <div className="flex items-center justify-between mb-3">
-                <Label className="text-sm font-bold text-zinc-200">复现步骤步骤清单</Label>
+                <Label className="text-sm font-bold text-zinc-200">{t('views.test.bugs.stepsLabel')}</Label>
                 <Button
                   type="button"
                   variant="outline"
@@ -886,7 +890,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                   className="bg-rose-950/40 hover:bg-rose-900/60 border-rose-900/50 hover:border-rose-800/80 text-rose-300 text-xs flex items-center gap-1 rounded-lg"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  添加步骤
+                  {t('views.test.bugs.addStep')}
                 </Button>
               </div>
 
@@ -898,7 +902,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                     </span>
                     <input
                       type="text"
-                      placeholder={`请输入第 ${idx + 1} 步的复现操作...`}
+                      placeholder={t('views.test.bugs.stepPlaceholder', { index: idx + 1 })}
                       value={step}
                       onChange={(e) => handleStepChange(idx, e.target.value)}
                       className="flex-1 bg-zinc-900/40 border border-zinc-850 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 rounded-lg text-xs px-3 py-2 outline-none text-zinc-200"
@@ -925,14 +929,14 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                 onClick={() => setCreateOpen(false)}
                 className="text-zinc-400 hover:text-zinc-200 border border-transparent hover:bg-zinc-900 rounded-lg"
               >
-                取消
+                {t('views.test.bugs.cancel')}
               </Button>
               <Button
                 type="submit"
                 disabled={createBugMutation.isPending}
                 className="bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25 px-6 rounded-lg transition-all active:scale-95 duration-150"
               >
-                {createBugMutation.isPending ? '提交中...' : '提交缺陷报告'}
+                {createBugMutation.isPending ? t('views.test.bugs.submitting') : t('views.test.bugs.submit')}
               </Button>
             </DialogFooter>
           </form>
@@ -959,12 +963,12 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
             <div className="overflow-auto max-h-[80vh] flex items-center justify-center rounded-lg">
               <AuthImage
                 src={previewUrl}
-                alt="截图大图预览"
+                alt={t('views.test.bugs.previewAlt')}
                 className="max-w-full max-h-full object-contain"
               />
             </div>
             <div className="text-center py-2 text-xs text-zinc-400">
-              按 ESC 键或点击空白区域关闭预览
+              {t('views.test.bugs.lightboxHint')}
             </div>
           </div>
         </div>

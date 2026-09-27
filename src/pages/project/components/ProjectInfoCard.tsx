@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Project } from '@/types/project'
 import { ProjectStatus, ProjectPriority, ProjectType } from '@/types/project'
 import { getStatusText } from '@/pages/project/components/utils'
@@ -11,6 +12,7 @@ interface ProjectInfoCardProps {
 }
 
 export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdit }) => {
+  const { t } = useTranslation()
   const getStatusBadgeStyles = (status: ProjectStatus) => {
     switch (status) {
       case ProjectStatus.PLANNING:
@@ -42,26 +44,26 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
   const getPriorityText = (priority: ProjectPriority) => {
     switch (priority) {
       case ProjectPriority.LOW:
-        return '低优先级'
+        return t('views.project.modals.priorityLow')
       case ProjectPriority.MEDIUM:
-        return '中优先级'
+        return t('views.project.modals.priorityMedium')
       case ProjectPriority.HIGH:
-        return '高优先级'
+        return t('views.project.modals.priorityHigh')
       case ProjectPriority.URGENT:
-        return '紧急'
+        return t('views.project.modals.priorityUrgent')
     }
   }
 
   const getTypeText = (type: ProjectType) => {
     switch (type) {
       case ProjectType.WEB:
-        return 'Web项目'
+        return t('views.project.modals.typeWeb')
       case ProjectType.APP:
-        return '移动应用'
+        return t('views.project.modals.typeApp')
       case ProjectType.SYSTEM:
-        return '系统软件'
+        return t('views.project.modals.typeSystem')
       case ProjectType.OTHER:
-        return '其他'
+        return t('views.project.modals.typeOther')
     }
   }
 
@@ -90,25 +92,25 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
       <div className="flex justify-between items-center border-b border-zinc-850 pb-4 mb-4">
         <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
           <FolderOpen size={16} className="text-zinc-400" />
-          项目信息
+          {t('views.project.modals.infoTitle')}
         </h3>
         <button
           onClick={onEdit}
           className="flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300 font-medium transition-colors border-none bg-transparent cursor-pointer"
         >
           <Edit size={13} />
-          编辑
+          {t('views.project.modals.editAction')}
         </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目名称</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.nameLabel')}</span>
           <span className="text-zinc-200 font-medium truncate">{project.name}</span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目编码</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.codeLabel')}</span>
           <div>
             <span className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 font-mono font-medium text-[10px]">
               {project.code}
@@ -117,7 +119,7 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目状态</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.statusLabel')}</span>
           <div>
             <span className={`inline-block px-2 py-0.5 rounded border font-mono font-medium text-[10px] ${getStatusBadgeStyles(project.status)}`}>
               {getStatusText(project.status)}
@@ -126,7 +128,7 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">优先级</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.priorityLabel')}</span>
           <div>
             {project.priority ? (
               <span className={`inline-block px-2 py-0.5 rounded border font-mono font-medium text-[10px] ${getPriorityBadgeStyles(project.priority)}`}>
@@ -139,7 +141,7 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目类型</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.typeLabel')}</span>
           <div>
             {project.type ? (
               <span className="px-2 py-0.5 rounded bg-zinc-800/80 border border-zinc-700 text-zinc-300 font-mono text-[10px]">
@@ -152,36 +154,36 @@ export const ProjectInfoCard: React.FC<ProjectInfoCardProps> = ({ project, onEdi
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">所有者 PM</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.ownerLabel')}</span>
           <span className="text-zinc-200 font-medium truncate">
-            {project.ownerName || '未分配'}
+            {project.ownerName || t('views.project.modals.unassigned')}
           </span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">计划开始</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.planStartLabel')}</span>
           <span className="text-zinc-300 font-mono">{formatDate(project.startDate)}</span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">计划结束</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.planEndLabel')}</span>
           <span className="text-zinc-300 font-mono">{formatDate(project.endDate)}</span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">创建时间</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.createdAtLabel')}</span>
           <span className="text-zinc-350 font-mono">{formatDateTime(project.createdAt)}</span>
         </div>
 
         <div className="flex flex-col gap-1 p-2 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">更新时间</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.updatedAtLabel')}</span>
           <span className="text-zinc-350 font-mono">{formatDateTime(project.updatedAt)}</span>
         </div>
 
         <div className="sm:col-span-2 flex flex-col gap-1.5 p-3 bg-zinc-950/40 border border-zinc-900 rounded-lg">
-          <span className="text-zinc-400 font-mono text-[10px] uppercase">项目描述</span>
+          <span className="text-zinc-400 font-mono text-[10px] uppercase">{t('views.project.modals.descLabel')}</span>
           <p className="text-zinc-300 leading-relaxed whitespace-pre-wrap word-break break-all">
-            {project.description || '暂无项目描述'}
+            {project.description || t('views.project.modals.noDescription')}
           </p>
         </div>
       </div>

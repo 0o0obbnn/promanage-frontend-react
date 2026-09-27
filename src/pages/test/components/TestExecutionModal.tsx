@@ -87,7 +87,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
       setEnvironment('Chrome 120 / macOS')
       setNotes('')
       setCreateBug(false)
-      setBugTitle(`[缺陷] ${testCase.title} 执行失败`)
+      setBugTitle(t('views.test.execModal.bugTitleDefault', { title: testCase.title }))
       setBugSeverity(BugSeverity.MAJOR)
       setBugAssigneeId(testCase.assignee?.id)
       setGlobalScreenshots([])
@@ -129,7 +129,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
       formData.append('file', file)
       formData.append('projectId', String(projectId))
       formData.append('title', file.name || 'test-screenshot.png')
-      formData.append('description', '测试执行截图')
+      formData.append('description', t('views.test.execModal.execScreenshot'))
       
       const res = await uploadDocument(formData)
       return res.url
@@ -243,26 +243,26 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
       // Build Bug reproduce steps from case steps and execution results
       const bugSteps = testCase.steps.map((step, idx) => {
         const stepExec = stepExecutions[idx]
-        const actualStr = stepExec.actualResult.trim() ? ` (实际输出: ${stepExec.actualResult.trim()})` : ''
-        const screenshotStr = stepExec.screenshot ? ` [步骤截图](${stepExec.screenshot})` : ''
-        return `步骤 ${step.stepNumber}: ${step.description} -> 预期: ${step.expectedResult}${actualStr}${screenshotStr}`
+        const actualStr = stepExec.actualResult.trim() ? ` (${t('views.test.execModal.stepActual', { result: stepExec.actualResult.trim() })})` : ''
+        const screenshotStr = stepExec.screenshot ? ` [${t('views.test.execModal.stepScreenshot')}](${stepExec.screenshot})` : ''
+        return t('views.test.execModal.bugStepLine', { num: step.stepNumber, desc: step.description, expected: step.expectedResult, actual: actualStr + screenshotStr })
       })
 
-      let bugDesc = `测试用例：${testCase.title}\n前置条件：${testCase.preconditions ?? '无'}\n用例描述：${testCase.description ?? '无'}\n执行环境：${environment}\n\n执行备注：${notes}`
+      let bugDesc = `${t('views.test.execModal.bugDescCase')}：${testCase.title}\n${t('views.test.execModal.bugDescPreconditions')}：${testCase.preconditions ?? t('views.test.execModal.bugDescNone')}\n${t('views.test.execModal.bugDescDescription')}：${testCase.description ?? t('views.test.execModal.bugDescNone')}\n${t('views.test.execModal.bugDescEnv')}：${environment}\n\n${t('views.test.execModal.bugDescNotes')}：${notes}`
       if (allScreenshots.length > 0) {
-        bugDesc += `\n\n### 验证依据截图:\n` + allScreenshots.map((url, i) => `![验证截图 ${i+1}](${url})`).join('\n')
+        bugDesc += `\n\n### ${t('views.test.execModal.bugProofTitle')}\n` + allScreenshots.map((url, i) => `![${t('views.test.execModal.bugProofMarkdown', { num: i + 1 })}](${url})`).join('\n')
       }
 
       const bugData = {
-        title: bugTitle.trim() || `[缺陷] ${testCase.title} 执行失败`,
+        title: bugTitle.trim() || t('views.test.execModal.bugTitleDefault', { title: testCase.title }),
         description: bugDesc,
         severity: bugSeverity,
         priority: testCase.priority,
         projectId,
         environment,
         stepsToReproduce: bugSteps,
-        expectedBehavior: testCase.expectedResult ?? '步骤执行无误且正常通过',
-        actualBehavior: notes.trim() || '测试步骤执行过程中发生异常或未达到预期输出结果',
+        expectedBehavior: testCase.expectedResult ?? t('views.test.execModal.bugExpectedDefault'),
+        actualBehavior: notes.trim() || t('views.test.execModal.bugActualDefault'),
         assigneeId: bugAssigneeId,
         tags: ['bug-from-test', ...testCase.tags],
         linkedTestCases: [testCase.id]
@@ -292,7 +292,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
         <DialogHeader className="border-b border-zinc-800/60 pb-4 mb-6">
           <DialogTitle className="text-xl font-bold flex items-center gap-2 text-indigo-400">
             <Play className="w-5 h-5 text-indigo-500 fill-indigo-500" />
-            执行测试用例
+            {t('views.test.execModal.title')}
           </DialogTitle>
         </DialogHeader>
 
@@ -300,22 +300,22 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
           {/* Section 1: Execution Settings */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-zinc-900/10 border border-zinc-900 p-4 rounded-xl">
             <div>
-              <Label htmlFor="overall-status" className="text-xs font-semibold text-zinc-400">最终执行结果</Label>
+              <Label htmlFor="overall-status" className="text-xs font-semibold text-zinc-400">{t('views.test.execModal.finalResult')}</Label>
               <select
                 id="overall-status"
                 value={status}
                 onChange={(e) => handleOverallStatusChange(STATUS_MAP[e.target.value] ?? 'PASSED')}
                 className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 text-sm text-zinc-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none h-10"
               >
-                <option value="PASSED">Passed 通过</option>
-                <option value="FAILED">Failed 失败</option>
-                <option value="BLOCKED">Blocked 阻塞</option>
-                <option value="SKIPPED">Skipped 跳过</option>
+                <option value="PASSED">{t('views.test.execModal.resultPassed')}</option>
+                <option value="FAILED">{t('views.test.execModal.resultFailed')}</option>
+                <option value="BLOCKED">{t('views.test.execModal.resultBlocked')}</option>
+                <option value="SKIPPED">{t('views.test.execModal.resultSkipped')}</option>
               </select>
             </div>
 
             <div>
-              <Label htmlFor="exec-env" className="text-xs font-semibold text-zinc-400">测试环境</Label>
+              <Label htmlFor="exec-env" className="text-xs font-semibold text-zinc-400">{t('views.test.execModal.testEnv')}</Label>
               <Input
                 id="exec-env"
                 value={environment}
@@ -325,10 +325,10 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
             </div>
 
             <div>
-              <Label htmlFor="exec-notes" className="text-xs font-semibold text-zinc-400">执行备注说明</Label>
+              <Label htmlFor="exec-notes" className="text-xs font-semibold text-zinc-400">{t('views.test.execModal.notesLabel')}</Label>
               <Input
                 id="exec-notes"
-                placeholder="例如：本次测试发现的问题..."
+                placeholder={t('views.test.execModal.notesPlaceholder')}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="mt-1.5 w-full bg-zinc-900/60 border-zinc-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-sm h-10"
@@ -340,7 +340,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
 
           {/* Section 2: Step-by-Step Executions */}
           <div className="space-y-3">
-            <Label className="text-base font-bold text-zinc-200">步骤执行确认</Label>
+            <Label className="text-base font-bold text-zinc-200">{t('views.test.execModal.stepsConfirm')}</Label>
             <div className="space-y-3">
               {testCase.steps.map((step, idx) => {
                 const stepExec = stepExecutions[idx] || { status: 'PASSED', actualResult: '' }
@@ -371,7 +371,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                           }`}
                         >
                           <CheckCircle className="w-3.5 h-3.5" />
-                          通过
+                          {t('views.test.execModal.stepPassed')}
                         </Button>
                         <Button
                           type="button"
@@ -385,7 +385,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                           }`}
                         >
                           <XCircle className="w-3.5 h-3.5" />
-                          失败
+                          {t('views.test.execModal.stepFailed')}
                         </Button>
                         <Button
                           type="button"
@@ -399,21 +399,21 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                           }`}
                         >
                           <AlertCircle className="w-3.5 h-3.5" />
-                          阻塞
+                          {t('views.test.execModal.stepBlocked')}
                         </Button>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                       <div className="bg-zinc-900/40 p-2.5 border border-zinc-850 rounded-lg">
-                        <span className="text-[10px] font-semibold text-zinc-400 uppercase block mb-1">预期结果</span>
+                        <span className="text-[10px] font-semibold text-zinc-400 uppercase block mb-1">{t('views.test.execModal.expectedResult')}</span>
                         <p className="text-xs text-zinc-400">{step.expectedResult}</p>
                       </div>
                       <div>
-                        <span className="text-[10px] font-semibold text-zinc-400 uppercase block mb-1">实际输出</span>
+                        <span className="text-[10px] font-semibold text-zinc-400 uppercase block mb-1">{t('views.test.execModal.actualOutput')}</span>
                         <input
                           type="text"
-                          placeholder="请输入该步骤的实际结果（可不填）"
+                          placeholder={t('views.test.execModal.actualPlaceholder')}
                           value={stepExec.actualResult}
                           onChange={(e) => handleStepActualChange(idx, e.target.value)}
                           className="w-full bg-zinc-900/40 border border-zinc-850 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg text-xs px-2.5 text-zinc-200 outline-none h-10"
@@ -428,7 +428,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
 
           {/* Section 2.5: Unified Global Validation Screenshots Paste Box */}
           <div className="space-y-2.5 border-t border-zinc-800/60 pt-6">
-            <Label className="text-sm font-semibold text-zinc-300">全局验证截图依据</Label>
+            <Label className="text-sm font-semibold text-zinc-300">{t('views.test.execModal.globalScreenshots')}</Label>
             
             {/* Show uploaded screenshots */}
             {globalScreenshots.length > 0 && (
@@ -437,7 +437,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                   <div key={url} className="relative group w-32 h-20 bg-zinc-950 border border-zinc-850 rounded-lg overflow-hidden flex items-center justify-center shadow-md">
                     <AuthImage
                       src={url}
-                      alt="验证截图"
+                      alt={t('views.test.execModal.screenshotAlt')}
                       className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity"
                       onClick={() => setPreviewUrl(url)}
                     />
@@ -460,8 +460,8 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
               className="w-full min-h-[120px] bg-zinc-900/40 border border-dashed border-zinc-800 hover:border-zinc-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg flex flex-col items-center justify-center cursor-pointer p-4 outline-none transition-all"
             >
               <div className="text-center space-y-1 text-zinc-400">
-                <p className="text-sm font-semibold">点击此区域后直接 Ctrl+V / Cmd+V 粘贴截图</p>
-                <p className="text-xs text-zinc-400">图片将自动上传并在上方缩略图展示，支持多张粘贴</p>
+                <p className="text-sm font-semibold">{t('views.test.execModal.pasteHint')}</p>
+                <p className="text-xs text-zinc-400">{t('views.test.execModal.pasteHintSub')}</p>
               </div>
             </div>
           </div>
@@ -472,7 +472,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
               <div className="flex items-center justify-between pb-2 border-b border-rose-900/10">
                 <div className="flex items-center gap-2 text-rose-400 font-bold">
                   <BugIcon className="w-5 h-5 text-rose-500" />
-                  <h4>快速记录并提交缺陷 (Log Bug)</h4>
+                  <h4>{t('views.test.execModal.quickBugTitle')}</h4>
                 </div>
                 <div className="flex items-center gap-2">
                   <input
@@ -483,7 +483,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                     className="w-4.5 h-4.5 accent-rose-600 rounded bg-zinc-900 border-zinc-800 text-rose-600 focus:ring-0 focus:ring-offset-0"
                   />
                   <Label htmlFor="create-bug-check" className="text-xs text-zinc-300 font-semibold cursor-pointer">
-                    一键创建并关联此缺陷
+                    {t('views.test.execModal.quickBugCheck')}
                   </Label>
                 </div>
               </div>
@@ -491,7 +491,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
               {createBug && (
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                   <div className="md:col-span-6">
-                    <Label htmlFor="bug-title" className="text-xs font-semibold text-zinc-400">缺陷标题</Label>
+                    <Label htmlFor="bug-title" className="text-xs font-semibold text-zinc-400">{t('views.test.execModal.bugTitleLabel')}</Label>
                     <Input
                       id="bug-title"
                       value={bugTitle}
@@ -502,7 +502,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                   </div>
 
                   <div className="md:col-span-3">
-                    <Label htmlFor="bug-severity" className="text-xs font-semibold text-zinc-400">严重程度</Label>
+                    <Label htmlFor="bug-severity" className="text-xs font-semibold text-zinc-400">{t('views.test.execModal.severityLabel')}</Label>
                     <select
                       id="bug-severity"
                       value={bugSeverity}
@@ -512,23 +512,23 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                       }}
                       className="mt-1 w-full rounded-lg border border-zinc-850 bg-zinc-950 px-3 text-xs text-zinc-100 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none h-10"
                     >
-                      <option value={BugSeverity.BLOCKER}>Blocker 崩溃阻碍</option>
-                      <option value={BugSeverity.CRITICAL}>Critical 严重缺陷</option>
-                      <option value={BugSeverity.MAJOR}>Major 主要功能缺陷</option>
-                      <option value={BugSeverity.MINOR}>Minor 次要界面缺陷</option>
-                      <option value={BugSeverity.TRIVIAL}>Trivial 建议优化</option>
+                      <option value={BugSeverity.BLOCKER}>{t('views.test.execModal.severityBlocker')}</option>
+                      <option value={BugSeverity.CRITICAL}>{t('views.test.execModal.severityCritical')}</option>
+                      <option value={BugSeverity.MAJOR}>{t('views.test.execModal.severityMajor')}</option>
+                      <option value={BugSeverity.MINOR}>{t('views.test.execModal.severityMinor')}</option>
+                      <option value={BugSeverity.TRIVIAL}>{t('views.test.execModal.severityTrivial')}</option>
                     </select>
                   </div>
 
                   <div className="md:col-span-3">
-                    <Label htmlFor="bug-assignee" className="text-xs font-semibold text-zinc-400">指派负责人</Label>
+                    <Label htmlFor="bug-assignee" className="text-xs font-semibold text-zinc-400">{t('views.test.execModal.assigneeLabel')}</Label>
                     <select
                       id="bug-assignee"
                       value={bugAssigneeId || ''}
                       onChange={(e) => setBugAssigneeId(e.target.value ? Number(e.target.value) : undefined)}
                       className="mt-1 w-full rounded-lg border border-zinc-850 bg-zinc-950 px-3 text-xs text-zinc-100 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none h-10"
                     >
-                      <option value="">待指派</option>
+                      <option value="">{t('views.test.execModal.assigneePlaceholder')}</option>
                       {members.map((member) => (
                         <option key={member.id} value={member.id}>
                           {member.name}
@@ -548,14 +548,14 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
               onClick={onClose}
               className="text-zinc-400 hover:text-zinc-200 border border-transparent hover:bg-zinc-900 rounded-lg"
             >
-              取消
+              {t('views.test.execModal.cancel')}
             </Button>
             <Button
               type="submit"
               disabled={isExecuting}
               className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 px-6 rounded-lg transition-all active:scale-95 duration-150"
             >
-              {isExecuting ? '提交中...' : '提交执行结果'}
+              {isExecuting ? t('views.test.execModal.submitting') : t('views.test.execModal.submit')}
             </Button>
           </DialogFooter>
         </form>
@@ -581,12 +581,12 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
             <div className="overflow-auto max-h-[80vh] flex items-center justify-center rounded-lg">
               <AuthImage
                 src={previewUrl}
-                alt="截图大图预览"
+                alt={t('views.test.execModal.previewAlt')}
                 className="max-w-full max-h-full object-contain"
               />
             </div>
             <div className="text-center py-2 text-xs text-zinc-400">
-              按 ESC 键或点击背景任意位置关闭
+              {t('views.test.execModal.lightboxHint')}
             </div>
           </div>
         </div>

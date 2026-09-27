@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { animate } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 
 interface CyberProgressProps {
   value: number // 0 to 100
@@ -12,6 +13,7 @@ export const CyberProgress = ({
   label,
   color = 'indigo'
 }: CyberProgressProps) => {
+  const { t } = useTranslation()
   const clampedValue = Math.min(100, Math.max(0, value))
 
   // Mount animation: start at 0, animate to target on first render
@@ -66,7 +68,7 @@ export const CyberProgress = ({
         aria-valuenow={Math.round(clampedValue)}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={label || '进度'}
+        aria-label={label || t('views.dashboard.cyberProgress.progress')}
       >
         <div
           className={`h-full rounded-full shadow-lg ${selectedColor.bar}`}
