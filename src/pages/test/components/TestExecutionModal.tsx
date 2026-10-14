@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useRef, useState, useEffect } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -80,9 +80,18 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
   const executeTestCaseMutation = useExecuteTestCase(projectId)
   const createBugMutation = useCreateBug(projectId)
 
-  // Initialize states when modal opens
+  // Initialize states when modal opens（或切换用例）。
+  // 以「上次初始化过的用例 id」为边沿守卫：语言切换时 t 变化会重跑本 effect，
+  // 但 key 不变即跳过，避免清掉用户进行中的执行记录（T-20261014-13 复核修复）。
+  const initializedCaseRef = useRef<string | null>(null)
   useEffect(() => {
-    if (open && testCase) {
+    if (!open || !testCase) {
+      initializedCaseRef.current = null
+      return
+    }
+    if (initializedCaseRef.current === testCase.id) return
+    initializedCaseRef.current = testCase.id
+    {
       setStatus('PASSED')
       setEnvironment('Chrome 120 / macOS')
       setNotes('')
