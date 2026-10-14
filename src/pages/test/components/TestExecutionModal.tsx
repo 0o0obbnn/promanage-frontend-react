@@ -103,7 +103,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
         }))
       )
     }
-  }, [open, testCase])
+  }, [open, testCase, t])
 
   // Keydown ESC to close Lightbox
   useEffect(() => {

@@ -58,7 +58,7 @@ export const DocxPreview: React.FC<DocxPreviewProps> = ({
     }
 
     fetchAndRender()
-  }, [url])
+  }, [url, t])
 
   const handleMouseUp = () => {
     if (!onTextSelect) return

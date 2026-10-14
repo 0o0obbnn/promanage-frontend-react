@@ -34,7 +34,7 @@ export const MarkdownFilePreview: React.FC<MarkdownFilePreviewProps> = ({ url, o
     }
 
     fetchMarkdown()
-  }, [url])
+  }, [url, t])
 
   const handleMouseUp = () => {
     if (!onTextSelect) return

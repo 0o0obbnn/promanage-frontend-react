@@ -30,7 +30,7 @@ export const DefaultLayout = () => {
     
     window.addEventListener('auth:expired', handleAuthExpired)
     return () => {
-      window.removeEventListener('auth:expired', handleAuthExpired as EventListener)
+      window.removeEventListener('auth:expired', handleAuthExpired)
     }
   }, [navigate])
 

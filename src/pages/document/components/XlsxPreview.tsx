@@ -58,7 +58,7 @@ export const XlsxPreview: React.FC<XlsxPreviewProps> = ({
     }
 
     fetchAndParse()
-  }, [url, setWorkbook])
+  }, [url, setWorkbook, t])
 
   if (loading) {
     return (

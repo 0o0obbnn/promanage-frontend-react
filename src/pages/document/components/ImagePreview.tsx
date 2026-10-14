@@ -41,7 +41,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({ url, name }) => {
         URL.revokeObjectURL(currentObjectUrl)
       }
     }
-  }, [url])
+  }, [url, t])
 
   if (loading) {
     return (

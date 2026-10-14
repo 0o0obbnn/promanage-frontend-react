@@ -42,7 +42,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({ url, zoom }) => {
         URL.revokeObjectURL(currentObjectUrl)
       }
     }
-  }, [url])
+  }, [url, t])
 
   if (loading) {
     return (
