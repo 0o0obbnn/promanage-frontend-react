@@ -1,13 +1,13 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
-import path from 'path';
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import path from "path";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      "@": path.resolve(__dirname, "./src"),
     },
   },
   build: {
@@ -15,13 +15,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'query-vendor': ['@tanstack/react-query'],
-          'ui-vendor': ['framer-motion', 'lucide-react', 'sonner'],
-          'editor-vendor': ['@uiw/react-md-editor'],
-          'sheet-vendor': ['xlsx'],
-          'chart-vendor': ['echarts'],
-          'doc-vendor': ['docx-preview'],
+          "react-vendor": ["react", "react-dom", "react-router-dom"],
+          "query-vendor": ["@tanstack/react-query"],
+          "ui-vendor": ["framer-motion", "lucide-react", "sonner"],
+          "editor-vendor": ["@uiw/react-md-editor"],
+          "sheet-vendor": ["xlsx"],
+          "doc-vendor": ["docx-preview"],
         },
       },
     },
@@ -29,11 +28,11 @@ export default defineConfig({
   server: {
     port: 5173,
     watch: {
-      ignored: ['**/playwright-report/**', '**/test-results/**'],
+      ignored: ["**/playwright-report/**", "**/test-results/**"],
     },
     proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
+      "/api": {
+        target: "http://localhost:8080",
         changeOrigin: true,
         secure: false,
       },
