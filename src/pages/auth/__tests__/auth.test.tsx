@@ -35,6 +35,9 @@ vi.mock("@/api/modules/auth", () => ({
   sendResetCode: vi.fn(),
   resetPassword: vi.fn(),
   requestPasswordReset: vi.fn(),
+  getUserPermissions: vi.fn(),
+  logout: vi.fn(),
+  getCurrentUser: vi.fn(),
 }));
 
 const testQueryClient = new QueryClient({
@@ -82,6 +85,10 @@ describe("Auth Module Views", () => {
         },
       };
       vi.mocked(authApi.login).mockResolvedValue(mockLoginResponse);
+      vi.mocked(authApi.getUserPermissions).mockResolvedValue([
+        "sys:user:view",
+      ]);
+      localStorage.clear();
 
       render(
         withQueryClient(
@@ -104,7 +111,14 @@ describe("Auth Module Views", () => {
         expect(authApi.login).toHaveBeenCalledWith({
           email: "admin@promanage.com",
           password: "12345678",
+          rememberMe: false,
         });
+      });
+
+      // H3 回归：登录成功后 refreshToken 必须持久化到 localStorage
+      await waitFor(() => {
+        expect(localStorage.getItem("token")).toBe("t123");
+        expect(localStorage.getItem("refreshToken")).toBe("mock-refresh-token");
       });
     });
   });
