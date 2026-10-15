@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { useAuthStore } from "../useAuthStore";
+import { SecureStorage } from "@/utils/storage";
 import * as authApi from "@/api/modules/auth";
 
 vi.mock("@/api/modules/auth", () => ({
@@ -101,7 +102,10 @@ describe("useAuthStore", () => {
       username: "testuser",
       email: "test@example.com",
       realName: "Test User",
-      roles: [{ roleCode: "ROLE_DEVELOPER" }],
+      status: 1,
+      createTime: "2026-10-15 00:00:00",
+      updateTime: "2026-10-15 00:00:00",
+      roles: [{ id: 1, roleName: "Developer", roleCode: "ROLE_DEVELOPER" }],
     };
     vi.mocked(authApi.login).mockResolvedValueOnce({
       token: "reload-token",
@@ -124,6 +128,31 @@ describe("useAuthStore", () => {
     expect(state.token).toBe("reload-token");
     expect(state.refreshToken).toBe("reload-refresh-token");
     expect(state.isLoggedIn()).toBe(true);
+    // userInfo 必须通过 UserInfoSchema 校验后恢复（M5 边界校验）
+    expect(state.userInfo).toEqual(mockUser);
+  });
+
+  it("should reject tampered localStorage userInfo instead of restoring it (M5 回归)", () => {
+    localStorage.setItem("token", "tampered-token");
+    // 形状不满足 UserInfoSchema（缺 status/createTime/updateTime，roles 缺 id/roleName）
+    SecureStorage.setItem(
+      "userInfo",
+      JSON.stringify({
+        id: 1,
+        username: "attacker",
+        email: "attacker@example.com",
+        roles: [{ roleCode: "SUPER_ADMIN" }],
+      }),
+    );
+
+    useAuthStore.getState().restoreFromLocalStorage();
+
+    const state = useAuthStore.getState();
+    expect(state.token).toBe("tampered-token");
+    expect(state.userInfo).toBeNull();
+    expect(state.hasPermission("project:write")).toBe(false);
+    // 被篡改的存储项应被清除
+    expect(localStorage.getItem("userInfo")).toBeNull();
   });
 
   it("should handle logout", async () => {

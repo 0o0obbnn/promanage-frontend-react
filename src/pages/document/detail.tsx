@@ -66,7 +66,8 @@ import { format } from 'date-fns'
 
 export const DocumentDetail = () => {
   const { id } = useParams<{ id: string }>()
-  const documentId = Number(id)
+  // 脏 URL（非数字 id）归一为 0：query enabled 以 !!id 判定即不再发 /documents/NaN 请求，页面落入"加载失败"分支
+  const documentId = Number.isFinite(Number(id)) ? Number(id) : 0
   const navigate = useNavigate()
   
   const { userInfo, hasPermission } = useAuthStore()

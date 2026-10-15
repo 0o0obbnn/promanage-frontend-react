@@ -2,7 +2,7 @@ import { create } from "zustand";
 import type { Result } from "@/types/result";
 import { ok, err } from "@/types/result";
 import type { LoginResponse } from "@/types/global";
-import type { UserInfo } from "@/schemas/auth";
+import { UserInfoSchema, type UserInfo } from "@/schemas/auth";
 import * as authApi from "@/api/modules/auth";
 import {
   getToken,
@@ -247,9 +247,20 @@ export const useAuthStore = create<AuthState>((set, get) => {
       }
       if (storedUserInfo) {
         try {
-          set({ userInfo: JSON.parse(storedUserInfo) });
+          const parsed = UserInfoSchema.safeParse(JSON.parse(storedUserInfo));
+          if (parsed.success) {
+            set({ userInfo: parsed.data });
+          } else {
+            // localStorage 可被篡改，校验失败时丢弃该存储项，避免伪造 roles 注入 state
+            console.error(
+              "Restore user info failed: invalid shape",
+              parsed.error,
+            );
+            SecureStorage.removeItem("userInfo");
+          }
         } catch (error) {
           console.error("Parse user info failed:", error);
+          SecureStorage.removeItem("userInfo");
         }
       }
     },
