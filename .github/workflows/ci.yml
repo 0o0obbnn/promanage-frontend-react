@@ -1,3 +1,9 @@
+# ProManage Frontend CI (G5 frontend gates + G8 frontend half + G1 TS rules)
+# Fixed 2026-10-20: this repo's root IS the app — the former
+# `working-directory: promanage-frontend-react` default assumed a monorepo layout
+# that has never existed in this repository's history, so every run failed.
+# User-approved gate change per 承重墙 #10 (single-purpose change, 2026-10-20).
+
 name: React Frontend CI
 
 on:
@@ -8,12 +14,9 @@ on:
 
 jobs:
   react-frontend:
+    name: "G5 Frontend (lint + type-check + test + build)"
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
-    defaults:
-      run:
-        working-directory: promanage-frontend-react
 
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +29,7 @@ jobs:
         with:
           node-version: "20"
           cache: "pnpm"
-          cache-dependency-path: promanage-frontend-react/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -42,6 +45,34 @@ jobs:
 
       - name: Unit tests
         run: pnpm test -- --run
+        # `pnpm run test` maps to `vitest` (watch mode); `-- --run` forces one-shot.
 
       - name: Build
         run: pnpm run build
+
+  frontend-audit:
+    name: "G8 SCA (frontend pnpm audit)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Frontend pnpm audit
+        run: pnpm audit --audit-level high
+        continue-on-error: true  # Phase 1: warn-only during baseline, then hard fail
+        # Backend half (mvn dependency:analyze) lives in the backend repository's gates.yml.
+
+  semgrep-ts:
+    name: "G1 Semgrep (TS rules)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep TS rules
+        run: semgrep scan --config .semgrep-frontend.yml --error

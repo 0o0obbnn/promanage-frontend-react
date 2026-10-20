@@ -1,0 +1,35 @@
+# ProManage Semgrep Rules — TypeScript subset (frontend repo copy)
+# Source: docs/current/09-ai-context/AI开发治理方案.md §4.2
+# Migrated 2026-10-20 from workspace-root .semgrep.yml; paths de-prefixed to repo root.
+# Java rules live in the backend repository's .semgrep.yml (canonical copy there).
+# License note: Semgrep core is LGPL v2.1. Opengrep / CodeQL are alternatives.
+
+rules:
+  # ===== TypeScript — AI anti-patterns =====
+
+  - id: promanage-ts-z-any
+    pattern: z.any()
+    message: "禁止 z.any() 绕过类型校验。请定义具体 schema。"
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - "src/**"
+
+  - id: promanage-ts-console-log
+    pattern: console.log(...)
+    message: "禁止在 src/ 下新增 console.log。使用结构化 logger 或在提交前移除。"
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - "src/**"
+
+  - id: promanage-ts-file-level-eslint-disable
+    pattern-regex: "^/\\*\\s*eslint-disable"
+    message: "禁止文件级 eslint-disable。逐行禁用具体规则，或修复根本问题。"
+    languages: [typescript]
+    severity: ERROR
+    paths:
+      include:
+        - "src/**"
