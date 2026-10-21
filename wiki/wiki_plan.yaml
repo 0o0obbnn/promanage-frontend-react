@@ -1,0 +1,40 @@
+# Qoder Repo Wiki 计划 — promanage-frontend-react
+# 模板：architecture（系统架构型 wiki）
+template: architecture
+language: zh
+
+documents:
+  - title: 项目总览
+    file: zh/index.md
+    goal: 一句话定位、技术栈、目录结构说明、快速上手（安装/运行/测试），并链接全部其他页面
+    parent: null
+
+  - title: 系统架构
+    file: zh/architecture.md
+    goal: mermaid 整体架构图、核心模块职责与交互、关键数据流/调用流
+    parent: null
+
+  - title: API 层与后端契约
+    file: zh/api.md
+    goal: REST API 分层（api/modules / request.ts）、响应信封与 problem+json 解析、401 刷新、openapi.json 与类型生成
+    parent: 系统架构
+
+  - title: 认证与 RBAC 权限
+    file: zh/auth-and-rbac.md
+    goal: 登录态管理、角色规范化、权限三防线（路由/菜单/操作）与角色工作台调度
+    parent: 系统架构
+
+  - title: 数据访问层
+    file: zh/data-layer.md
+    goal: TanStack Query + Zod + adapter 的服务端状态管道、错误呈现单层、Zustand 客户端状态边界
+    parent: 系统架构
+
+  - title: 页面域与角色工作台
+    file: zh/pages-and-domains.md
+    goal: 各业务页面域（项目/任务/测试/文档/变更/管理后台等）、布局底盘、主题与国际化
+    parent: 项目总览
+
+  - title: 测试与工程化
+    file: zh/engineering.md
+    goal: 测试体系（vitest 单测 / playwright E2E）、质量门禁、构建拆包与仓库文档地图
+    parent: 项目总览
