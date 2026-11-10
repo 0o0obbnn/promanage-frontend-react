@@ -457,44 +457,6 @@ export default {
         burnDownPreview: "Burndown Chart Preview",
         unknown: "Unknown",
       },
-      // error pages (TD-06 i18n)
-      errorPages: {
-        notFound: "Page not found or has been removed",
-        forbidden: "Access Denied",
-        forbiddenDesc:
-          "You do not have permission to access this page. If you believe this is an error, please contact your administrator.",
-        serverError:
-          "The server is temporarily unavailable. Please try again later.",
-        retry: "Retry",
-        backToDashboard: "Back to Dashboard",
-      },
-      // inbox page (TD-06 i18n)
-      inbox: {
-        title: "Inbox",
-        subtitle: "Tasks assigned to me, pending approvals and @mentions",
-        selected: "{count} selected",
-        claim: "Claim",
-        archive: "Archive",
-        claimedLabel: "Claimed",
-        archivedLabel: "Archived",
-        all: "All",
-        empty: "Inbox is empty",
-        typeLabels: {
-          TASK: "Task",
-          APPROVAL: "Approval",
-          MENTION: "@Mention",
-          CHANGE: "Change",
-          NOTIFICATION: "Notification",
-        },
-      },
-      // feed page (TD-06 i18n)
-      feed: {
-        title: "Activity Feed",
-        subtitle: "Subscribed project updates and collaboration activity",
-        all: "All",
-        empty: "No activity yet",
-        viewDetail: "Click to view details",
-      },
       // ── workbenches ──
       pmWorkbench: {
         title: "Project Manager Workbench",
@@ -902,6 +864,44 @@ export default {
       cyberProgress: {
         progress: "Progress",
       },
+    },
+    // error pages (TD-06 i18n)
+    errorPages: {
+      notFound: "Page not found or has been removed",
+      forbidden: "Access Denied",
+      forbiddenDesc:
+        "You do not have permission to access this page. If you believe this is an error, please contact your administrator.",
+      serverError:
+        "The server is temporarily unavailable. Please try again later.",
+      retry: "Retry",
+      backToDashboard: "Back to Dashboard",
+    },
+    // inbox page (TD-06 i18n)
+    inbox: {
+      title: "Inbox",
+      subtitle: "Tasks assigned to me, pending approvals and @mentions",
+      selected: "{count} selected",
+      claim: "Claim",
+      archive: "Archive",
+      claimedLabel: "Claimed",
+      archivedLabel: "Archived",
+      all: "All",
+      empty: "Inbox is empty",
+      typeLabels: {
+        TASK: "Task",
+        APPROVAL: "Approval",
+        MENTION: "@Mention",
+        CHANGE: "Change",
+        NOTIFICATION: "Notification",
+      },
+    },
+    // feed page (TD-06 i18n)
+    feed: {
+      title: "Activity Feed",
+      subtitle: "Subscribed project updates and collaboration activity",
+      all: "All",
+      empty: "No activity yet",
+      viewDetail: "Click to view details",
     },
     // project page (TD-06 i18n)
     project: {
@@ -2268,123 +2268,7 @@ export default {
         typeUnit: "Unit",
       },
     },
-  },
-  toast: {
-    project: {
-      // TaskDetailDrawer
-      descriptionUpdated: "Task description updated successfully",
-      descriptionUpdateFailed: "Failed to update task description",
-      statusUpdated: "Status updated to: {{label}}",
-      statusUpdateFailed: "Failed to update status",
-      priorityUpdated: "Priority updated to: {{label}}",
-      priorityUpdateFailed: "Failed to update priority",
-      assigneeUpdated: "Assignee updated",
-      assigneeUpdateFailed: "Failed to update assignee",
-      timeParamsUpdated: "Time parameters updated",
-      timeUpdateFailed: "Failed to update time",
-      hoursUpdated: "Work hours updated",
-      hoursUpdateFailed: "Failed to update work hours",
-      subtaskAdded: "Checklist subtask added successfully",
-      subtaskAddFailed: "Failed to add subtask",
-      subtaskCompleted: "Checklist item completed",
-      subtaskReset: "Checklist item reset",
-      subtaskStatusUpdateFailed: "Failed to update checklist item status",
-      subtaskDeleted: "Checklist item deleted",
-      subtaskDeleteFailed: "Failed to delete checklist item",
-      fileUploadFailed: "File upload failed: {{error}}",
-      unknownError: "Unknown error",
-      uploadingScreenshot: "Uploading pasted screenshot...",
-      screenshotPasted: "Screenshot pasted and uploaded successfully",
-      screenshotUploadFailed: "Failed to upload screenshot",
-      commentPublished: "Comment published successfully",
-      commentPublishFailed: "Failed to publish comment",
-      // ProjectDetail (detail.tsx)
-      taskStatusUpdated: "Task status updated successfully",
-      taskStatusUpdateFailed: "Failed to update task status",
-      taskDeleted: "Task deleted",
-      taskDeleteFailed: "Failed to delete task",
-      taskCreated: "Task created successfully",
-      taskCreateFailed: "Failed to create task",
-      projectArchived: "Project archived successfully",
-      archiveProjectFailed: "Failed to archive project",
-      projectRestored: "Project restored successfully",
-      restoreProjectFailed: "Failed to restore project",
-      projectDeleted: "Project permanently deleted",
-      deleteProjectFailed: "Failed to delete project",
-      // ProjectSettingsPanel
-      settingsSaved: "Project settings saved successfully",
-      saveFailedRetry: "Failed to save changes, please try again",
-      operationFailed: "Operation failed",
-      // AddMemberModal
-      memberAdded: "Member added successfully",
-      memberAddFailed: "Failed to add member",
-      initFailed: "Failed to load initial data: {{detail}}",
-      selectUser: "Please select a user",
-      selectRole: "Please select a role",
-      // EditMemberRoleModal
-      loadRolesFailed: "Failed to load system role list",
-      memberRoleUpdated: "Member role updated successfully",
-      memberRoleUpdateFailed: "Failed to update member role",
-      // ProjectFormModal
-      projectUpdated: "Project updated successfully",
-      projectCreated: "Project created successfully",
-      operationFailedRetry: "Operation failed, please try again",
-    },
-    document: {
-      // detail.tsx
-      saveExcelVersionFailed:
-        "Failed to save new spreadsheet version: {{error}}",
-      rollbackFailed: "Failed to rollback version",
-      deleteFailed: "Failed to delete document",
-      selectFileToUpload: "Please select a file to upload",
-      enterVersionChanges: "Please enter change notes for the new version",
-      statusChangeFailed: "Failed to change status: {{error}}",
-      publishCommentFailed: "Failed to publish comment",
-      submitAnnotationFailed: "Failed to submit annotation",
-      acceptAnnotationFailed: "Failed to accept annotation",
-      undoAcceptFailed: "Failed to undo acceptance",
-      deleteCommentFailed: "Failed to delete comment",
-    },
-    test: {
-      // index.tsx
-      noModulesForExport:
-        "No modules in the current list, cannot export scheme",
-      schemeExportSuccess: "Test scheme Markdown exported successfully",
-      selectValidProject: "Please select a valid project first",
-      noCasesForExport: "No test cases available for export",
-      csvExportSuccess: "Test cases CSV exported successfully",
-      exportTruncated:
-        "Exported {{exported}} of {{total}} cases, data may have changed during export",
-      exportFailed: "Failed to export test cases",
-      // TestCaseFormModal.tsx
-      fillValidStep: "Please fill in at least one valid test step",
-      // bug-detail.tsx / bugs.tsx
-      bugStatusTransitioned:
-        "Bug status successfully transitioned to {{status}}",
-      bugStatusUpdated: "Bug #{{id}} status updated to {{status}}",
-    },
     admin: {
-      // users/index.tsx
-      userUpdated: "User updated",
-      roleAssigned: "Role assigned",
-      roleAssignFailed: "Failed to assign role",
-      userDeleted: "User deleted",
-      passwordReset: "Password has been reset and sent to the user email",
-      // CreateUserDialog.tsx
-      userCreated: "User created",
-      userCreateFailed: "Failed to create user",
-      fillUsernamePassword: "Please fill in username and password",
-      // organizations/index.tsx
-      memberAdded: "Member added",
-      memberEnabled: "Member enabled",
-      memberDisabled: "Member disabled",
-      memberRemoved: "Member removed",
-      // roles/index.tsx
-      permissionsUpdated: "Permissions updated",
-      // policies/index.tsx
-      policyConfigUpdated: "Policy configuration updated",
-      policyEnabled: "Policy enabled",
-      policyDisabled: "Policy disabled",
       // ── AdminLayout ──
       layout: {
         title: "System Admin Console",
@@ -2644,6 +2528,124 @@ export default {
         actionClose: "Close",
         actionReopen: "Reopen",
       },
+    },
+  },
+  toast: {
+    project: {
+      // TaskDetailDrawer
+      descriptionUpdated: "Task description updated successfully",
+      descriptionUpdateFailed: "Failed to update task description",
+      statusUpdated: "Status updated to: {{label}}",
+      statusUpdateFailed: "Failed to update status",
+      priorityUpdated: "Priority updated to: {{label}}",
+      priorityUpdateFailed: "Failed to update priority",
+      assigneeUpdated: "Assignee updated",
+      assigneeUpdateFailed: "Failed to update assignee",
+      timeParamsUpdated: "Time parameters updated",
+      timeUpdateFailed: "Failed to update time",
+      hoursUpdated: "Work hours updated",
+      hoursUpdateFailed: "Failed to update work hours",
+      subtaskAdded: "Checklist subtask added successfully",
+      subtaskAddFailed: "Failed to add subtask",
+      subtaskCompleted: "Checklist item completed",
+      subtaskReset: "Checklist item reset",
+      subtaskStatusUpdateFailed: "Failed to update checklist item status",
+      subtaskDeleted: "Checklist item deleted",
+      subtaskDeleteFailed: "Failed to delete checklist item",
+      fileUploadFailed: "File upload failed: {{error}}",
+      unknownError: "Unknown error",
+      uploadingScreenshot: "Uploading pasted screenshot...",
+      screenshotPasted: "Screenshot pasted and uploaded successfully",
+      screenshotUploadFailed: "Failed to upload screenshot",
+      commentPublished: "Comment published successfully",
+      commentPublishFailed: "Failed to publish comment",
+      // ProjectDetail (detail.tsx)
+      taskStatusUpdated: "Task status updated successfully",
+      taskStatusUpdateFailed: "Failed to update task status",
+      taskDeleted: "Task deleted",
+      taskDeleteFailed: "Failed to delete task",
+      taskCreated: "Task created successfully",
+      taskCreateFailed: "Failed to create task",
+      projectArchived: "Project archived successfully",
+      archiveProjectFailed: "Failed to archive project",
+      projectRestored: "Project restored successfully",
+      restoreProjectFailed: "Failed to restore project",
+      projectDeleted: "Project permanently deleted",
+      deleteProjectFailed: "Failed to delete project",
+      // ProjectSettingsPanel
+      settingsSaved: "Project settings saved successfully",
+      saveFailedRetry: "Failed to save changes, please try again",
+      operationFailed: "Operation failed",
+      // AddMemberModal
+      memberAdded: "Member added successfully",
+      memberAddFailed: "Failed to add member",
+      initFailed: "Failed to load initial data: {{detail}}",
+      selectUser: "Please select a user",
+      selectRole: "Please select a role",
+      // EditMemberRoleModal
+      loadRolesFailed: "Failed to load system role list",
+      memberRoleUpdated: "Member role updated successfully",
+      memberRoleUpdateFailed: "Failed to update member role",
+      // ProjectFormModal
+      projectUpdated: "Project updated successfully",
+      projectCreated: "Project created successfully",
+      operationFailedRetry: "Operation failed, please try again",
+    },
+    document: {
+      // detail.tsx
+      saveExcelVersionFailed:
+        "Failed to save new spreadsheet version: {{error}}",
+      rollbackFailed: "Failed to rollback version",
+      deleteFailed: "Failed to delete document",
+      selectFileToUpload: "Please select a file to upload",
+      enterVersionChanges: "Please enter change notes for the new version",
+      statusChangeFailed: "Failed to change status: {{error}}",
+      publishCommentFailed: "Failed to publish comment",
+      submitAnnotationFailed: "Failed to submit annotation",
+      acceptAnnotationFailed: "Failed to accept annotation",
+      undoAcceptFailed: "Failed to undo acceptance",
+      deleteCommentFailed: "Failed to delete comment",
+    },
+    test: {
+      // index.tsx
+      noModulesForExport:
+        "No modules in the current list, cannot export scheme",
+      schemeExportSuccess: "Test scheme Markdown exported successfully",
+      selectValidProject: "Please select a valid project first",
+      noCasesForExport: "No test cases available for export",
+      csvExportSuccess: "Test cases CSV exported successfully",
+      exportTruncated:
+        "Exported {{exported}} of {{total}} cases, data may have changed during export",
+      exportFailed: "Failed to export test cases",
+      // TestCaseFormModal.tsx
+      fillValidStep: "Please fill in at least one valid test step",
+      // bug-detail.tsx / bugs.tsx
+      bugStatusTransitioned:
+        "Bug status successfully transitioned to {{status}}",
+      bugStatusUpdated: "Bug #{{id}} status updated to {{status}}",
+    },
+    admin: {
+      // users/index.tsx
+      userUpdated: "User updated",
+      roleAssigned: "Role assigned",
+      roleAssignFailed: "Failed to assign role",
+      userDeleted: "User deleted",
+      passwordReset: "Password has been reset and sent to the user email",
+      // CreateUserDialog.tsx
+      userCreated: "User created",
+      userCreateFailed: "Failed to create user",
+      fillUsernamePassword: "Please fill in username and password",
+      // organizations/index.tsx
+      memberAdded: "Member added",
+      memberEnabled: "Member enabled",
+      memberDisabled: "Member disabled",
+      memberRemoved: "Member removed",
+      // roles/index.tsx
+      permissionsUpdated: "Permissions updated",
+      // policies/index.tsx
+      policyConfigUpdated: "Policy configuration updated",
+      policyEnabled: "Policy enabled",
+      policyDisabled: "Policy disabled",
     },
     task: {
       // index.tsx

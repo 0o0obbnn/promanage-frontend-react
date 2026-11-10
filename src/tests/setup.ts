@@ -119,3 +119,8 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: () => false
   })
 })
+
+// locales 初始化会读 localStorage，必须在上方 mock 安装后动态导入；锁定中文避免 jsdom 默认 en-US
+localStorageMock.setItem('promanage-locale', 'zh-CN')
+const { default: i18n } = await import('@/locales')
+await i18n.changeLanguage('zh-CN')
