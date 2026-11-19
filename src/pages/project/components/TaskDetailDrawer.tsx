@@ -23,6 +23,7 @@ import {
 } from '@/hooks/useTask';
 import { TaskStatus, TaskPriority } from '@/types/task';
 import type { Task } from '@/types/task';
+import { TaskTimePanel } from './TaskTimePanel';
 
 /** select 字符串值 → 枚举;非法值回落到首项。无断言,靠 includes 窄化。 */
 function pickEnum<T extends string>(value: string, valid: readonly T[]): T {
@@ -598,6 +599,11 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                 </Button>
               </form>
             </div>
+          </div>
+
+          {/* Time Tracking Section */}
+          <div className="border-t border-zinc-850/60 pt-6">
+            <TaskTimePanel taskId={currentTask.id} />
           </div>
 
           {/* Relationships Section */}
