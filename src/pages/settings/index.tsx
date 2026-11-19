@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getCurrentUser, updateCurrentUser } from '@/api/modules/user'
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/hooks/useNotification'
 import { OpenPlatformPanel } from './OpenPlatformPanel'
+import { SubscriptionPanel } from './SubscriptionPanel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -106,6 +107,9 @@ export function SettingsPage() {
 
       {/* 开放平台（Webhook + API Token）*/}
       <OpenPlatformPanel />
+
+      {/* 订阅计划（组织级，org:update 可操作）*/}
+      <SubscriptionPanel />
     </div>
   )
 }

@@ -21603,10 +21603,278 @@
           }
         }
       }
+    },
+    "/api/v1/billing/plans": {
+      "get": {
+        "tags": [
+          "计费订阅"
+        ],
+        "summary": "获取套餐目录",
+        "description": "返回全部可购套餐及配额说明（与配额门禁映射一致）",
+        "operationId": "listBillingPlans",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultListBillingPlan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/organizations/{orgId}/subscription": {
+      "get": {
+        "tags": [
+          "计费订阅"
+        ],
+        "summary": "获取组织订阅状态",
+        "description": "当前计划、License 与配额用量（org:view）",
+        "operationId": "getOrganizationSubscription",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultOrganizationSubscription"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "计费订阅"
+        ],
+        "summary": "开通/变更组织订阅",
+        "description": "组织管理员操作：同步 License（配额生效）与组织订阅计划，开通即生效（org:update）",
+        "operationId": "subscribeOrganization",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultOrganizationSubscription"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultVoid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultVoid"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "BillingPlan": {
+        "type": "object",
+        "description": "计费套餐",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "套餐代码 FREE/BASIC/PROFESSIONAL/ENTERPRISE"
+          },
+          "name": {
+            "type": "string"
+          },
+          "priceCnyPerMonth": {
+            "type": "integer",
+            "description": "月价格（元，0=免费，-1=联系销售）"
+          },
+          "maxSeats": {
+            "type": "integer",
+            "description": "席位上限（-1=不限）"
+          },
+          "maxProjects": {
+            "type": "integer"
+          },
+          "maxDocuments": {
+            "type": "integer"
+          },
+          "maxTasks": {
+            "type": "integer"
+          },
+          "storageGb": {
+            "type": "integer"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "OrganizationSubscription": {
+        "type": "object",
+        "description": "组织订阅状态",
+        "properties": {
+          "organizationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "licensePlanType": {
+            "type": "string",
+            "description": "配额生效依据（tb_license.plan_type）"
+          },
+          "licenseStatus": {
+            "type": "string"
+          },
+          "licenseSeatsQuota": {
+            "type": "integer"
+          },
+          "licenseValidUntil": {
+            "type": "string"
+          },
+          "usedProjects": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "usedDocuments": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "usedTasks": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SubscribeRequest": {
+        "type": "object",
+        "required": [
+          "plan"
+        ],
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "BASIC",
+              "PROFESSIONAL",
+              "ENTERPRISE"
+            ]
+          },
+          "months": {
+            "type": "integer",
+            "description": "订阅时长（月），默认 12，FREE 忽略"
+          }
+        }
+      },
+      "ResultBillingPlan": {
+        "type": "object",
+        "description": "统一响应结果",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/BillingPlan"
+          }
+        }
+      },
+      "ResultListBillingPlan": {
+        "type": "object",
+        "description": "统一响应结果",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingPlan"
+            }
+          }
+        }
+      },
+      "ResultOrganizationSubscription": {
+        "type": "object",
+        "description": "统一响应结果",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OrganizationSubscription"
+          }
+        }
+      },
       "Webhook": {
         "type": "object",
         "description": "出站 Webhook 配置",
