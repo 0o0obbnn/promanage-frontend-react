@@ -61,6 +61,9 @@ vi.mock('../components/DocumentDiffModal', () => ({
 vi.mock('../components/DocumentViewerToolbar', () => ({
   DocumentViewerToolbar: () => null
 }))
+vi.mock('../components/DocumentRelationsPanel', () => ({
+  DocumentRelationsPanel: () => null
+}))
 
 // Import the component AFTER mocks are registered.
 const { default: DocumentDetail } = await import('../detail')

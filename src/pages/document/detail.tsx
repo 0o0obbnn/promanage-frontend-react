@@ -37,6 +37,7 @@ import { DocumentFormModal } from './components/DocumentFormModal'
 import { MarkdownEditorPanel } from './components/MarkdownEditorPanel'
 import { DocumentDiffModal } from './components/DocumentDiffModal'
 import { AnnotationSidebar } from './components/AnnotationSidebar'
+import { DocumentRelationsPanel } from './components/DocumentRelationsPanel'
 import { DocxPreview } from './components/DocxPreview'
 import { XlsxPreview } from './components/XlsxPreview'
 import { PdfPreview } from './components/PdfPreview'
@@ -563,7 +564,9 @@ export const DocumentDetail = () => {
 
 
           {/* Annotation & Discussion Sidebar (Google Docs style) */}
-          <div
+          <div className="lg:col-span-4 space-y-6">
+            <DocumentRelationsPanel documentId={documentId} canModify={!!canModify} />
+            <div
             className="bg-zinc-900/40 backdrop-blur-md border border-zinc-800/80 rounded-xl overflow-hidden"
             style={{ minHeight: '420px', boxShadow: 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.05)' }}
           >
@@ -615,6 +618,7 @@ export const DocumentDetail = () => {
               }}
               isSubmittingComment={addCommentMutation.isPending}
             />
+          </div>
           </div>
         </div>
 

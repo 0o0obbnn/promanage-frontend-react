@@ -310,3 +310,53 @@ export function diffDocumentVersions(id: number, from: string, to: string) {
     }
   })
 }
+
+// ── 文档关系链（REFERENCES / DERIVED_FROM / RELATED）──
+
+export interface DocumentRelationUserSummary {
+  id: number
+  username: string
+  displayName: string
+  avatar?: string
+}
+
+export interface DocumentRelationItem {
+  /** 显式关联才有 id；标签推荐项无 id */
+  id?: number
+  targetDocument: {
+    id: number
+    title: string
+    slug?: string
+    summary?: string
+    type?: string
+    status?: string
+    projectId?: number
+  }
+  /** REFERENCES / DERIVED_FROM / RELATED（推荐项固定 RELATED） */
+  relationType: string
+  description?: string
+  createdBy?: DocumentRelationUserSummary
+  createdAt?: string
+  recommendationReason?: {
+    algorithm?: string
+    matchedSignals?: string[]
+    confidenceScore?: number
+  }
+}
+
+export type DocumentRelationType = 'REFERENCES' | 'DERIVED_FROM' | 'RELATED'
+
+export function getDocumentRelations(documentId: number, limit = 10) {
+  return get<DocumentRelationItem[]>(`/api/v1/documents/${documentId}/relations`, { params: { limit } })
+}
+
+export function createDocumentRelation(
+  documentId: number,
+  data: { targetDocumentId: number; relationType: DocumentRelationType; description?: string },
+) {
+  return post<DocumentRelationItem>(`/api/v1/documents/${documentId}/relations`, data)
+}
+
+export function deleteDocumentRelation(documentId: number, relationId: number) {
+  return del<void>(`/api/v1/documents/${documentId}/relations/${relationId}`)
+}
