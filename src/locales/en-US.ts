@@ -1304,6 +1304,21 @@ export default {
       },
     },
     document: {
+      editSession: {
+        enterEdit: "Edit online",
+        active: "Edit session active",
+        inactive: "Session not established, save unavailable",
+        othersEditing: "Other members are editing this document, watch for conflicts",
+        otherEditors: "{{count}} editing ({{ids}})",
+        conflict: "Version conflict detected: document updated by someone else, refresh and retry",
+        conflictBanner: "Version conflict, save disabled",
+        save: "Save as new version",
+        exit: "Exit editor",
+        savedToast: "Saved as new version",
+        saveFailed: "Save failed: {{error}}",
+        startFailed: "Failed to start edit session: {{error}}",
+        saveChanges: "Updated via online editing",
+      },
       // ── Common / shared ──
       common: {
         publicLibrary: "Public Library",
@@ -1521,6 +1536,9 @@ export default {
         errProjectId: "Please select a project",
         errFile: "Please select a file to upload",
         uploadFailed: "File upload failed",
+        resumableHint: "Large files use chunked resumable upload (5MB per chunk); resume after interruption",
+        resumableRetryHint: "Chunked upload interrupted: {{error}}. Click Resume to continue from the last checkpoint",
+        resume: "Resume upload",
       },
       // ── Version diff (DocumentDiffModal.tsx) ──
       diff: {

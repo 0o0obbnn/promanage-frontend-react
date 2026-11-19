@@ -34,6 +34,7 @@ import { DocumentStatusBadge } from './components/DocumentStatusBadge'
 import { DOCUMENT_STATUSES, DOCUMENT_STATUS_LABEL, isDocumentStatus } from './components/documentStatus'
 import { DocumentTypeIcon } from './components/DocumentTypeIcon'
 import { DocumentFormModal } from './components/DocumentFormModal'
+import { MarkdownEditorPanel } from './components/MarkdownEditorPanel'
 import { DocumentDiffModal } from './components/DocumentDiffModal'
 import { AnnotationSidebar } from './components/AnnotationSidebar'
 import { DocxPreview } from './components/DocxPreview'
@@ -113,6 +114,7 @@ export const DocumentDetail = () => {
   const [isExcelModified, setIsExcelModified] = useState(false)
   const [activeWorkbook, setActiveWorkbook] = useState<XLSX.WorkBook | null>(null)
   const [saveVersionModalOpen, setSaveVersionModalOpen] = useState(false)
+  const [isEditingMarkdown, setIsEditingMarkdown] = useState(false)
   const [excelChangesComment, setExcelChangesComment] = useState('')
 
   const handleSaveExcelVersion = async () => {
@@ -377,12 +379,29 @@ export const DocumentDetail = () => {
                 <PdfPreview url={doc.url} zoom={zoom} />
               ) : doc.fileType === 'IMAGE' ? (
                 <ImagePreview url={doc.url} name={doc.name} />
+              ) : isEditableMarkdown && !doc.url && isEditingMarkdown ? (
+                <MarkdownEditorPanel
+                  documentId={doc.id}
+                  version={doc.version}
+                  initialContent={doc.description ?? ''}
+                  onExit={() => setIsEditingMarkdown(false)}
+                />
               ) : isEditableMarkdown && !doc.url ? (
                 <div
                   className="prose prose-invert max-w-none font-sans"
                   data-color-mode="dark"
                   onMouseUp={handleMarkdownSelection}
                 >
+                  {canModify && (
+                    <div className="mb-2 flex justify-end">
+                      <Button
+                        onClick={() => setIsEditingMarkdown(true)}
+                        className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-7 px-2"
+                      >
+                        {t('document.editSession.enterEdit')}
+                      </Button>
+                    </div>
+                  )}
                   <MDEditor.Markdown
                     source={doc.description || t('views.document.common.noContent')}
                     style={{ background: 'transparent', color: '#e4e4e7' }}

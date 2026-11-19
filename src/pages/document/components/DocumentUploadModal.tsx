@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useProjects } from '@/hooks/useProject'
 import { useUploadDocument } from '@/hooks/useDocument'
+import { resumableUpload, CHUNK_SIZE } from '@/lib/resumableUpload'
 import { useTranslation } from 'react-i18next'
 
 interface DocumentUploadModalProps {
@@ -42,6 +43,10 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
   const [priority, setPriority] = useState<number>(2)
   const [description, setDescription] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  // 分片断点续传状态（大文件 >5MB 自动启用）
+  const [resumablePercent, setResumablePercent] = useState<number | null>(null)
+  const [resumeSessionId, setResumeSessionId] = useState<string | null>(null)
+  const [resumableUploading, setResumableUploading] = useState(false)
 
   // Populate initial states
   useEffect(() => {
@@ -52,6 +57,9 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
       setPriority(2)
       setDescription('')
       setErrors({})
+      setResumablePercent(null)
+      setResumeSessionId(null)
+      setResumableUploading(false)
     }
   }, [open, projectId, projects])
 
@@ -87,6 +95,39 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validate() || !file) return
+
+    // 大文件：走分片断点续传通路（失败可从已传分片恢复）
+    if (file.size > CHUNK_SIZE) {
+      setResumableUploading(true)
+      try {
+        await resumableUpload({
+          file,
+          projectId: selectedProjectId,
+          title: file.name,
+          description: description.trim() || undefined,
+          folderId,
+          existingSessionId: resumeSessionId ?? undefined,
+          onProgress: (percent) => setResumablePercent(percent),
+          onSessionStarted: (sessionId) => setResumeSessionId(sessionId),
+        })
+        setResumeSessionId(null)
+        setResumablePercent(null)
+        setResumableUploading(false)
+        toast.success(t('views.document.upload.uploadSuccess'))
+        if (onSuccess) {
+          onSuccess()
+        }
+        onOpenChange(false)
+      } catch (err: unknown) {
+        setResumableUploading(false)
+        toast.error(
+          resumeSessionId
+            ? t('views.document.upload.resumableRetryHint', { error: err instanceof Error ? err.message : String(err) })
+            : (err instanceof Error ? err.message : t('views.document.upload.uploadFailed')),
+        )
+      }
+      return
+    }
 
     const formData = new FormData()
     formData.append('file', file)
@@ -181,6 +222,20 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
               </div>
             )}
             {errors.file && <p className="text-xs text-pink-500 font-mono">{errors.file}</p>}
+            {file && file.size > CHUNK_SIZE && (
+              <p className="text-xs text-zinc-400 mt-1">{t('views.document.upload.resumableHint')}</p>
+            )}
+            {resumablePercent !== null && (
+              <div className="space-y-1">
+                <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-indigo-500 transition-all"
+                    style={{ width: `${Math.min(100, resumablePercent)}%` }}
+                  />
+                </div>
+                <p className="text-xs text-zinc-400 text-right">{Math.round(resumablePercent)}%</p>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-4">
@@ -236,10 +291,14 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
             </Button>
             <Button
               type="submit"
-              disabled={uploadMutation.isPending}
+              disabled={uploadMutation.isPending || resumableUploading}
               className="bg-indigo-650 hover:bg-indigo-700 text-white transition-colors"
             >
-              {uploadMutation.isPending ? t('views.document.upload.uploading') : t('views.document.upload.confirming')}
+              {resumableUploading
+                ? t('views.document.upload.uploading')
+                : resumeSessionId
+                  ? t('views.document.upload.resume')
+                  : (uploadMutation.isPending ? t('views.document.upload.uploading') : t('views.document.upload.confirming'))}
             </Button>
           </DialogFooter>
         </form>

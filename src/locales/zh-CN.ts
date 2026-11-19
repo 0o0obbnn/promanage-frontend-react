@@ -1274,6 +1274,21 @@ export default {
       },
     },
     document: {
+      editSession: {
+        enterEdit: "在线编辑",
+        active: "编辑会话已建立",
+        inactive: "会话未建立，保存不可用",
+        othersEditing: "其他成员正在编辑本文档，请注意冲突",
+        otherEditors: "{{count}} 人正在编辑（{{ids}}）",
+        conflict: "检测到版本冲突：文档已被他人更新，请刷新后重试",
+        conflictBanner: "版本冲突，暂不能保存",
+        save: "保存为新版本",
+        exit: "退出编辑",
+        savedToast: "已保存为新版本",
+        saveFailed: "保存失败: {{error}}",
+        startFailed: "编辑会话建立失败: {{error}}",
+        saveChanges: "在线编辑更新",
+      },
       // ── 通用 / 公共 ──
       common: {
         publicLibrary: "公共库",
@@ -1482,6 +1497,9 @@ export default {
         errProjectId: "请选择项目",
         errFile: "请选择要上传的文件",
         uploadFailed: "文件上传失败",
+        resumableHint: "大文件将使用分片断点续传（5MB/片），中断后可续传",
+        resumableRetryHint: "分片上传中断：{{error}}。点击「继续上传」从断点恢复",
+        resume: "继续上传",
       },
       // ── 版本对比 (DocumentDiffModal.tsx) ──
       diff: {
