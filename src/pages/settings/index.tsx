@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getCurrentUser, updateCurrentUser } from '@/api/modules/user'
 import { useNotificationSettings, useUpdateNotificationSettings } from '@/hooks/useNotification'
+import { OpenPlatformPanel } from './OpenPlatformPanel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -102,6 +103,9 @@ export function SettingsPage() {
           ))}
         </div>
       </section>
+
+      {/* 开放平台（Webhook + API Token）*/}
+      <OpenPlatformPanel />
     </div>
   )
 }
