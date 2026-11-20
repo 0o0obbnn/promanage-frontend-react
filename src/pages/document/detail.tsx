@@ -151,13 +151,15 @@ export const DocumentDetail = () => {
 
   // Role / Perm Check
   const isAuthor = doc?.author.id === userInfo?.id
-  const isPmOrAdmin = hasPermission('document:write');
+  // 后端文档更新端点用 document:update（DocumentActionController.java:129），对齐之
+  const isPmOrAdmin = hasPermission('document:update');
   const canModify = isAuthor || isPmOrAdmin
 
   // A document is considered an editable markdown only if it has a markdown content type or .md extension
   // and is NOT mapped to any binary fileType (like WORD, EXCEL, PDF, IMAGE, etc.).
+  // 后端 DocumentResponse 用 type 字段（MD=Markdown），contentType 缺失时按 type/扩展名推断。
   const isEditableMarkdown = doc
-    ? (doc.contentType === 'markdown' || doc.name.toLowerCase().endsWith('.md')) &&
+    ? (doc.contentType === 'markdown' || doc.fileType === 'MD' || doc.name.toLowerCase().endsWith('.md')) &&
       !['WORD', 'EXCEL', 'PDF', 'IMAGE', 'VIDEO', 'AUDIO', 'ZIP'].includes(doc.fileType)
     : false
 
@@ -399,7 +401,7 @@ export const DocumentDetail = () => {
                         onClick={() => setIsEditingMarkdown(true)}
                         className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-7 px-2"
                       >
-                        {t('document.editSession.enterEdit')}
+                        {t('views.document.editSession.enterEdit')}
                       </Button>
                     </div>
                   )}

@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { editSessionApi, type EditSession } from '@/api/modules/documentSession'
-import { getToken } from '@/utils/auth'
+import { getCurrentUserIdFromToken } from '@/utils/auth'
 import { useAuthStore } from '@/stores/useAuthStore'
 
 const HEARTBEAT_MS = 30_000
@@ -29,7 +29,7 @@ export function useEditSession(documentId: number | undefined, clientVersion?: n
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [otherEditors, setOtherEditors] = useState<EditSession[]>([])
   const [conflict, setConflict] = useState(false)
-  const userId = useRef<number | null>(useAuthStore.getState().userInfo?.id ?? null)
+  const userId = useRef<number | null>(useAuthStore.getState().userInfo?.id ?? getCurrentUserIdFromToken())
   const versionRef = useRef<number | undefined>(undefined)
   versionRef.current = clientVersion
 
@@ -57,7 +57,7 @@ export function useEditSession(documentId: number | undefined, clientVersion?: n
       setSessionId(null)
       setOtherEditors([])
       setConflict(false)
-      void qc.invalidateQueries({ queryKey: ['document', documentId] })
+      void qc.invalidateQueries({ queryKey: ['documents'] })
     }
   }, [documentId, sessionId, qc])
 

@@ -13,18 +13,20 @@ import { Input } from '@/components/ui/input'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { billingApi, type BillingPlan, type OrganizationSubscription } from '@/api/modules/billing'
+import { workspaceApi } from '@/api/modules/workspace'
+import { useQuery as useWorkspaceQuery } from '@tanstack/react-query'
 
 const PLAN_LABEL_KEY: Record<string, string> = {
-  FREE: 'views.settings.billing.planFree',
-  BASIC: 'views.settings.billing.planBasic',
-  PROFESSIONAL: 'views.settings.billing.planProfessional',
-  ENTERPRISE: 'views.settings.billing.planEnterprise',
+  FREE: 'views.billing.planFree',
+  BASIC: 'views.billing.planBasic',
+  PROFESSIONAL: 'views.billing.planProfessional',
+  ENTERPRISE: 'views.billing.planEnterprise',
 }
 
 function formatPrice(plan: BillingPlan, t: (k: string) => string): string {
-  if (plan.priceCnyPerMonth === 0) return t('views.settings.billing.free')
-  if (plan.priceCnyPerMonth === -1) return t('views.settings.billing.contactSales')
-  return `¥${plan.priceCnyPerMonth}/${t('views.settings.billing.perMonth')}`
+  if (plan.priceCnyPerMonth === 0) return t('views.billing.free')
+  if (plan.priceCnyPerMonth === -1) return t('views.billing.contactSales')
+  return `¥${plan.priceCnyPerMonth}/${t('views.billing.perMonth')}`
 }
 
 export function SubscriptionPanel() {
@@ -32,7 +34,12 @@ export function SubscriptionPanel() {
   const qc = useQueryClient()
   const hasPermission = useAuthStore((s) => s.hasPermission)
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace)
-  const orgId = activeWorkspace?.id
+  // settings 页无 workspace 上下文：activeWorkspace 优先，否则取组织列表首个
+  const { data: workspaceList } = useWorkspaceQuery({
+    queryKey: ['workspaces'],
+    queryFn: () => workspaceApi.list(),
+  })
+  const orgId = activeWorkspace?.id ?? workspaceList?.[0]?.id
   const canManage = hasPermission('org:update')
 
   const [months, setMonths] = useState(12)
@@ -50,35 +57,35 @@ export function SubscriptionPanel() {
   const subscribeMutation = useMutation({
     mutationFn: (plan: string) => billingApi.subscribe(orgId, plan, months),
     onSuccess: (res: OrganizationSubscription) => {
-      toast.success(t('views.settings.billing.subscribedToast', { plan: res.plan }))
+      toast.success(t('views.billing.subscribedToast', { plan: res.plan }))
       void qc.invalidateQueries({ queryKey: ['billing'] })
     },
     onError: (err: unknown) =>
-      toast.error(t('views.settings.billing.actionFailed', { error: err instanceof Error ? err.message : String(err) })),
+      toast.error(t('views.billing.actionFailed', { error: err instanceof Error ? err.message : String(err) })),
   })
 
   if (orgId == null) return null
 
   const usageRows: Array<{ label: string; used?: number; max?: number }> = [
-    { label: t('views.settings.billing.usageProjects'), used: subscription?.usedProjects },
-    { label: t('views.settings.billing.usageDocuments'), used: subscription?.usedDocuments },
-    { label: t('views.settings.billing.usageTasks'), used: subscription?.usedTasks },
+    { label: t('views.billing.usageProjects'), used: subscription?.usedProjects },
+    { label: t('views.billing.usageDocuments'), used: subscription?.usedDocuments },
+    { label: t('views.billing.usageTasks'), used: subscription?.usedTasks },
   ]
 
   return (
     <section className="bg-zinc-900/40 border border-zinc-800 rounded-xl p-5 space-y-4">
       <h2 className="text-sm font-medium text-zinc-200 flex items-center gap-1.5">
         <CreditCard size={14} className="text-indigo-400" />
-        {t('views.settings.billing.title')}
+        {t('views.billing.title')}
       </h2>
 
       {/* 当前订阅 */}
       {subscription && (
         <div className="rounded-lg border border-zinc-800/80 bg-zinc-950/60 p-3 space-y-1.5">
           <div className="text-xs text-zinc-200">
-            {t('views.settings.billing.currentPlan')}
+            {t('views.billing.currentPlan')}
             <span className="ml-2 font-medium text-indigo-300">
-              {t(PLAN_LABEL_KEY[subscription.plan] ?? 'views.settings.billing.planFree')}
+              {t(PLAN_LABEL_KEY[subscription.plan] ?? 'views.billing.planFree')}
             </span>
             {subscription.licenseStatus && (
               <span className="ml-2 text-[10px] text-zinc-400">{subscription.licenseStatus}</span>
@@ -86,7 +93,7 @@ export function SubscriptionPanel() {
           </div>
           {subscription.expiresAt && (
             <div className="text-[10px] text-zinc-400">
-              {t('views.settings.billing.expiresAt')}: {subscription.expiresAt.slice(0, 10)}
+              {t('views.billing.expiresAt')}: {subscription.expiresAt.slice(0, 10)}
             </div>
           )}
           <div className="flex flex-wrap gap-x-4 gap-y-0.5 pt-1">
@@ -132,7 +139,7 @@ export function SubscriptionPanel() {
                       value={months}
                       onChange={(e) => setMonths(Number(e.target.value))}
                       className="bg-zinc-950 border-zinc-800 text-xs h-7 w-16"
-                      aria-label={t('views.settings.billing.months')}
+                      aria-label={t('views.billing.months')}
                     />
                   )}
                   <Button
@@ -141,10 +148,10 @@ export function SubscriptionPanel() {
                     className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-7 px-2"
                   >
                     {isCurrent
-                      ? t('views.settings.billing.currentBadge')
+                      ? t('views.billing.currentBadge')
                       : plan.priceCnyPerMonth === 0
-                        ? t('views.settings.billing.downgrade')
-                        : t('views.settings.billing.upgrade')}
+                        ? t('views.billing.downgrade')
+                        : t('views.billing.upgrade')}
                   </Button>
                 </div>
               )}
@@ -152,7 +159,7 @@ export function SubscriptionPanel() {
           )
         })}
       </div>
-      <p className="text-[10px] text-zinc-400">{t('views.settings.billing.noGatewayNotice')}</p>
+      <p className="text-[10px] text-zinc-400">{t('views.billing.noGatewayNotice')}</p>
     </section>
   )
 }

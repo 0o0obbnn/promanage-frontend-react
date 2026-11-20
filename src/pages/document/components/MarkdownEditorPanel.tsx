@@ -44,8 +44,8 @@ export function MarkdownEditorPanel({ documentId, version, initialContent, onExi
     onSuccess: async () => {
       toast.success(t('views.document.editSession.savedToast'))
       await stop()
-      void qc.invalidateQueries({ queryKey: ['document', documentId] })
-      void qc.invalidateQueries({ queryKey: ['document-versions', documentId] })
+      void qc.invalidateQueries({ queryKey: ['documents'] })
+      void qc.invalidateQueries({ queryKey: ['documents'] })
       onExit()
     },
     onError: (err: unknown) => {

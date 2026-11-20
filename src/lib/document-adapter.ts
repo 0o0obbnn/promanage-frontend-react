@@ -27,7 +27,7 @@ export const STATUS_INT_TO_STRING: Record<number, DocumentStatus> = {
 }
 
 function isFileType(type: string): type is FileType {
-  const validTypes = ['PDF', 'WORD', 'EXCEL', 'PPT', 'IMAGE', 'VIDEO', 'AUDIO', 'ZIP', 'OTHER']
+  const validTypes = ['PDF', 'WORD', 'EXCEL', 'PPT', 'IMAGE', 'VIDEO', 'AUDIO', 'ZIP', 'OTHER', 'MD']
   return validTypes.includes(type)
 }
 
@@ -96,6 +96,8 @@ export function adaptDocument(dto: DocumentDto): Document {
       fileType = 'PDF'
     } else if (contentType.startsWith('image/') || filename.match(/\.(png|jpe?g|gif|webp|bmp|svg)$/)) {
       fileType = 'IMAGE'
+    } else if (filename.endsWith('.md') || contentType === 'markdown' || contentType.startsWith('text/markdown')) {
+      fileType = 'MD'
     }
   }
   const size = dto.size ?? dto.fileSize ?? dto.file_size ?? 0

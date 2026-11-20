@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { getCurrentUserIdFromToken } from '@/utils/auth'
 import {
   useTaskTimeLogs,
   useTaskTotalHours,
@@ -51,7 +52,7 @@ interface TaskTimePanelProps {
 
 export function TaskTimePanel({ taskId }: TaskTimePanelProps) {
   const { t } = useTranslation()
-  const userId = useAuthStore((s) => s.userInfo?.id)
+  const userId = useAuthStore((s) => s.userInfo?.id) ?? getCurrentUserIdFromToken()
   const { data: logs = [], isLoading } = useTaskTimeLogs(taskId)
   const { data: totalHours } = useTaskTotalHours(taskId)
 

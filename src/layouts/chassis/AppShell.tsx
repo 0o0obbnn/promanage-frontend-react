@@ -40,7 +40,7 @@ export const AppShell = ({
   // Determine resolved theme
   const resolvedTheme: 'dark' | 'light' = theme !== 'auto'
     ? theme
-    : (effectiveRole.startsWith('EXTERNAL_') ? 'light' : 'dark')
+    : ((effectiveRole?.startsWith('EXTERNAL_') ?? false) ? 'light' : 'dark')
 
   // Initialize theme on mount
   useEffect(() => {
@@ -50,7 +50,7 @@ export const AppShell = ({
   // Watch and apply themes / roles dataset
   useEffect(() => {
     const el = document.documentElement
-    el.dataset.role = effectiveRole.toLowerCase().replace(/_/g, '-')
+    el.dataset.role = (effectiveRole ?? '').toLowerCase().replace(/_/g, '-')
     
     // Toggle dark class
     el.classList.toggle('dark', resolvedTheme === 'dark')

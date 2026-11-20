@@ -164,3 +164,16 @@ export function hasValidToken(): boolean {
 
   return !isTokenExpired(token, 0)
 }
+
+/**
+ * 从当前 JWT 提取用户 ID（claim: userid）。
+ * SecureStorage 的 userInfo 在部分恢复场景下可能缺失，token 本身始终可用。
+ */
+export function getCurrentUserIdFromToken(): number | null {
+  const token = getToken()
+  if (!token) return null
+  const payload = parseJWT(token)
+  const id = payload?.userid ?? payload?.userId ?? payload?.sub
+  const n = typeof id === 'string' ? Number(id) : id
+  return typeof n === 'number' && Number.isFinite(n) ? n : null
+}

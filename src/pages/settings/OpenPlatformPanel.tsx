@@ -14,8 +14,8 @@ import { openPlatformApi, type ApiToken, type Webhook } from '@/api/modules/open
 import { useAuthStore } from '@/stores/useAuthStore'
 
 const STATUS_LABEL = {
-  webhook: (s: number) => (s === 0 ? 'openPlatform.status.enabled' : 'openPlatform.status.disabled'),
-  token: (s: number) => (s === 0 ? 'openPlatform.token.active' : 'openPlatform.token.revoked'),
+  webhook: (s: number) => (s === 0 ? 'views.openPlatform.status.enabled' : 'views.openPlatform.status.disabled'),
+  token: (s: number) => (s === 0 ? 'views.openPlatform.token.active' : 'views.openPlatform.token.revoked'),
 }
 
 export function OpenPlatformPanel() {
@@ -48,21 +48,21 @@ export function OpenPlatformPanel() {
     onSuccess: (res) => {
       setCreatedToken(res.token)
       setTokenName('')
-      toast.success(t('openPlatform.token.createdToast'))
+      toast.success(t('views.openPlatform.token.createdToast'))
       invalidate('tokens')
     },
   })
   const revokeToken = useMutation({
     mutationFn: (id: number) => openPlatformApi.revokeToken(id),
     onSuccess: () => {
-      toast.success(t('openPlatform.token.revokedToast'))
+      toast.success(t('views.openPlatform.token.revokedToast'))
       invalidate('tokens')
     },
   })
   const deleteToken = useMutation({
     mutationFn: (id: number) => openPlatformApi.deleteToken(id),
     onSuccess: () => {
-      toast.success(t('openPlatform.token.deletedToast'))
+      toast.success(t('views.openPlatform.token.deletedToast'))
       invalidate('tokens')
     },
   })
@@ -71,7 +71,7 @@ export function OpenPlatformPanel() {
     onSuccess: () => {
       setWebhookName('')
       setWebhookUrl('')
-      toast.success(t('openPlatform.webhook.createdToast'))
+      toast.success(t('views.openPlatform.webhook.createdToast'))
       invalidate('webhooks')
     },
   })
@@ -89,17 +89,17 @@ export function OpenPlatformPanel() {
 
   return (
     <section className="bg-zinc-900/40 border border-zinc-800 rounded-xl p-5 space-y-4">
-      <h2 className="text-sm font-medium text-zinc-200">{t('openPlatform.title')}</h2>
-      <p className="text-[10px] text-zinc-400">{t('openPlatform.subtitle')}</p>
+      <h2 className="text-sm font-medium text-zinc-200">{t('views.openPlatform.title')}</h2>
+      <p className="text-[10px] text-zinc-400">{t('views.openPlatform.subtitle')}</p>
 
       {/* API Token */}
       <div className="space-y-3">
-        <h3 className="text-xs font-medium text-zinc-300">{t('openPlatform.token.section')}</h3>
+        <h3 className="text-xs font-medium text-zinc-300">{t('views.openPlatform.token.section')}</h3>
         <div className="flex gap-2">
           <Input
             value={tokenName}
             onChange={(e) => setTokenName(e.target.value)}
-            placeholder={t('openPlatform.token.namePlaceholder')}
+            placeholder={t('views.openPlatform.token.namePlaceholder')}
             className="bg-zinc-950 border-zinc-800 text-xs"
             maxLength={100}
           />
@@ -109,7 +109,7 @@ export function OpenPlatformPanel() {
               disabled={!tokenName.trim() || createToken.isPending}
               className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 shrink-0"
             >
-              {t('openPlatform.token.create')}
+              {t('views.openPlatform.token.create')}
             </Button>
           )}
         </div>
@@ -130,7 +130,7 @@ export function OpenPlatformPanel() {
               </div>
               <div className="text-[10px] text-zinc-400 mt-0.5">
                 {tk.scopes}
-                {tk.lastUsedAt ? ` · ${t('openPlatform.token.lastUsed')}: ${tk.lastUsedAt}` : ''}
+                {tk.lastUsedAt ? ` · ${t('views.openPlatform.token.lastUsed')}: ${tk.lastUsedAt}` : ''}
               </div>
             </div>
             {canManage && (
@@ -141,7 +141,7 @@ export function OpenPlatformPanel() {
                     disabled={revokeToken.isPending}
                     className="bg-amber-600 hover:bg-amber-500 text-white text-xs h-7 px-2"
                   >
-                    {t('openPlatform.token.revoke')}
+                    {t('views.openPlatform.token.revoke')}
                   </Button>
                 )}
                 <Button
@@ -149,26 +149,26 @@ export function OpenPlatformPanel() {
                   disabled={deleteToken.isPending}
                   className="bg-zinc-700 hover:bg-zinc-600 text-white text-xs h-7 px-2"
                 >
-                  {t('openPlatform.token.delete')}
+                  {t('views.openPlatform.token.delete')}
                 </Button>
               </div>
             )}
           </div>
         ))}
         {tokens.length === 0 && (
-          <div className="text-[10px] text-zinc-400 py-2">{t('openPlatform.token.empty')}</div>
+          <div className="text-[10px] text-zinc-400 py-2">{t('views.openPlatform.token.empty')}</div>
         )}
       </div>
 
       {/* Webhook */}
       <div className="space-y-3 pt-2 border-t border-zinc-800/60">
-        <h3 className="text-xs font-medium text-zinc-300">{t('openPlatform.webhook.section')}</h3>
+        <h3 className="text-xs font-medium text-zinc-300">{t('views.openPlatform.webhook.section')}</h3>
         {canManage && (
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr_auto] gap-2">
             <Input
               value={webhookName}
               onChange={(e) => setWebhookName(e.target.value)}
-              placeholder={t('openPlatform.webhook.namePlaceholder')}
+              placeholder={t('views.openPlatform.webhook.namePlaceholder')}
               className="bg-zinc-950 border-zinc-800 text-xs"
               maxLength={100}
             />
@@ -184,7 +184,7 @@ export function OpenPlatformPanel() {
               disabled={!webhookName.trim() || !webhookUrl.trim() || createWebhook.isPending}
               className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 shrink-0"
             >
-              {t('openPlatform.webhook.create')}
+              {t('views.openPlatform.webhook.create')}
             </Button>
           </div>
         )}
@@ -211,21 +211,21 @@ export function OpenPlatformPanel() {
                   disabled={toggleWebhook.isPending}
                   className="bg-zinc-700 hover:bg-zinc-600 text-white text-xs h-7 px-2"
                 >
-                  {w.status === 0 ? t('openPlatform.webhook.disable') : t('openPlatform.webhook.enable')}
+                  {w.status === 0 ? t('views.openPlatform.webhook.disable') : t('views.openPlatform.webhook.enable')}
                 </Button>
                 <Button
                   onClick={() => deleteWebhook.mutate(w.id)}
                   disabled={deleteWebhook.isPending}
                   className="bg-zinc-700 hover:bg-zinc-600 text-white text-xs h-7 px-2"
                 >
-                  {t('openPlatform.webhook.delete')}
+                  {t('views.openPlatform.webhook.delete')}
                 </Button>
               </div>
             )}
           </div>
         ))}
         {webhooks.length === 0 && (
-          <div className="text-[10px] text-zinc-400 py-2">{t('openPlatform.webhook.empty')}</div>
+          <div className="text-[10px] text-zinc-400 py-2">{t('views.openPlatform.webhook.empty')}</div>
         )}
       </div>
 
@@ -233,8 +233,8 @@ export function OpenPlatformPanel() {
       {createdToken && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-4">
           <div className="bg-zinc-900 border border-zinc-700 rounded-xl p-5 max-w-lg w-full space-y-3">
-            <Label className="text-sm text-zinc-200">{t('openPlatform.token.copyTitle')}</Label>
-            <p className="text-xs text-amber-400">{t('openPlatform.token.copyWarning')}</p>
+            <Label className="text-sm text-zinc-200">{t('views.openPlatform.token.copyTitle')}</Label>
+            <p className="text-xs text-amber-400">{t('views.openPlatform.token.copyWarning')}</p>
             <code className="block bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs text-emerald-400 font-mono break-all">
               {createdToken}
             </code>
@@ -242,17 +242,17 @@ export function OpenPlatformPanel() {
               <Button
                 onClick={() => {
                   void navigator.clipboard?.writeText(createdToken)
-                  toast.success(t('openPlatform.token.copiedToast'))
+                  toast.success(t('views.openPlatform.token.copiedToast'))
                 }}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8"
               >
-                {t('openPlatform.token.copy')}
+                {t('views.openPlatform.token.copy')}
               </Button>
               <Button
                 onClick={() => setCreatedToken(null)}
                 className="ml-2 bg-zinc-700 hover:bg-zinc-600 text-white text-xs h-8"
               >
-                {t('openPlatform.close')}
+                {t('views.openPlatform.close')}
               </Button>
             </div>
           </div>
