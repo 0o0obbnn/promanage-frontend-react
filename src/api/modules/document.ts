@@ -13,6 +13,7 @@ import type {
   UpdateDocumentRequest
 } from '@/types/document'
 import type { PageResult } from '@/types/global'
+import { DocumentDtoSchema, adaptDocument } from '@/lib/document-adapter'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -80,30 +81,16 @@ export function createDocument(projectId: number, data: CreateDocumentRequest) {
  * 获取文档详情
  */
 export function getDocumentDetail(id: number) {
-  return get<unknown>(`/api/v1/documents/${id}`).then((raw) => normalizeDocumentDetail(raw))
-}
-
-/**
- * 后端 DocumentDetailResponse 为 snake_case 且字段名与前端 Document 类型错位
- * （title/type/content_type/created_at/content），统一映射为前端消费形态。
- */
-function normalizeDocumentDetail(raw: unknown): Document {
-  const d = (raw ?? {}) as Record<string, unknown>
-  const rawType = (d.type ?? d.file_type) as Document['fileType'] | undefined
-  const name = ((d.name as string) ?? (d.title as string) ?? '')
-  const isMd = rawType === 'MD' || name.toLowerCase().endsWith('.md')
-  const normalized: Document = {
-    ...(d as unknown as Document),
-    name,
-    fileType: rawType ?? (isMd ? 'MD' : undefined),
-    contentType: (d.content_type as Document['contentType']) ?? (isMd ? 'markdown' : undefined),
-    createdAt: (d.created_at ?? d.createdAt) as string,
-  }
-  // markdown 正文在 content 列，前端详情/编辑器读 description
-  if (!normalized.description && typeof d.content === 'string' && d.content) {
-    normalized.description = d.content
-  }
-  return normalized
+  // 后端响应经 DocumentDtoSchema（兼容 snake_case/驼峰双形态）→ adaptDocument 统一映射；
+  // schema 解析失败时原样透传（类型由调用方兜底）
+  return get<unknown>(`/api/v1/documents/${id}`).then((raw) => {
+    const parsed = DocumentDtoSchema.safeParse(raw)
+    if (!parsed.success) {
+      console.error('Document detail schema mismatch, raw passthrough:', parsed.error.issues.slice(0, 3))
+      return raw
+    }
+    return adaptDocument(parsed.data)
+  })
 }
 
 /**
