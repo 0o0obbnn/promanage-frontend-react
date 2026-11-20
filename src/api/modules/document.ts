@@ -13,7 +13,8 @@ import type {
   UpdateDocumentRequest
 } from '@/types/document'
 import type { PageResult } from '@/types/global'
-import { DocumentDtoSchema, adaptDocument } from '@/lib/document-adapter'
+import { adaptDocument } from '@/lib/document-adapter'
+import { DocumentDtoSchema } from '@/schemas/document'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
