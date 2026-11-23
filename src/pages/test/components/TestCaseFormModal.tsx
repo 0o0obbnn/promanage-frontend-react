@@ -121,8 +121,10 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
   const updateStep = (index: number, field: 'description' | 'expectedResult', value: string) => {
     setSteps(prev => {
       const next = [...prev]
+      const current = next[index]
+      if (!current) return prev
       next[index] = {
-        ...next[index],
+        ...current,
         [field]: value
       }
       return next
@@ -148,7 +150,9 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
     setSteps(prev => {
       const next = [...prev]
       const temp = next[index]
-      next[index] = next[targetIndex]
+      const target = next[targetIndex]
+      if (!temp || !target) return prev
+      next[index] = target
       next[targetIndex] = temp
 
       // Re-assign step numbers
@@ -316,7 +320,7 @@ export function TestCaseFormModal({ open, onClose, projectId, testCase }: TestCa
                   <option value="">{t('views.test.testCases.unassigned')}</option>
                   {members.map((member) => (
                     <option key={member.id} value={member.id}>
-                      {member.name}
+                      {member.realName || member.username}
                     </option>
                   ))}
                 </select>

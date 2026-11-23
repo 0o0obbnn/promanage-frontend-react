@@ -37,7 +37,10 @@ describe("useAuthStore", () => {
       username: "testuser",
       email: "test@example.com",
       realName: "Test User",
-      roles: [{ roleCode: "ROLE_DEVELOPER" }],
+      status: "ACTIVE" as const,
+      createTime: "2026-11-23 00:00:00",
+      updateTime: "2026-11-23 00:00:00",
+      roles: [{ id: 1, roleName: "Developer", roleCode: "ROLE_DEVELOPER" }],
     };
     vi.mocked(authApi.login).mockResolvedValueOnce({
       token: "mock-token",
@@ -73,7 +76,10 @@ describe("useAuthStore", () => {
       username: "testuser",
       email: "test@example.com",
       realName: "Test User",
-      roles: [{ roleCode: "ROLE_DEVELOPER" }],
+      status: "ACTIVE" as const,
+      createTime: "2026-11-23 00:00:00",
+      updateTime: "2026-11-23 00:00:00",
+      roles: [{ id: 1, roleName: "Developer", roleCode: "ROLE_DEVELOPER" }],
     };
     vi.mocked(authApi.login).mockResolvedValueOnce({
       token: "persist-token",
@@ -102,7 +108,7 @@ describe("useAuthStore", () => {
       username: "testuser",
       email: "test@example.com",
       realName: "Test User",
-      status: 1,
+      status: "ACTIVE" as const,
       createTime: "2026-10-15 00:00:00",
       updateTime: "2026-10-15 00:00:00",
       roles: [{ id: 1, roleName: "Developer", roleCode: "ROLE_DEVELOPER" }],
@@ -156,7 +162,7 @@ describe("useAuthStore", () => {
   });
 
   it("should handle logout", async () => {
-    vi.mocked(authApi.logout).mockResolvedValueOnce();
+    vi.mocked(authApi.logout).mockResolvedValueOnce(undefined);
 
     await useAuthStore.getState().logout();
 

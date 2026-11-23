@@ -107,14 +107,15 @@ export function TestCenter() {
   // Resolve current active project
   const activeProjectId = useMemo(() => {
     if (selectedProjectId) return selectedProjectId;
-    if (projects.length > 0) return projects[0].id;
+    if (projects.length > 0) return projects[0]?.id ?? "";
     return "";
   }, [selectedProjectId, projects]);
 
   // Update selection on load
   React.useEffect(() => {
-    if (projects.length > 0 && !selectedProjectId) {
-      setSelectedProjectId(projects[0].id);
+    const first = projects[0];
+    if (first && !selectedProjectId) {
+      setSelectedProjectId(first.id);
     }
   }, [projects, selectedProjectId]);
 
@@ -559,12 +560,10 @@ ${schemes
 
       let updatedStats = {
         ...baseStats,
-        testCaseStats: baseStats.testCaseStats
-          ? {
-              ...baseStats.testCaseStats,
-              passRate: calibratedPassRate,
-            }
-          : undefined,
+        testCaseStats: {
+          ...baseStats.testCaseStats,
+          passRate: calibratedPassRate,
+        },
       };
 
       if (updatedStats.bugStats?.total === 0 && bugTotal > 0) {

@@ -191,7 +191,11 @@ export const QAWorkbench = () => {
     const targetIndex = currentIndex + direction
     if (targetIndex < 0 || targetIndex >= cardOrder.length) return
     const nextOrder = [...cardOrder]
-    ;[nextOrder[currentIndex], nextOrder[targetIndex]] = [nextOrder[targetIndex], nextOrder[currentIndex]]
+    const current = nextOrder[currentIndex]
+    const target = nextOrder[targetIndex]
+    if (current === undefined || target === undefined) return
+    nextOrder[currentIndex] = target
+    nextOrder[targetIndex] = current
     setCardOrder(nextOrder)
     await workspaceStore.saveCardOrder(nextOrder)
   }

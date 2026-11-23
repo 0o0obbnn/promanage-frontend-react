@@ -50,7 +50,6 @@ function getLucideIcon(iconName?: string): React.ComponentType<{ size?: number; 
 }
 
 interface RoleSidebarProps {
-  role: string
   state?: SidebarState
   activeKey?: string
   onToggle: (state: SidebarState) => void

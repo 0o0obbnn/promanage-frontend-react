@@ -1,4 +1,3 @@
-import React from 'react'
 import { Activity, KeyRound, ShieldCheck, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import BentoCell from '../components/BentoCell'

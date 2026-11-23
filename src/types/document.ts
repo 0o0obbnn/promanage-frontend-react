@@ -14,6 +14,7 @@ export type FileType =
   | 'VIDEO'
   | 'AUDIO'
   | 'ZIP'
+  | 'MD'
   | 'OTHER'
 
 /**

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useCopilotStore } from "@/stores/useCopilotStore";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
+import type { WorkspaceCard } from "@/types/workspace";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { changeApi } from "@/api/modules/change";
 import { BentoCell } from "../components/BentoCell";
@@ -230,12 +231,19 @@ export const PMWorkbench = () => {
     const targetIndex = currentIndex + direction;
     if (targetIndex < 0 || targetIndex >= cardOrder.length) return;
     const nextOrder = [...cardOrder];
-    [nextOrder[currentIndex], nextOrder[targetIndex]] = [
-      nextOrder[targetIndex],
-      nextOrder[currentIndex],
-    ];
+    const current = nextOrder[currentIndex];
+    const target = nextOrder[targetIndex];
+    if (current === undefined || target === undefined) return;
+    nextOrder[currentIndex] = target;
+    nextOrder[targetIndex] = current;
     setCardOrder(nextOrder);
     await workspaceStore.saveCardOrder(nextOrder);
+  };
+
+  // 卡片配置值归一化：config 来自后端 Record<string, unknown>，MetricValue 只接受 string | number
+  const cardConfigValue = (card: WorkspaceCard): string | number | undefined => {
+    const v = card.config?.value;
+    return typeof v === "string" || typeof v === "number" ? v : undefined;
   };
 
   return (
@@ -417,7 +425,7 @@ export const PMWorkbench = () => {
                   <MetricValue
                     label={t("views.dashboard.pmWorkbench.activeProjects")}
                     value={
-                      card.config?.value ||
+                      cardConfigValue(card) ||
                       t("views.dashboard.pmWorkbench.activeProjectsValue")
                     }
                     trend={{ value: "12% WoW", direction: "up" }}
@@ -428,7 +436,7 @@ export const PMWorkbench = () => {
                 {card.id === "pm-health" && (
                   <MetricValue
                     label={t("views.dashboard.pmWorkbench.projectHealth")}
-                    value={card.config?.value || "94%"}
+                    value={cardConfigValue(card) || "94%"}
                     trend={{ value: "Stable", direction: "neutral" }}
                     icon={<CheckCircle size={14} />}
                   />
@@ -438,7 +446,7 @@ export const PMWorkbench = () => {
                   <MetricValue
                     label={t("views.dashboard.pmWorkbench.pendingChanges")}
                     value={
-                      card.config?.value ||
+                      cardConfigValue(card) ||
                       t("views.dashboard.pmWorkbench.pendingChangesValue")
                     }
                     trend={{ value: "Urgent", direction: "down" }}

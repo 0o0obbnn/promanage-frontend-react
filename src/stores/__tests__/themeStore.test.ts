@@ -46,7 +46,7 @@ describe('useThemeStore', () => {
 
   it('should apply role theme to document element', () => {
     const { applyRoleTheme } = useThemeStore.getState()
-    applyRoleTheme('ROLE_PROJECT_MANAGER')
-    expect(document.documentElement.getAttribute('data-role')).toBe('ROLE_PROJECT_MANAGER')
+    applyRoleTheme('PROJECT_MANAGER')
+    expect(document.documentElement.getAttribute('data-role')).toBe('PROJECT_MANAGER')
   })
 })

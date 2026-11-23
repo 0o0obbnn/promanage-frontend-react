@@ -25,6 +25,7 @@ import {
   useProject,
   useProjectMembers,
   useProjectStatistics,
+  useCreateProject,
   useUpdateProject,
   useDeleteProject,
   useArchiveProject,
@@ -139,6 +140,7 @@ export const ProjectDetail = () => {
   const selectedTask = projectTasks.find((t) => t.id === activeTaskId);
 
   // Mutations
+  const createMutation = useCreateProject();
   const updateMutation = useUpdateProject(projectId);
   const deleteMutation = useDeleteProject();
   const archiveMutation = useArchiveProject();
@@ -214,7 +216,7 @@ export const ProjectDetail = () => {
 
   const statusText = project ? getStatusText(project.status) : "";
 
-  const handleArchive = () => {
+  const handleArchive = async () => {
     setConfirmState({
       open: true,
       message: t("views.project.detail.confirmArchiveProject"),
@@ -246,7 +248,7 @@ export const ProjectDetail = () => {
     }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     setConfirmState({
       open: true,
       message: t("views.project.detail.confirmDeleteProject"),
@@ -630,9 +632,9 @@ export const ProjectDetail = () => {
         project={project}
         onSuccess={handleFormSuccess}
         onCreate={async (data) => {
-          await addMemberMutation.mutateAsync(data);
+          await createMutation.mutateAsync(data);
         }}
-        onUpdate={async (id, data) => {
+        onUpdate={async (_id, data) => {
           await updateMutation.mutateAsync(data);
         }}
       />

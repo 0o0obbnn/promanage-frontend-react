@@ -56,8 +56,8 @@ export const AppShell = ({
     el.classList.toggle('dark', resolvedTheme === 'dark')
     el.classList.toggle('light', resolvedTheme === 'light')
     el.setAttribute('data-theme', resolvedTheme)
-    
-    applyRoleTheme(effectiveRole)
+
+    if (effectiveRole) applyRoleTheme(effectiveRole)
   }, [effectiveRole, resolvedTheme, applyRoleTheme])
 
   // Watch and key listener for collapsing sidebar (Cmd+B / Ctrl+B)
@@ -79,7 +79,6 @@ export const AppShell = ({
   return (
     <div className="flex flex-col min-h-screen bg-zinc-950 text-zinc-100 font-sans">
       <TopBar
-        role={effectiveRole}
         showSearch={true}
         enableCmdk={enableCommandPalette}
         notificationCount={notificationCount}
@@ -91,7 +90,6 @@ export const AppShell = ({
 
       <div className="flex flex-1 overflow-hidden">
         <RoleSidebar
-          role={effectiveRole}
           state={sidebarState}
           onToggle={setSidebarState}
         />

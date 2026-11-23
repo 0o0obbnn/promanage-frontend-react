@@ -333,7 +333,7 @@ export function TestPlanFormModal({
                   </option>
                   {members.map((member) => (
                     <option key={member.id} value={member.id}>
-                      {member.name}
+                      {member.realName || member.username}
                     </option>
                   ))}
                 </select>
@@ -358,7 +358,7 @@ export function TestPlanFormModal({
                           onChange={() => handleToggleMember(member.id)}
                           className="w-4 h-4 accent-indigo-600 rounded bg-zinc-950 border-zinc-800 text-indigo-600 focus:ring-0"
                         />
-                        <span>{member.name}</span>
+                        <span>{member.realName || member.username}</span>
                       </label>
                     );
                   })}

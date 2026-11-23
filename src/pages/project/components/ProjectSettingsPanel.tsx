@@ -66,8 +66,8 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
   const [type, setType] = useState<ProjectType>(project.type || ProjectType.WEB)
   const [priority, setPriority] = useState<ProjectPriority>(project.priority || ProjectPriority.MEDIUM)
   const [color, setColor] = useState(project.color || '#6366f1')
-  const [startDate, setStartDate] = useState(project.startDate ? project.startDate.split('T')[0] : '')
-  const [endDate, setEndDate] = useState(project.endDate ? project.endDate.split('T')[0] : '')
+  const [startDate, setStartDate] = useState(project.startDate ? project.startDate.split('T')[0] ?? '' : '')
+  const [endDate, setEndDate] = useState(project.endDate ? project.endDate.split('T')[0] ?? '' : '')
 
   // UI States
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -84,8 +84,8 @@ export const ProjectSettingsPanel: React.FC<ProjectSettingsPanelProps> = ({
     setType(project.type || ProjectType.WEB)
     setPriority(project.priority || ProjectPriority.MEDIUM)
     setColor(project.color || '#6366f1')
-    setStartDate(project.startDate ? project.startDate.split('T')[0] : '')
-    setEndDate(project.endDate ? project.endDate.split('T')[0] : '')
+    setStartDate(project.startDate ? project.startDate.split('T')[0] ?? '' : '')
+    setEndDate(project.endDate ? project.endDate.split('T')[0] ?? '' : '')
     setErrors({})
   }, [project])
 

@@ -43,6 +43,8 @@ export interface PolicyItem {
   riskLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
   enabled: boolean
   updatedAt: string
+  /** 策略参数配置（PolicyConfigForm 读写）；后端 /api/v1/admin/policies 端点尚未落地，按页面用法先行 */
+  config?: Record<string, string | number | boolean>
 }
 
 export interface PolicyForm {
@@ -51,6 +53,7 @@ export interface PolicyForm {
   riskLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
   approverRoleCodes: string[]
   timeoutMinutes?: number
+  config?: Record<string, string | number | boolean>
 }
 
 export interface AuditLogItem {
@@ -62,6 +65,9 @@ export interface AuditLogItem {
   result: 'SUCCESS' | 'FAILED'
   traceId?: string
   createdAt: string
+  // 后端 toAuditItem 直出实体字段，实体为 null 时 JSON 显式为 null
+  ipAddress?: string | null
+  userAgent?: string | null
 }
 
 export interface AuditLogQueryParams {
@@ -77,9 +83,10 @@ export interface AuditLogQueryParams {
 }
 
 export interface AuditLogDetail extends AuditLogItem {
-  beforeJson?: Record<string, unknown>
-  afterJson?: Record<string, unknown>
-  requestContext?: Record<string, unknown>
+  // parsePayload 对空 payload 返回 null
+  beforeJson?: Record<string, unknown> | null
+  afterJson?: Record<string, unknown> | null
+  requestContext?: Record<string, unknown> | null
 }
 
 export function getOrganizationMembers(orgId: number, params: OrganizationMemberQueryParams) {

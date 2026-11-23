@@ -8,7 +8,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { UserPlus, Trash2, KeyRound, Search, Edit, ShieldCheck } from 'lucide-react'
 import * as userApi from '@/api/modules/user'
 import { systemApi } from '@/api/modules/system'
-import type { User } from '@/api/modules/user'
+import type { User, UserStatusApi } from '@/api/modules/user'
 import { usePagination } from '@/lib/pagination'
 import { Pagination } from '@/components/common/Pagination'
 import { Can } from '@/components/common/Can'
@@ -25,12 +25,18 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 function EditUserDialog({ user, open, onClose }: { user: User | null; open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<{
+    realName: string
+    phone: string
+    department: string
+    position: string
+    status: UserStatusApi
+  }>({
     realName: '',
     phone: '',
     department: '',
     position: '',
-    status: 'NORMAL' as const,
+    status: 'ACTIVE',
   })
   // 当 user 变化时更新表单
   useEffect(() => {
@@ -40,14 +46,14 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
         phone: user.phone ?? '',
         department: user.department ?? '',
         position: user.position ?? '',
-        status: user.status ?? 'NORMAL',
+        status: user.status ?? 'ACTIVE',
       })
     }
   }, [user])
 
   const updateMutation = useMutation({
     mutationFn: (data: Partial<User>) => {
-      if (!user) return Promise.resolve()
+      if (!user) throw new Error('未选择用户')
       return userApi.updateUser(user.id, data)
     },
     onSuccess: () => {
@@ -119,7 +125,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
           <div>
             <Label className="text-xs text-zinc-400">{t('views.admin.users.labelStatus')}</Label>
             <div className="flex gap-2 mt-1">
-              {(['NORMAL', 'DISABLED'] as const).map((status: string) => (
+              {(['ACTIVE', 'DISABLED'] as const).map((status) => (
                 <button
                   key={status}
                   onClick={() => setForm(prev => ({ ...prev, status }))}
@@ -129,7 +135,7 @@ function EditUserDialog({ user, open, onClose }: { user: User | null; open: bool
                       : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
                   }`}
                 >
-                  {status === 'NORMAL' ? t('views.admin.users.statusNormal') : t('views.admin.users.statusDisabled')}
+                  {status === 'DISABLED' ? t('views.admin.users.statusDisabled') : t('views.admin.users.statusNormal')}
                 </button>
               ))}
             </div>
@@ -345,7 +351,7 @@ export function AdminUsers() {
                       {u.status === 'DISABLED' ? t('views.admin.users.statusDisabled') : t('views.admin.users.statusNormal')}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-zinc-400 font-mono">{u.lastLoginAt ?? '-'}</td>
+                  <td className="py-3 px-4 text-zinc-400 font-mono">{u.lastLoginTime ?? '-'}</td>
                   <td className="py-3 px-4 text-right space-x-1">
                     <Can permission="user:update" fallback={null}>
                       <button

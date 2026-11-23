@@ -62,7 +62,7 @@ export const AddMemberModal: React.FC<AddMemberModalProps> = ({
       if (roleRes && roleRes.length > 0) {
         // Find DEVELOPER or first role as default
         const devRole = roleRes.find(r => r.roleCode === 'DEVELOPER' || r.roleCode === 'ROLE_DEVELOPER')
-        setSelectedRoleId(devRole ? devRole.id : roleRes[0].id)
+        setSelectedRoleId(devRole ? devRole.id : roleRes[0]?.id ?? null)
       }
     } catch (err: unknown) {
       toast.error(t('toast.project.initFailed', { detail: err instanceof Error ? err.message : '' }))

@@ -9,6 +9,7 @@ import {
   toDomainProjectMember
 } from '../project-adapter'
 import { ProjectStatus, ProjectPriority, ProjectType } from '@/types/project'
+import type { Project } from '@/types/project'
 import type { ProjectDto, ProjectMemberDto } from '@/schemas/project'
 
 describe('project-adapter mappings', () => {

@@ -12,7 +12,9 @@ import {
   BugComment,
   TestStatistics,
   TestCaseFormData,
-  BugFormData
+  BugFormData,
+  TestCaseWirePayload,
+  BugWirePayload
 } from '@/types/test'
 import {
   TestCaseDto,
@@ -20,7 +22,8 @@ import {
   TestPlanDto,
   BugDto,
   BugCommentDto,
-  TestStatisticsDto
+  TestStatisticsDto,
+  TestStepDto
 } from '@/schemas/test'
 
 interface AttachmentLike {
@@ -42,6 +45,30 @@ function toAttachmentObject(item: unknown): AttachmentLike {
     url: typeof rec.url === 'string' ? rec.url : undefined,
     size: typeof rec.size === 'number' ? rec.size : undefined
   }
+}
+
+interface PersonLike {
+  id: number
+  name?: string | null
+  avatar?: string | null
+}
+
+/** DTO 人员对象归一化为域模型:DTO 允许 name/avatar 为 null,域模型要求 name 必填。 */
+function toPerson(p: PersonLike | null | undefined): { id: number; name: string; avatar?: string } | undefined {
+  if (!p) return undefined
+  return {
+    id: p.id,
+    name: p.name ?? 'Unknown',
+    avatar: p.avatar ?? undefined
+  }
+}
+
+function toPersonList(list: PersonLike[] | null | undefined): Array<{ id: number; name: string; avatar?: string }> {
+  return (list ?? []).map(p => ({
+    id: p.id,
+    name: p.name ?? 'Unknown',
+    avatar: p.avatar ?? undefined
+  }))
 }
 
 // Status mapping helpers
@@ -128,7 +155,7 @@ const PRIORITY_DOMAIN_TO_DTO: Record<TestCasePriority, number> = {
  * The steps field can be a JSON string or an array of TestStep.
  * If parsing fails, falls back to splitting plain text by newlines.
  */
-export function parseSteps(stepsRaw: string | unknown[] | null | undefined): TestStep[] {
+export function parseSteps(stepsRaw: string | TestStepDto[] | null | undefined): TestStep[] {
   if (!stepsRaw) return []
 
   if (Array.isArray(stepsRaw)) {
@@ -139,7 +166,19 @@ export function parseSteps(stepsRaw: string | unknown[] | null | undefined): Tes
       expectedResult: s.expectedResult ?? s.expected_result ?? s.expected ?? '',
       actualResult: s.actualResult ?? s.actual_result ?? s.actual ?? undefined,
       status: s.status ?? undefined,
-      screenshots: s.screenshots ?? []
+      screenshots: (s.screenshots ?? []).map(sc => ({
+        id: sc.id,
+        stepId: sc.stepId ?? sc.step_id ?? 0,
+        url: sc.url,
+        thumbnailUrl: sc.thumbnailUrl ?? sc.thumbnail_url ?? undefined,
+        fileName: sc.fileName ?? sc.file_name ?? '',
+        fileSize: sc.fileSize ?? sc.file_size ?? 0,
+        mimeType: sc.mimeType ?? sc.mime_type ?? '',
+        width: sc.width ?? undefined,
+        height: sc.height ?? undefined,
+        capturedAt: sc.capturedAt ?? sc.captured_at ?? '',
+        capturedBy: sc.capturedBy ?? sc.captured_by ?? undefined
+      }))
     }))
   }
 
@@ -204,13 +243,13 @@ export function adaptTestCase(dto: TestCaseDto): TestCase {
     tags = dto.tags.split(',').map(t => t.trim()).filter(Boolean)
   }
 
-  const author = dto.author ?? {
+  const author = toPerson(dto.author) ?? {
     id: dto.creatorId ?? dto.creator_id ?? 0,
     name: dto.creatorName ?? dto.creator_name ?? 'Unknown',
     avatar: dto.creatorAvatar ?? dto.creator_avatar ?? undefined
   }
 
-  const assignee = dto.assignee ?? (dto.assigneeId || dto.assignee_id ? {
+  const assignee = toPerson(dto.assignee) ?? (dto.assigneeId || dto.assignee_id ? {
     id: dto.assigneeId ?? dto.assignee_id ?? 0,
     name: dto.assigneeName ?? dto.assignee_name ?? 'Unknown',
     avatar: dto.assigneeAvatar ?? dto.assignee_avatar ?? undefined
@@ -228,6 +267,7 @@ export function adaptTestCase(dto: TestCaseDto): TestCase {
     moduleId: dto.moduleId ?? dto.module_id ?? undefined,
     moduleName: dto.moduleName ?? dto.module_name ?? dto.module ?? undefined,
     preconditions: dto.preconditions ?? undefined,
+    expectedResult: dto.expectedResult ?? dto.expected_result ?? undefined,
     steps,
     testData: dto.testData ?? dto.test_data ?? undefined,
     assignee,
@@ -254,7 +294,7 @@ export function adaptTestExecution(dto: TestExecutionDto): TestExecution {
     screenshot: s.screenshot ?? undefined
   }))
 
-  const executor = dto.executor ?? {
+  const executor = toPerson(dto.executor) ?? {
     id: dto.executorId ?? dto.executor_id ?? 0,
     name: dto.executorName ?? dto.executor_name ?? 'Unknown',
     avatar: dto.executorAvatar ?? dto.executor_avatar ?? undefined
@@ -318,7 +358,7 @@ export function adaptTestExecution(dto: TestExecutionDto): TestExecution {
  * Adapt TestPlanDto to TestPlan Domain model
  */
 export function adaptTestPlan(dto: TestPlanDto): TestPlan {
-  const owner = dto.owner ?? {
+  const owner = toPerson(dto.owner) ?? {
     id: dto.ownerId ?? dto.owner_id ?? 0,
     name: 'Unknown',
     avatar: undefined
@@ -341,7 +381,7 @@ export function adaptTestPlan(dto: TestPlanDto): TestPlan {
     skippedCount: dto.skippedCount ?? dto.skipped_count ?? 0,
     progress: dto.progress ?? 0,
     owner,
-    members: dto.members ?? [],
+    members: toPersonList(dto.members),
     createdAt: dto.createdAt ?? dto.created_at ?? '',
     updatedAt: dto.updatedAt ?? dto.updated_at ?? ''
   }
@@ -351,7 +391,7 @@ export function adaptTestPlan(dto: TestPlanDto): TestPlan {
  * Adapt BugCommentDto to BugComment Domain model
  */
 export function adaptBugComment(dto: BugCommentDto): BugComment {
-  const author = dto.author ?? {
+  const author = toPerson(dto.author) ?? {
     id: dto.commenterId ?? dto.commenter_id ?? 0,
     name: dto.commenterName ?? dto.commenter_name ?? 'Unknown',
     avatar: dto.commenterAvatar ?? dto.commenter_avatar ?? undefined
@@ -378,13 +418,13 @@ export function adaptBug(dto: BugDto): Bug {
 
   const stepsToReproduce = dto.stepsToReproduce ?? dto.steps_to_reproduce ?? []
 
-  const assignee = dto.assignee ?? (dto.assigneeId ?? dto.assignee_id ? {
+  const assignee = toPerson(dto.assignee) ?? (dto.assigneeId ?? dto.assignee_id ? {
     id: dto.assigneeId ?? dto.assignee_id ?? 0,
     name: 'Unknown',
     avatar: undefined
   } : undefined)
 
-  const reporter = dto.reporter ?? {
+  const reporter = toPerson(dto.reporter) ?? {
     id: dto.reporterId ?? dto.reporter_id ?? 0,
     name: 'Unknown',
     avatar: undefined
@@ -414,7 +454,12 @@ export function adaptBug(dto: BugDto): Bug {
     stepsToReproduce,
     expectedBehavior: dto.expectedBehavior ?? dto.expected_behavior ?? undefined,
     actualBehavior: dto.actualBehavior ?? dto.actual_behavior ?? undefined,
-    attachments: dto.attachments ?? undefined,
+    attachments: dto.attachments?.map(a => ({
+      id: a.id,
+      name: a.name,
+      url: a.url,
+      size: a.size ?? 0
+    })),
     assignee,
     reporter,
     linkedTestCases: dto.linkedTestCases ?? dto.linked_test_cases ?? undefined,
@@ -491,7 +536,7 @@ export function adaptTestStatistics(dto: TestStatisticsDto): TestStatistics {
 /**
  * Map TestCaseFormData to Backend Wire DTO
  */
-export function mapTestCaseFormDataToWire(data: TestCaseFormData): Record<string, unknown> {
+export function mapTestCaseFormDataToWire(data: TestCaseFormData): TestCaseWirePayload {
   // Convert steps to JSON string
   const stepsString = JSON.stringify(data.steps.map((s, idx) => ({
     stepNumber: idx + 1,
@@ -523,7 +568,7 @@ export function mapTestCaseFormDataToWire(data: TestCaseFormData): Record<string
 /**
  * Map BugFormData to Backend Wire DTO
  */
-export function mapBugFormDataToWire(data: BugFormData): Record<string, unknown> {
+export function mapBugFormDataToWire(data: BugFormData): BugWirePayload {
   return {
     projectId: data.projectId,
     moduleId: data.moduleId ?? null,

@@ -37,7 +37,20 @@ const ACTION_KEYS: Record<string, string> = {
 // 审计详情抽屉
 function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose: () => void }) {
   const { t } = useTranslation()
+  const logId = log?.id
+  // 列表接口不返回 beforeJson/afterJson，差异对比需按详情接口取
+  const { data: detail } = useQuery({
+    queryKey: ['admin-audit-log-detail', logId],
+    queryFn: async () => {
+      if (logId == null) throw new Error('audit log not selected')
+      return systemApi.getAuditLogDetail(logId)
+    },
+    enabled: logId != null,
+  })
   if (!log) return null
+
+  const beforeJson = detail?.beforeJson ?? null
+  const afterJson = detail?.afterJson ?? null
 
   const actionLabel = (action?: string) => {
     if (!action) return '-'
@@ -89,7 +102,7 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
           </div>
 
           {/* 变更对比 */}
-          {log.beforeJson && log.afterJson && (
+          {beforeJson && afterJson && (
             <div className="space-y-2">
               <h4 className="text-xs font-medium text-zinc-400 flex items-center gap-2">
                 <Database size={12} />
@@ -105,11 +118,11 @@ function AuditDetailDrawer({ log, onClose }: { log: AuditLogItem | null; onClose
                     </tr>
                   </thead>
                   <tbody>
-                    {Object.keys(log.beforeJson).map(key => (
+                    {Object.keys(beforeJson).map(key => (
                       <tr key={key} className="border-t border-zinc-800/60">
                         <td className="py-2 px-3 text-zinc-400 font-mono">{key}</td>
-                        <td className="py-2 px-3 text-zinc-400">{JSON.stringify(log.beforeJson[key])}</td>
-                        <td className="py-2 px-3 text-zinc-200">{JSON.stringify(log.afterJson[key])}</td>
+                        <td className="py-2 px-3 text-zinc-400">{JSON.stringify(beforeJson[key])}</td>
+                        <td className="py-2 px-3 text-zinc-200">{JSON.stringify(afterJson[key])}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -95,7 +95,9 @@ export const ProjectList = () => {
       (p) => p.status === ProjectStatus.ACTIVE && (p.progress || 0) > 80
     )
     if (active.length === 0) return null
-    return active.reduce((max, p) => ((p.progress || 0) > (max.progress || 0) ? p : max), active[0])
+    const first = active[0]
+    if (!first) return null
+    return active.reduce((max, p) => ((p.progress || 0) > (max.progress || 0) ? p : max), first)
   }, [allProjects])
 
   const handleCreateProject = () => {
@@ -117,8 +119,9 @@ export const ProjectList = () => {
   }
 
   const handleInsightAction = (insight: AIInsight) => {
-    if (insight.projectName) {
-      const project = allProjects.find((p) => p.name.includes(insight.projectName))
+    const insightName = insight.projectName
+    if (insightName) {
+      const project = allProjects.find((p) => p.name.includes(insightName))
       if (project) {
         handleProjectClick(project)
       }
@@ -284,7 +287,7 @@ export const ProjectList = () => {
         onCreate={async (data) => {
           await createMutation.mutateAsync(data)
         }}
-        onUpdate={async (id, data) => {
+        onUpdate={async (_id, data) => {
           await updateMutation.mutateAsync(data)
         }}
       />

@@ -67,17 +67,14 @@ const PERMISSION_KEYS: Record<string, string> = {
   'notification:delete': 'permNotificationDelete',
 }
 
-function toggleNode(node: RolePermissionNode, checkedSet: Set<string>): RolePermissionNode[] {
+function toggleNode(node: RolePermissionNode, checkedSet: Set<string>): RolePermissionNode {
   const next = { ...node, checked: !node.checked }
   if (!node.checked) checkedSet.add(node.code)
   else checkedSet.delete(node.code)
   if (node.children) {
-    next.children = node.children.map((c) => {
-      const child = toggleNode(c, checkedSet)
-      return Array.isArray(child) ? child[0] : child
-    })
+    next.children = node.children.map((c) => toggleNode(c, checkedSet))
   }
-  return [next]
+  return next
 }
 
 function collectChecked(nodes: RolePermissionNode[], acc: string[] = []): string[] {
@@ -188,9 +185,9 @@ export function AdminRoles() {
   const handleToggle = (targetCode: string) => {
     const checkedSet = new Set(collectChecked(effectiveTree))
     const next = effectiveTree.map((node) => {
-      if (node.code === targetCode) return toggleNode(node, checkedSet)[0]
+      if (node.code === targetCode) return toggleNode(node, checkedSet)
       if (node.children) {
-        return { ...node, children: node.children.map((c) => c.code === targetCode ? toggleNode(c, checkedSet)[0] : c) }
+        return { ...node, children: node.children.map((c) => c.code === targetCode ? toggleNode(c, checkedSet) : c) }
       }
       return node
     })
@@ -257,8 +254,8 @@ export function AdminRoles() {
                   </div>
                   <div className="flex items-center gap-3 mt-1">
                     <span className="text-zinc-400 font-mono">{r.roleCode}</span>
-                    <span className="text-zinc-400">{t('views.admin.roles.permissionsUnit', { count: r.permissionCount ?? '-' })}</span>
-                    <span className="text-zinc-400">{t('views.admin.roles.usersUnit', { count: r.userCount ?? '-' })}</span>
+                    <span className="text-zinc-400">{t('views.admin.roles.permissionsUnit', { value: r.permissionCount ?? '-' })}</span>
+                    <span className="text-zinc-400">{t('views.admin.roles.usersUnit', { value: r.userCount ?? '-' })}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">

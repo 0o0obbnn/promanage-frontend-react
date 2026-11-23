@@ -82,6 +82,19 @@ export function mapStatusToWire(status: DocumentStatus): number {
 /**
  * Maps raw backend document DTO to domain Document
  */
+/** 后端 Priority 枚举 apiValue（LOW/MEDIUM/HIGH/URGENT）归一化为域模型数字 1-4；数字直通。 */
+function normalizeDocumentPriority(raw: string | number | null | undefined): number | undefined {
+  if (raw === null || raw === undefined) return undefined
+  if (typeof raw === 'number') return raw
+  switch (raw.toUpperCase()) {
+    case 'LOW': return 1
+    case 'MEDIUM': return 2
+    case 'HIGH': return 3
+    case 'URGENT': return 4
+    default: return undefined
+  }
+}
+
 export function adaptDocument(dto: DocumentDto): Document {
   const status = mapStatusToDomain(dto.status)
   let fileType = mapFileTypeToDomain(dto.fileType ?? dto.file_type)
@@ -164,7 +177,7 @@ export function adaptDocument(dto: DocumentDto): Document {
     folderPath: dto.folderPath ?? dto.folder_path ?? undefined,
     downloadCount: dto.downloadCount ?? dto.download_count ?? 0,
     viewCount: dto.viewCount ?? dto.view_count ?? 0,
-    priority: dto.priority ?? undefined,
+    priority: normalizeDocumentPriority(dto.priority),
     categoryId: dto.categoryId ?? dto.category_id ?? undefined,
     contentType: dto.contentType ?? dto.content_type ?? undefined,
     reviewer,

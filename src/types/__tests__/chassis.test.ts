@@ -36,9 +36,9 @@ describe('chassis 类型', () => {
       expect(state).toBe('expanded')
     })
 
-    it('接受 collapsed', () => {
-      const state: SidebarState = 'collapsed'
-      expect(state).toBe('collapsed')
+    it('接受 overlay', () => {
+      const state: SidebarState = 'overlay'
+      expect(state).toBe('overlay')
     })
   })
 

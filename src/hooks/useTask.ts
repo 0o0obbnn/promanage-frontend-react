@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { taskApi } from '@/api/modules/task';
-import { adaptBackendTask } from '@/lib/task-adapter';
+import { adaptBackendTask, adaptSubTask, adaptTaskComment } from '@/lib/task-adapter';
 import { taskDtoSchema, subTaskDtoSchema, taskCommentDtoSchema } from '@/schemas/task';
 import { PageResultSchema } from '@/lib/pagination';
 import type { TaskQueryParams, TaskFormData, TaskStatus, Task, TaskComment, SubTask } from '@/types/task';
@@ -99,6 +99,21 @@ export function useUpdateTaskStatusMutationGeneral() {
   });
 }
 
+export function useUpdateTaskProgressMutation(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (progress: number) => {
+      // 专用进度端点: PUT /api/v1/tasks/{id}/progress?progress=N (TaskActionController)
+      await taskApi.updateTaskProgress(id, progress);
+      return true;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['task', id] });
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    }
+  });
+}
+
 
 export function useDeleteTaskMutation() {
   const queryClient = useQueryClient();
@@ -115,7 +130,7 @@ export function useTaskComments(taskId: number) {
     queryKey: ['task', taskId, 'comments'],
     queryFn: async (): Promise<TaskComment[]> => {
       const raw = await taskApi.getTaskComments(taskId);
-      return z.array(taskCommentDtoSchema).parse(raw);
+      return z.array(taskCommentDtoSchema).parse(raw).map(adaptTaskComment);
     },
     enabled: !!taskId
   });
@@ -136,7 +151,7 @@ export function useSubTasks(taskId: number) {
     queryKey: ['task', taskId, 'subtasks'],
     queryFn: async (): Promise<SubTask[]> => {
       const raw = await taskApi.getSubTasks(taskId);
-      return z.array(subTaskDtoSchema).parse(raw);
+      return z.array(subTaskDtoSchema).parse(raw).map(adaptSubTask);
     },
     enabled: !!taskId
   });

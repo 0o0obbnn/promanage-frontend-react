@@ -76,6 +76,7 @@ function parseMarkdownDescription(
       if (match) {
         const alt = match[1];
         const url = match[2];
+        if (!url) return null;
         return (
           <div key={index} className="my-2 select-none">
             <AuthImage
@@ -93,6 +94,7 @@ function parseMarkdownDescription(
       if (match) {
         const linkText = match[1];
         const url = match[2];
+        if (!url) return null;
 
         if (
           linkText === "步骤截图" ||
@@ -241,8 +243,10 @@ export function BugDetail() {
     const items = e.clipboardData?.items;
     if (!items) return;
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf("image") !== -1) {
-        const file = items[i].getAsFile();
+      const item = items[i];
+      if (!item) continue;
+      if (item.type.indexOf("image") !== -1) {
+        const file = item.getAsFile();
         if (file) {
           e.preventDefault();
           const toastId = toast.loading(t("toast.project.uploadingScreenshot"));
@@ -264,8 +268,10 @@ export function BugDetail() {
     const items = e.clipboardData?.items;
     if (!items) return;
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf("image") !== -1) {
-        const file = items[i].getAsFile();
+      const item = items[i];
+      if (!item) continue;
+      if (item.type.indexOf("image") !== -1) {
+        const file = item.getAsFile();
         if (file) {
           e.preventDefault();
           const toastId = toast.loading(t("toast.project.uploadingScreenshot"));
@@ -289,8 +295,10 @@ export function BugDetail() {
     const items = e.clipboardData?.items;
     if (!items) return;
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf("image") !== -1) {
-        const file = items[i].getAsFile();
+      const item = items[i];
+      if (!item) continue;
+      if (item.type.indexOf("image") !== -1) {
+        const file = item.getAsFile();
         if (file) {
           e.preventDefault();
           const toastId = toast.loading(t("toast.project.uploadingScreenshot"));
@@ -1277,7 +1285,7 @@ export function BugDetail() {
                     </option>
                     {members.map((member) => (
                       <option key={member.id} value={member.id}>
-                        {member.name}
+                        {member.realName || member.username}
                       </option>
                     ))}
                   </select>

@@ -1,8 +1,6 @@
 import React, { useEffect } from 'react'
-import type { UserRole } from '@/types/global'
 
 interface TopBarProps {
-  role: UserRole
   showSearch?: boolean
   enableCmdk?: boolean
   notificationCount?: number

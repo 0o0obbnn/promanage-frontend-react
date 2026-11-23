@@ -25,22 +25,22 @@ describe('computeLineDiff', () => {
     expect(results).toHaveLength(3)
     
     // Row 0: unchanged
-    expect(results[0].left.type).toBe('unchanged')
-    expect(results[0].right.type).toBe('unchanged')
-    expect(results[0].left.content).toBe('line 1')
-    expect(results[0].right.content).toBe('line 1')
+    expect(results[0]?.left.type).toBe('unchanged')
+    expect(results[0]?.right.type).toBe('unchanged')
+    expect(results[0]?.left.content).toBe('line 1')
+    expect(results[0]?.right.content).toBe('line 1')
 
     // Row 1: empty on left, added on right
-    expect(results[1].left.type).toBe('empty')
-    expect(results[1].right.type).toBe('added')
-    expect(results[1].right.content).toBe('line 2')
-    expect(results[1].right.lineNum).toBe(2)
+    expect(results[1]?.left.type).toBe('empty')
+    expect(results[1]?.right.type).toBe('added')
+    expect(results[1]?.right.content).toBe('line 2')
+    expect(results[1]?.right.lineNum).toBe(2)
 
     // Row 2: unchanged
-    expect(results[2].left.type).toBe('unchanged')
-    expect(results[2].right.type).toBe('unchanged')
-    expect(results[2].left.content).toBe('line 3')
-    expect(results[2].right.content).toBe('line 3')
+    expect(results[2]?.left.type).toBe('unchanged')
+    expect(results[2]?.right.type).toBe('unchanged')
+    expect(results[2]?.left.content).toBe('line 3')
+    expect(results[2]?.right.content).toBe('line 3')
   })
 
   it('should handle deletions correctly', () => {
@@ -51,18 +51,18 @@ describe('computeLineDiff', () => {
     expect(results).toHaveLength(3)
 
     // Row 0: unchanged
-    expect(results[0].left.type).toBe('unchanged')
-    expect(results[0].right.type).toBe('unchanged')
+    expect(results[0]?.left.type).toBe('unchanged')
+    expect(results[0]?.right.type).toBe('unchanged')
 
     // Row 1: removed on left, empty on right
-    expect(results[1].left.type).toBe('removed')
-    expect(results[1].left.content).toBe('line 2')
-    expect(results[1].left.lineNum).toBe(2)
-    expect(results[1].right.type).toBe('empty')
+    expect(results[1]?.left.type).toBe('removed')
+    expect(results[1]?.left.content).toBe('line 2')
+    expect(results[1]?.left.lineNum).toBe(2)
+    expect(results[1]?.right.type).toBe('empty')
 
     // Row 2: unchanged
-    expect(results[2].left.type).toBe('unchanged')
-    expect(results[2].right.type).toBe('unchanged')
+    expect(results[2]?.left.type).toBe('unchanged')
+    expect(results[2]?.right.type).toBe('unchanged')
   })
 
   it('should handle completely different texts', () => {
@@ -73,21 +73,21 @@ describe('computeLineDiff', () => {
     // Since they don't match, it should delete 'hello' and add 'world'
     expect(results).toHaveLength(2)
 
-    expect(results[0].left.type).toBe('removed')
-    expect(results[0].left.content).toBe('hello')
-    expect(results[0].right.type).toBe('empty')
+    expect(results[0]?.left.type).toBe('removed')
+    expect(results[0]?.left.content).toBe('hello')
+    expect(results[0]?.right.type).toBe('empty')
 
-    expect(results[1].left.type).toBe('empty')
-    expect(results[1].right.type).toBe('added')
-    expect(results[1].right.content).toBe('world')
+    expect(results[1]?.left.type).toBe('empty')
+    expect(results[1]?.right.type).toBe('added')
+    expect(results[1]?.right.content).toBe('world')
   })
 
   it('should handle empty inputs gracefully', () => {
     const results = computeLineDiff('', '')
     expect(results).toHaveLength(1)
-    expect(results[0].left.type).toBe('unchanged')
-    expect(results[0].right.type).toBe('unchanged')
-    expect(results[0].left.content).toBe('')
-    expect(results[0].right.content).toBe('')
+    expect(results[0]?.left.type).toBe('unchanged')
+    expect(results[0]?.right.type).toBe('unchanged')
+    expect(results[0]?.left.content).toBe('')
+    expect(results[0]?.right.content).toBe('')
   })
 })

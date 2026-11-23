@@ -21,30 +21,30 @@ describe('test-adapter', () => {
       ]
       const result = parseSteps(input)
       expect(result).toHaveLength(2)
-      expect(result[0].description).toBe('Step 1')
-      expect(result[0].expectedResult).toBe('Pass 1')
-      expect(result[1].description).toBe('Step 2')
-      expect(result[1].expectedResult).toBe('Pass 2')
+      expect(result[0]?.description).toBe('Step 1')
+      expect(result[0]?.expectedResult).toBe('Pass 1')
+      expect(result[1]?.description).toBe('Step 2')
+      expect(result[1]?.expectedResult).toBe('Pass 2')
     })
 
     it('should parse steps from JSON string', () => {
       const input = '[{"stepNumber":1,"description":"Step A","expectedResult":"Expected A"}]'
       const result = parseSteps(input)
       expect(result).toHaveLength(1)
-      expect(result[0].description).toBe('Step A')
-      expect(result[0].expectedResult).toBe('Expected A')
+      expect(result[0]?.description).toBe('Step A')
+      expect(result[0]?.expectedResult).toBe('Expected A')
     })
 
     it('should fallback to plain text parsing if not valid JSON string', () => {
       const input = '1. Open homepage\n2. Click login -> Show form\n3. Enter credentials 预期：Success'
       const result = parseSteps(input)
       expect(result).toHaveLength(3)
-      expect(result[0].description).toBe('Open homepage')
-      expect(result[0].expectedResult).toBe('执行成功')
-      expect(result[1].description).toBe('Click login')
-      expect(result[1].expectedResult).toBe('Show form')
-      expect(result[2].description).toBe('Enter credentials')
-      expect(result[2].expectedResult).toBe('Success')
+      expect(result[0]?.description).toBe('Open homepage')
+      expect(result[0]?.expectedResult).toBe('执行成功')
+      expect(result[1]?.description).toBe('Click login')
+      expect(result[1]?.expectedResult).toBe('Show form')
+      expect(result[2]?.description).toBe('Enter credentials')
+      expect(result[2]?.expectedResult).toBe('Success')
     })
 
     it('should return empty array for null or undefined', () => {
@@ -89,8 +89,8 @@ describe('test-adapter', () => {
       expect(caseObj.author.name).toBe('Bob')
       expect(caseObj.author.avatar).toBe('bob-avatar')
       expect(caseObj.steps).toHaveLength(1)
-      expect(caseObj.steps[0].description).toBe('Open')
-      expect(caseObj.steps[0].expectedResult).toBe('Opened')
+      expect(caseObj.steps[0]?.description).toBe('Open')
+      expect(caseObj.steps[0]?.expectedResult).toBe('Opened')
       expect(caseObj.executionCount).toBe(5)
       expect(caseObj.passedCount).toBe(4)
       expect(caseObj.failedCount).toBe(1)
@@ -130,9 +130,9 @@ describe('test-adapter', () => {
       expect(exec.executor.name).toBe('Alice')
       expect(exec.environment).toBe('Chrome 120')
       expect(exec.steps).toHaveLength(1)
-      expect(exec.steps[0].stepId).toBe(1)
-      expect(exec.steps[0].status).toBe('FAILED')
-      expect(exec.steps[0].actualResult).toBe('Not working')
+      expect(exec.steps[0]?.stepId).toBe(1)
+      expect(exec.steps[0]?.status).toBe('FAILED')
+      expect(exec.steps[0]?.actualResult).toBe('Not working')
     })
 
     it('should adapt TestExecution attachments from array of strings', () => {
@@ -143,10 +143,10 @@ describe('test-adapter', () => {
       }
       const exec = adaptTestExecution(dto)
       expect(exec.attachments).toHaveLength(2)
-      expect(exec.attachments?.[0].url).toBe('http://foo/bar.png')
-      expect(exec.attachments?.[0].name).toBe('bar.png')
-      expect(exec.attachments?.[1].url).toBe('http://foo/baz.png')
-      expect(exec.attachments?.[1].name).toBe('baz.png')
+      expect(exec.attachments?.[0]?.url).toBe('http://foo/bar.png')
+      expect(exec.attachments?.[0]?.name).toBe('bar.png')
+      expect(exec.attachments?.[1]?.url).toBe('http://foo/baz.png')
+      expect(exec.attachments?.[1]?.name).toBe('baz.png')
     })
 
     it('should adapt TestExecution attachments from JSON string', () => {
@@ -157,8 +157,8 @@ describe('test-adapter', () => {
       }
       const exec = adaptTestExecution(dto)
       expect(exec.attachments).toHaveLength(2)
-      expect(exec.attachments?.[0].url).toBe('http://foo/bar.png')
-      expect(exec.attachments?.[0].name).toBe('bar.png')
+      expect(exec.attachments?.[0]?.url).toBe('http://foo/bar.png')
+      expect(exec.attachments?.[0]?.name).toBe('bar.png')
     })
 
     it('should handle invalid JSON string attachments gracefully', () => {
@@ -236,8 +236,8 @@ describe('test-adapter', () => {
       expect(bug.stepsToReproduce).toEqual(['1. Go to page', '2. Click login'])
       expect(bug.expectedBehavior).toBe('Login succeeds')
       expect(bug.comments).toHaveLength(1)
-      expect(bug.comments?.[0].content).toBe('I will take a look')
-      expect(bug.comments?.[0].author.name).toBe('Dev Bob')
+      expect(bug.comments?.[0]?.content).toBe('I will take a look')
+      expect(bug.comments?.[0]?.author.name).toBe('Dev Bob')
     })
   })
 
@@ -321,10 +321,13 @@ describe('test-adapter', () => {
       expect(wire.priority).toBe(4) // URGENT = 4
       expect(wire.tags).toBe('auth,security')
       expect(wire.expectedResult).toBe('Expected 2') // should be last step expected result
-      
-      const parsedSteps = JSON.parse(wire.steps)
+
+      expect(typeof wire.steps).toBe('string')
+      const steps = wire.steps
+      if (typeof steps !== 'string') throw new Error('steps 应为 JSON 字符串')
+      const parsedSteps = JSON.parse(steps)
       expect(parsedSteps).toHaveLength(2)
-      expect(parsedSteps[0].description).toBe('Step 1')
+      expect(parsedSteps[0]?.description).toBe('Step 1')
     })
   })
 

@@ -63,7 +63,7 @@ export const ProjectMemberDtoSchema = z.object({
   roleCode: z.string().nullable().optional(),
   joinedAt: z.string().optional(),
   joinTime: z.string().optional(), // backend field
-  status: z.number().nullable().optional()
+  status: z.union([z.enum(['DISABLED', 'ACTIVE', 'LOCKED']), z.number()]).nullable().optional() // UserStatus @JsonValue 字符串，保留 number 兼容旧数据
 })
 
 export type ProjectMemberDto = z.infer<typeof ProjectMemberDtoSchema>

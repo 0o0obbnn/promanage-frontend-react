@@ -109,6 +109,8 @@ export interface TestCase {
   moduleId?: number
   moduleName?: string
   preconditions?: string
+  /** 用例级预期结果（后端 TestCaseResponse.expectedResult） */
+  expectedResult?: string
   steps: TestStep[]
   testData?: string
   attachments?: {
@@ -399,6 +401,43 @@ export interface BugFormData {
   assigneeId?: number
   tags?: string[]
   linkedTestCases?: number[]
+}
+
+/**
+ * 测试用例创建/更新的后端载荷（由 mapTestCaseFormDataToWire 产出：步骤为 JSON 串、优先级为数字、标签为逗号串）
+ */
+export interface TestCaseWirePayload {
+  projectId: number
+  moduleId: number | null
+  title: string
+  description: string
+  preconditions: string
+  steps: string
+  expectedResult: string
+  type: TestCaseType
+  priority: number
+  testData: string
+  tags: string
+  assigneeId: number | null
+}
+
+/**
+ * 缺陷创建/更新的后端载荷（由 mapBugFormDataToWire 产出）
+ */
+export interface BugWirePayload {
+  projectId: number
+  moduleId: number | null
+  title: string
+  description: string
+  severity: BugSeverity
+  priority: TestCasePriority
+  environment: string
+  stepsToReproduce: string[]
+  expectedBehavior: string
+  actualBehavior: string
+  assigneeId: number | null
+  tags: string[]
+  linkedTestCases: number[]
 }
 
 /**

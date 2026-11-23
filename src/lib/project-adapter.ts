@@ -170,10 +170,12 @@ interface ToDtoInput {
  */
 export function toDtoProject(project: CreateProjectRequest): CreateProjectRequest
 export function toDtoProject(project: UpdateProjectRequest): UpdateProjectRequest
-export function toDtoProject(project: ToDtoInput): Record<string, unknown> {
+export function toDtoProject(
+  project: CreateProjectRequest | UpdateProjectRequest | ToDtoInput,
+): CreateProjectRequest | UpdateProjectRequest | Record<string, unknown> {
   const result: Record<string, unknown> = { ...project }
-  
-  if (project.status !== undefined) {
+
+  if ('status' in project && project.status !== undefined) {
     result.status = mapStatusToDto(project.status)
   }
   if (project.priority !== undefined) {
@@ -205,7 +207,7 @@ export function toDomainProjectMember(dto: ProjectMemberDto): ProjectMember {
     roleName: dto.roleName,
     roleCode: dto.roleCode || undefined,
     joinedAt: dto.joinedAt || dto.joinTime || '',
-    status: dto.status || undefined
+    status: dto.status === 'DISABLED' || dto.status === 'ACTIVE' || dto.status === 'LOCKED' ? dto.status : undefined
   }
 }
 

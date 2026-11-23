@@ -467,20 +467,29 @@ export const TestStatisticsDtoSchema = z.object({
   }).nullable().optional(),
   executionStats: z.object({
     totalExecutions: z.number(),
+    total_executions: z.number().nullable().optional(),
     recentExecutions: z.array(TestExecutionDtoSchema).nullable().optional(),
+    recent_executions: z.array(TestExecutionDtoSchema).nullable().optional(),
     passRate: z.number(),
-    avgDuration: z.number()
+    pass_rate: z.number().nullable().optional(),
+    avgDuration: z.number(),
+    avg_duration: z.number().nullable().optional()
   }).nullable().optional(),
   execution_stats: z.object({
     total_executions: z.number(),
+    totalExecutions: z.number().nullable().optional(),
     recent_executions: z.array(TestExecutionDtoSchema).nullable().optional(),
+    recentExecutions: z.array(TestExecutionDtoSchema).nullable().optional(),
     pass_rate: z.number(),
-    avg_duration: z.number()
+    passRate: z.number().nullable().optional(),
+    avg_duration: z.number(),
+    avgDuration: z.number().nullable().optional()
   }).nullable().optional(),
   testPlanStats: z.object({
     total: z.number(),
     planning: z.number(),
     inProgress: z.number(),
+    in_progress: z.number().nullable().optional(),
     completed: z.number(),
     cancelled: z.number()
   }).nullable().optional(),
@@ -488,6 +497,7 @@ export const TestStatisticsDtoSchema = z.object({
     total: z.number(),
     planning: z.number(),
     in_progress: z.number(),
+    inProgress: z.number().nullable().optional(),
     completed: z.number(),
     cancelled: z.number()
   }).nullable().optional(),

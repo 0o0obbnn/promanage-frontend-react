@@ -5,15 +5,15 @@ import { get, post, put, del } from '../request'
 import type {
   TestCase,
   TestCaseQueryParams,
-  TestCaseFormData,
   TestExecution,
   TestExecutionData,
   TestPlan,
   Bug,
   BugQueryParams,
-  BugFormData,
   BugComment,
-  TestStatistics
+  TestStatistics,
+  TestCaseWirePayload,
+  BugWirePayload
 } from '@/types/test'
 import type { PageResult } from '@/types/global'
 
@@ -34,14 +34,14 @@ export function getTestCaseDetail(id: number) {
 /**
  * 创建测试用例
  */
-export function createTestCase(data: TestCaseFormData) {
+export function createTestCase(data: TestCaseWirePayload) {
   return post<TestCase>('/api/v1/test-cases', data)
 }
 
 /**
  * 更新测试用例
  */
-export function updateTestCase(id: number, data: Partial<TestCaseFormData>) {
+export function updateTestCase(id: number, data: Partial<TestCaseWirePayload>) {
   return put<TestCase>(`/api/v1/test-cases/${id}`, data)
 }
 
@@ -108,7 +108,7 @@ export function batchDeleteStepScreenshots(screenshotIds: number[]) {
 /**
  * 执行测试用例
  */
-export function executeTestCase(data: TestExecutionData) {
+export function executeTestCase(data: Omit<TestExecutionData, 'createBug'> & { createBug?: BugWirePayload }) {
   return post<TestExecution>('/api/v1/test/executions', data)
 }
 
@@ -194,14 +194,14 @@ export function getBugDetail(id: number) {
 /**
  * 创建缺陷
  */
-export function createBug(data: BugFormData) {
+export function createBug(data: BugWirePayload) {
   return post<Bug>('/api/v1/test/bugs', data)
 }
 
 /**
  * 更新缺陷
  */
-export function updateBug(id: number, data: Partial<BugFormData>) {
+export function updateBug(id: number, data: Partial<BugWirePayload>) {
   return put<Bug>(`/api/v1/test/bugs/${id}`, data)
 }
 

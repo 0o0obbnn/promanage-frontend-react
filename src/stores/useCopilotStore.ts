@@ -90,12 +90,16 @@ export const useCopilotStore = create<CopilotState>((set, get) => {
    * copilotState 为 waiting_approval。
    */
   const runCotSteps = async (steps: CotNode[]) => {
-    set(() => ({ cotTree: [steps[0]] }))
+    const first = steps[0]
+    if (!first) return
+    set(() => ({ cotTree: [first] }))
     for (let i = 1; i < steps.length; i++) {
+      const step = steps[i]
+      if (!step) continue
       const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test'
       await sleep(isTest ? 1 : 300)
-      set((state) => ({ cotTree: [...state.cotTree, steps[i]] }))
-      if (steps[i].nodeType === 'approval' || steps[i].type === 'approval') {
+      set((state) => ({ cotTree: [...state.cotTree, step] }))
+      if (step.nodeType === 'approval' || step.type === 'approval') {
         set({ copilotState: 'waiting_approval' })
       }
     }

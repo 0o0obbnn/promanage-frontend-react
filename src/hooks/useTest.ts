@@ -16,6 +16,8 @@ import {
   TestStatistics,
   TestCasePriority,
   TestCaseType,
+  BugSeverity,
+  BugWirePayload,
 } from "@/types/test";
 import {
   TestCaseDtoSchema,
@@ -453,7 +455,7 @@ export function useUpdateBug(id: number, projectId: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: Partial<BugFormData>) => {
-      let wireData: Record<string, unknown> = {};
+      let wireData: Partial<BugWirePayload> = {};
       if (data.projectId) {
         const fullBugData: BugFormData = {
           projectId: data.projectId,

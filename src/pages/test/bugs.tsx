@@ -92,13 +92,14 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
   const activeProjectId = useMemo(() => {
     if (propProjectId) return propProjectId
     if (selectedProjectId) return selectedProjectId
-    if (projects.length > 0) return projects[0].id
+    if (projects.length > 0) return projects[0]?.id ?? ''
     return ''
   }, [propProjectId, selectedProjectId, projects])
 
   React.useEffect(() => {
-    if (projects.length > 0 && !selectedProjectId) {
-      setSelectedProjectId(projects[0].id)
+    const first = projects[0]
+    if (first && !selectedProjectId) {
+      setSelectedProjectId(first.id)
     }
   }, [projects, selectedProjectId])
 
@@ -167,8 +168,10 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
     const items = e.clipboardData?.items
     if (!items) return
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf('image') !== -1) {
-        const file = items[i].getAsFile()
+      const item = items[i]
+      if (!item) continue
+      if (item.type.indexOf('image') !== -1) {
+        const file = item.getAsFile()
         if (file) {
           e.preventDefault()
           const toastId = toast.loading(t('toast.project.uploadingScreenshot'))
@@ -233,7 +236,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
       if (groups[col]) {
         groups[col].push(bug)
       } else {
-        groups['OPEN'].push(bug)
+        groups['OPEN']?.push(bug)
       }
     })
     return groups
@@ -307,7 +310,9 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
     if (currentIndex === -1) return
     const targetIndex = currentIndex + direction
     if (targetIndex < 0 || targetIndex >= kanbanColumns.length) return
-    await applyBugStatusChange(bug.id, bug.status, kanbanColumns[targetIndex].id, 'keyboard')
+    const target = kanbanColumns[targetIndex]
+    if (!target) return
+    await applyBugStatusChange(bug.id, bug.status, target.id, 'keyboard')
   }
 
   // Bug step inputs
@@ -847,7 +852,7 @@ export function BugList({ projectId: propProjectId, showHeader = true }: BugList
                     <option value="">{t('views.test.bugs.assigneePlaceholder')}</option>
                     {members.map((member) => (
                       <option key={member.id} value={member.id}>
-                        {member.name}
+                        {member.realName || member.username}
                       </option>
                     ))}
                   </select>

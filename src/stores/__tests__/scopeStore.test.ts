@@ -80,7 +80,7 @@ describe('useScopeStore', () => {
         traceId: `id-${i}`,
         role: 'SUPER_ADMIN',
         scope: 'test',
-        action: 'test',
+        action: 'write',
         timestamp: new Date().toISOString()
       })
     }

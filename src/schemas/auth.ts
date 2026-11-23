@@ -30,7 +30,7 @@ export const RoleInfoSchema = z.object({
   roleCode: z.string(),
   description: z.string().optional(),
   sort: z.number().optional(),
-  status: z.number().optional(),
+  status: z.union([z.enum(['DISABLED', 'ACTIVE']), z.number()]).optional(), // RoleStatus @JsonValue 字符串，保留 number 兼容旧数据
   createTime: z.string().optional(),
   updateTime: z.string().optional(),
 })
@@ -45,7 +45,7 @@ export const UserInfoSchema = z.object({
   phone: z.string().optional(),
   realName: z.string().optional(),
   avatar: z.string().optional(),
-  status: z.number(),
+  status: z.union([z.enum(['DISABLED', 'ACTIVE', 'LOCKED']), z.number()]), // UserStatus @JsonValue 字符串（UserStatus.java @JsonValue apiValue），保留 number 兼容旧数据
   bio: z.string().optional(),
   department: z.string().optional(),
   position: z.string().optional(),

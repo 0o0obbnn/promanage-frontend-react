@@ -51,7 +51,8 @@ export interface TaskUser {
  */
 export interface SubTask {
   id: number
-  taskId: number
+  // 后端子任务以 TaskResponse 形式返回，taskId 可空缺失（见 api-types.ts:5770 subtasks）
+  taskId?: number
   title: string
   completed: boolean
   assignee?: TaskUser

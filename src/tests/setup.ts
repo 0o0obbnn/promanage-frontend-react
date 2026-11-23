@@ -88,22 +88,7 @@ Object.defineProperty(globalThis, 'Audio', {
   value: MockAudio
 })
 
-// Mock echarts to prevent canvas errors in jsdom
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const mockECharts = {
-  init: () => ({
-    setOption: () => {},
-    resize: () => {},
-    dispose: () => {},
-    clear: () => {},
-    getDom: () => document.createElement('div'),
-    getWidth: () => 0,
-    getHeight: () => 0
-  }),
-  use: () => {},
-  registerTheme: () => {},
-  registerMap: () => {}
-}
+
 
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {

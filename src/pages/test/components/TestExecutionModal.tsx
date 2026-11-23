@@ -83,7 +83,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
   // Initialize states when modal opens（或切换用例）。
   // 以「上次初始化过的用例 id」为边沿守卫：语言切换时 t 变化会重跑本 effect，
   // 但 key 不变即跳过，避免清掉用户进行中的执行记录（T-20261014-13 复核修复）。
-  const initializedCaseRef = useRef<string | null>(null)
+  const initializedCaseRef = useRef<number | null>(null)
   useEffect(() => {
     if (!open || !testCase) {
       initializedCaseRef.current = null
@@ -158,8 +158,10 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
     const items = e.clipboardData?.items
     if (!items) return
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf('image') !== -1) {
-        const file = items[i].getAsFile()
+      const item = items[i]
+      if (!item) continue
+      if (item.type.indexOf('image') !== -1) {
+        const file = item.getAsFile()
         if (file) {
           e.preventDefault()
           const toastId = toast.loading(t('toast.project.uploadingScreenshot'))
@@ -189,7 +191,9 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
   const handleStepStatusChange = (index: number, stepStatus: 'PASSED' | 'FAILED' | 'BLOCKED') => {
     setStepExecutions(prev => {
       const next = [...prev]
-      next[index] = { ...next[index], status: stepStatus }
+      const current = next[index]
+      if (!current) return prev
+      next[index] = { ...current, status: stepStatus }
 
       // Check if any step failed or blocked, and update overall status
       const hasFailed = next.some(s => s.status === 'FAILED')
@@ -212,7 +216,9 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
   const handleStepActualChange = (index: number, val: string) => {
     setStepExecutions(prev => {
       const next = [...prev]
-      next[index] = { ...next[index], actualResult: val }
+      const current = next[index]
+      if (!current) return prev
+      next[index] = { ...current, actualResult: val }
       return next
     })
   }
@@ -252,6 +258,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
       // Build Bug reproduce steps from case steps and execution results
       const bugSteps = testCase.steps.map((step, idx) => {
         const stepExec = stepExecutions[idx]
+        if (!stepExec) return ''
         const actualStr = stepExec.actualResult.trim() ? ` (${t('views.test.execModal.stepActual', { result: stepExec.actualResult.trim() })})` : ''
         const screenshotStr = stepExec.screenshot ? ` [${t('views.test.execModal.stepScreenshot')}](${stepExec.screenshot})` : ''
         return t('views.test.execModal.bugStepLine', { num: step.stepNumber, desc: step.description, expected: step.expectedResult, actual: actualStr + screenshotStr })
@@ -540,7 +547,7 @@ export function TestExecutionModal({ open, onClose, projectId, testCase, testPla
                       <option value="">{t('views.test.execModal.assigneePlaceholder')}</option>
                       {members.map((member) => (
                         <option key={member.id} value={member.id}>
-                          {member.name}
+                          {member.realName || member.username}
                         </option>
                       ))}
                     </select>

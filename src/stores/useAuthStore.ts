@@ -87,7 +87,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
     set({ permissionLoadState: "loading", permissionLoadError: null });
     let lastError = "获取用户权限失败";
 
-    const p = (async () => {
+    // 先声明后赋值：IIFE 的 finally 需引用 p 自身，const 自引用会触发 TS2454
+    let p: Promise<Result<string[], string>> | null = null;
+    p = (async () => {
       try {
         for (let attempt = 1; attempt <= PERMISSION_FETCH_ATTEMPTS; attempt++) {
           try {

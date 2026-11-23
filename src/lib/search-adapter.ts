@@ -10,7 +10,11 @@ export function adaptSearchResultItem(dto: SearchResultItemDto): SearchResultIte
     description: dto.description ?? undefined,
     url: dto.url,
     createdAt: dto.createdAt ?? dto.created_at ?? new Date().toISOString(),
-    creator: dto.creator ?? undefined,
-    highlight: dto.highlight ?? undefined
+    creator: dto.creator
+      ? { id: dto.creator.id, name: dto.creator.name, avatar: dto.creator.avatar ?? undefined }
+      : undefined,
+    highlight: dto.highlight
+      ? { title: dto.highlight.title ?? undefined, content: dto.highlight.content ?? undefined }
+      : undefined
   }
 }

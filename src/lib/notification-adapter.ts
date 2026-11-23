@@ -32,7 +32,9 @@ export function adaptNotification(dto: NotificationDto): Notification {
     relatedId: dto.relatedId ?? dto.related_id ?? undefined,
     relatedType: dto.relatedType ?? dto.related_type ?? undefined,
     link: dto.link ?? undefined,
-    sender: dto.sender ?? undefined,
+    sender: dto.sender
+      ? { id: dto.sender.id, name: dto.sender.name, avatar: dto.sender.avatar ?? undefined }
+      : undefined,
     createdAt: dto.createdAt ?? dto.created_at ?? new Date().toISOString(),
     readAt: dto.readAt ?? dto.read_at ?? undefined
   }

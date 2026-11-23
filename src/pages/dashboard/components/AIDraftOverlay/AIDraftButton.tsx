@@ -1,4 +1,3 @@
-import React from 'react'
 import { Brain } from 'lucide-react'
 import { useCopilotStore } from '@/stores/useCopilotStore'
 import { useTranslation } from 'react-i18next'

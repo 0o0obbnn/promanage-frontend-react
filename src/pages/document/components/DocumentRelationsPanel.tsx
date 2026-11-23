@@ -90,18 +90,18 @@ export function DocumentRelationsPanel({ documentId, canModify }: DocumentRelati
   const recommended = relations.filter((r: DocumentRelationItem) => r.id == null)
 
   const renderRow = (r: DocumentRelationItem, isRecommended: boolean) => (
-    <div key={`${r.id ?? 'rec'}-${r.targetDocument.id}`} className="flex items-center justify-between py-2 border-b border-zinc-800/60 last:border-0">
+    <div key={`${r.id ?? 'rec'}-${r.target_document.id}`} className="flex items-center justify-between py-2 border-b border-zinc-800/60 last:border-0">
       <button
         type="button"
-        onClick={() => navigate(`/documents/${r.targetDocument.id}`)}
+        onClick={() => navigate(`/documents/${r.target_document.id}`)}
         className="min-w-0 text-left group"
       >
         <div className="text-xs text-zinc-200 truncate group-hover:text-indigo-300 transition-colors">
-          {r.targetDocument.title}
-          <span className="ml-2 text-[10px] text-zinc-400">{t(RELATION_TYPE_KEYS[r.relationType] ?? 'views.document.relations.typeRelated')}</span>
-          {isRecommended && r.recommendationReason?.confidenceScore != null && (
+          {r.target_document.title}
+          <span className="ml-2 text-[10px] text-zinc-400">{t(RELATION_TYPE_KEYS[r.relation_type] ?? 'views.document.relations.typeRelated')}</span>
+          {isRecommended && r.recommendation_reason?.confidenceScore != null && (
             <span className="ml-1 text-[10px] text-amber-400">
-              {Math.round(r.recommendationReason.confidenceScore * 100)}%
+              {Math.round(r.recommendation_reason.confidenceScore * 100)}%
             </span>
           )}
         </div>
@@ -111,9 +111,9 @@ export function DocumentRelationsPanel({ documentId, canModify }: DocumentRelati
             {r.description}
           </div>
         )}
-        {!isRecommended && r.createdBy && (
+        {!isRecommended && r.created_by && (
           <div className="text-[10px] text-zinc-400 truncate mt-0.5">
-            {t('views.document.relations.createdBy', { name: r.createdBy.displayName })}
+            {t('views.document.relations.createdBy', { name: r.created_by.displayName })}
           </div>
         )}
       </button>
@@ -121,7 +121,7 @@ export function DocumentRelationsPanel({ documentId, canModify }: DocumentRelati
         <div className="shrink-0">
           {isRecommended ? (
             <Button
-              onClick={() => createMutation.mutate(r.targetDocument.id)}
+              onClick={() => createMutation.mutate(r.target_document.id)}
               disabled={createMutation.isPending}
               className="text-xs h-6 px-2 bg-transparent border border-zinc-800 text-zinc-300 hover:bg-zinc-900"
             >

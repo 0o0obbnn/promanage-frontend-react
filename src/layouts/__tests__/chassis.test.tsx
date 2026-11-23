@@ -1,4 +1,3 @@
-import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -52,7 +51,6 @@ describe('Chassis Layout Components', () => {
 
   describe('RoleSidebar', () => {
     const defaultProps = {
-      role: 'DEVELOPER',
       state: 'expanded' as const,
       activeKey: 'dashboard',
       onToggle: vi.fn(),
@@ -115,7 +113,6 @@ describe('Chassis Layout Components', () => {
 
   describe('TopBar', () => {
     const defaultProps = {
-      role: 'DEVELOPER',
       showSearch: true,
       enableCmdk: true,
       notificationCount: 12,

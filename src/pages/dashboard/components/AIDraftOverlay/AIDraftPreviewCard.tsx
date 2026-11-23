@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Trash2, Plus, Zap, AlertTriangle, Info, Terminal, User } from 'lucide-react'
 import { useCopilotStore } from '@/stores/useCopilotStore'

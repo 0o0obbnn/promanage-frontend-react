@@ -323,32 +323,33 @@ export function diffDocumentVersions(id: number, from: string, to: string) {
 }
 
 // ── 文档关系链（REFERENCES / DERIVED_FROM / RELATED）──
-
+// 契约字段为 snake_case（DocumentRelationResponse @JsonProperty），见 openapi.yaml 15986 行；
+// 注意嵌套 RecommendationReason 为 camelCase（matchedSignals/confidenceScore），见 openapi.json RecommendationReason schema
 export interface DocumentRelationUserSummary {
   id: number
   username: string
-  displayName: string
+  displayName?: string
   avatar?: string
 }
 
 export interface DocumentRelationItem {
   /** 显式关联才有 id；标签推荐项无 id */
   id?: number
-  targetDocument: {
+  target_document: {
     id: number
     title: string
     slug?: string
     summary?: string
     type?: string
     status?: string
-    projectId?: number
+    project_id?: number
   }
   /** REFERENCES / DERIVED_FROM / RELATED（推荐项固定 RELATED） */
-  relationType: string
+  relation_type: string
   description?: string
-  createdBy?: DocumentRelationUserSummary
-  createdAt?: string
-  recommendationReason?: {
+  created_by?: DocumentRelationUserSummary
+  created_at?: string
+  recommendation_reason?: {
     algorithm?: string
     matchedSignals?: string[]
     confidenceScore?: number

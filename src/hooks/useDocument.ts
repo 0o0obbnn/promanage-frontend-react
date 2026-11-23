@@ -137,11 +137,22 @@ export function useDocumentComments(id: number, enabled = true) {
       const parsed = z.array(CommentDtoSchema).parse(raw)
       
       const adaptComment = (item: CommentDto): DocumentComment => {
-        const author = item.author ?? {
-          id: item.authorId ?? item.author_id ?? item.creatorId ?? item.creator_id ?? 0,
-          name: item.authorName ?? item.author_name ?? item.creatorName ?? item.creator_name ?? 'Unknown',
-          avatar: item.authorAvatar ?? item.author_avatar ?? item.creatorAvatar ?? item.creator_avatar ?? undefined,
-        }
+        // 嵌套 author 的 name/avatar 允许 null，域模型不接受——逐字段归一化（与下方平铺字段 fallback 同口径）
+        const author = item.author
+          ? {
+              id: item.author.id,
+              name: item.author.name
+                ?? item.author.displayName
+                ?? item.author.display_name
+                ?? item.author.username
+                ?? 'Unknown',
+              avatar: item.author.avatar ?? undefined,
+            }
+          : {
+              id: item.authorId ?? item.author_id ?? item.creatorId ?? item.creator_id ?? 0,
+              name: item.authorName ?? item.author_name ?? item.creatorName ?? item.creator_name ?? 'Unknown',
+              avatar: item.authorAvatar ?? item.author_avatar ?? item.creatorAvatar ?? item.creator_avatar ?? undefined,
+            }
         
         const rawCommentType = item.commentType ?? item.comment_type ?? 'NORMAL'
         const commentType: 'NORMAL' | 'SUGGESTION' = rawCommentType === 'SUGGESTION' ? 'SUGGESTION' : 'NORMAL'

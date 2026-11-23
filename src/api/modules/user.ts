@@ -5,6 +5,11 @@ import { get, post, put, del } from '../request'
 import type { PageResult } from '@/types/global'
 
 /**
+ * 后端 UserStatus 枚举 @JsonValue 序列化值（UserResponse.status）
+ */
+export type UserStatusApi = 'ACTIVE' | 'DISABLED' | 'LOCKED'
+
+/**
  * 用户接口
  */
 export interface User {
@@ -16,9 +21,11 @@ export interface User {
   phone?: string
   department?: string
   position?: string
-  status?: string
+  status?: UserStatusApi
+  lastLoginTime?: string
   createdAt?: string
   updatedAt?: string
+  roles?: { id: number; roleName?: string; roleCode?: string }[]
 }
 
 /**

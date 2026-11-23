@@ -16,6 +16,7 @@ import {
   useSubTasks,
   useUpdateTaskMutation,
   useUpdateTaskStatusMutation,
+  useUpdateTaskProgressMutation,
   useCreateSubTaskMutation,
   useToggleSubTaskMutation,
   useDeleteSubTaskMutation,
@@ -30,7 +31,11 @@ function pickEnum<T extends string>(value: string, valid: readonly T[]): T {
   for (const v of valid) {
     if (v === value) return v;
   }
-  return valid[0];
+  const fallback = valid[0];
+  if (fallback === undefined) {
+    throw new Error(`pickEnum: candidate list is empty, cannot map value "${value}"`);
+  }
+  return fallback;
 }
 const TASK_STATUS_VALUES: readonly TaskStatus[] = Object.values(TaskStatus);
 const TASK_PRIORITY_VALUES: readonly TaskPriority[] = Object.values(TaskPriority);
@@ -56,6 +61,7 @@ function parseMarkdownDescription(text: string, onImageClick: (url: string) => v
       if (match) {
         const alt = match[1];
         const url = match[2];
+        if (!url) return null;
         return (
           <div key={index} className="my-2 select-none">
             <AuthImage
@@ -73,6 +79,7 @@ function parseMarkdownDescription(text: string, onImageClick: (url: string) => v
       if (match) {
         const linkText = match[1];
         const url = match[2];
+        if (!url) return null;
 
         if (url.includes('/api/v1/documents/files/')) {
           return (
@@ -148,6 +155,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
 
   // Mutations
   const updateTaskMutation = useUpdateTaskMutation(currentTask.id);
+  const updateProgressMutation = useUpdateTaskProgressMutation(currentTask.id);
   const updateTaskStatusMutation = useUpdateTaskStatusMutation(currentTask.id);
   const createSubTaskMutation = useCreateSubTaskMutation(currentTask.id);
   const toggleSubTaskMutation = useToggleSubTaskMutation(currentTask.id);
@@ -309,8 +317,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     const items = e.clipboardData?.items;
     if (!items) return;
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf('image') !== -1) {
-        const file = items[i].getAsFile();
+      const item = items[i];
+      if (item && item.type.indexOf('image') !== -1) {
+        const file = item.getAsFile();
         if (file) {
           e.preventDefault();
           const toastId = toast.loading(t('toast.project.uploadingScreenshot'));
@@ -492,7 +501,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
               <Label className="text-xs text-zinc-400 font-semibold uppercase tracking-wider">{t('views.project.taskDrawer.progressLabel')}</Label>
               <select
                 value={currentTask.progress}
-                onChange={(e) => updateTaskMutation.mutate({ progress: Number(e.target.value) })}
+                onChange={(e) => updateProgressMutation.mutate(Number(e.target.value))}
                 className="mt-1.5 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 focus:border-indigo-500 focus:outline-none cursor-pointer"
               >
                 {[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(val => (

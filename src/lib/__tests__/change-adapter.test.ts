@@ -155,7 +155,7 @@ describe('adaptChangeRequest', () => {
     expect(res.impact.rollbackPlan).toBe('Git revert')
     expect(res.impact.testStrategy).toBe('Unit tests')
     expect(res.approvals).toHaveLength(1)
-    expect(res.approvals[0].status).toBe('PENDING')
+    expect(res.approvals[0]?.status).toBe('PENDING')
   })
 
   it('adapts snake_case DTO and handles flat/nested impact resolution', () => {

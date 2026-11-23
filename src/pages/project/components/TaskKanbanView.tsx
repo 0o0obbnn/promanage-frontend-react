@@ -13,6 +13,13 @@ interface TaskKanbanViewProps {
   onUpdateTaskStatus: (id: number, status: TaskStatus) => void;
 }
 
+// dragstart 触发即携带 DataTransfer；用结构事实收窄 framer 的宽事件联合（绕开 in 收窄的 unknown）
+function hasDataTransfer(
+  e: MouseEvent | TouchEvent | PointerEvent,
+): e is MouseEvent & { dataTransfer: DataTransfer } {
+  return 'dataTransfer' in e;
+}
+
 const COLUMNS = [
   { id: TaskStatus.TODO, titleKey: 'statusTodo', color: 'border-t-zinc-500/70', bg: 'bg-zinc-500/10' },
   { id: TaskStatus.IN_PROGRESS, titleKey: 'statusInProgress', color: 'border-t-indigo-500', bg: 'bg-indigo-500/10' },
@@ -42,9 +49,11 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
   const roleCodes = (userInfo?.roles ?? []).map((r) => r.roleCode);
   const canUpdateTask = can(permissions, ['task:update'], true, roleCodes);
 
-  const handleDragStart = (e: React.DragEvent, id: number) => {
+  // framer-motion 声明 onDragStart 为手势回调（DOM MouseEvent | TouchEvent | PointerEvent），
+  // 仅在 draggable 为真时才把 dragstart 监听转发进 React（filter-props），触发时事件带 dataTransfer
+  const handleDragStart = (e: MouseEvent | TouchEvent | PointerEvent, id: number) => {
     if (!canUpdateTask) return;
-    e.dataTransfer.setData('text/plain', String(id));
+    if (hasDataTransfer(e)) e.dataTransfer.setData('text/plain', String(id));
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -69,7 +78,9 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
     if (currentIndex === -1) return;
     const targetIndex = currentIndex + direction;
     if (targetIndex < 0 || targetIndex >= COLUMNS.length) return;
-    onUpdateTaskStatus(task.id, COLUMNS[targetIndex].id);
+    const target = COLUMNS[targetIndex];
+    if (!target) return;
+    onUpdateTaskStatus(task.id, target.id);
   };
 
   return (
