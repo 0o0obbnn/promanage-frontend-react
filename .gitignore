@@ -34,3 +34,7 @@ dist-ssr
 # OpenAPI codegen 产物（由 gen:api 生成，不提交）
 src/api/generated/
 
+
+# Playwright 运行残渣
+/test-results/
+/playwright-report/
